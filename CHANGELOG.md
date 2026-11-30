@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.25.38](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.37...1.25.38) (2026-11-30)
+
+
+### 📖 Documentation
+
+* **infinidysk:** explain safe mount recovery and beta.12 settings ([d0ba967](https://github.com/I-am-PUID-0/DUMB_docs/commit/d0ba96798c2826ef1cd0bab1d59e58bec7a6b28e))
+
 ## [1.25.37](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.36...1.25.37) (2026-11-30)
 
 
