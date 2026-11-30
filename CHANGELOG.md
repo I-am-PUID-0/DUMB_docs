@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.25.39](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.38...1.25.39) (2026-11-30)
+
+
+### 📖 Documentation
+
+* **infinidysk:** test saved Arr connections before changing keys ([e253268](https://github.com/I-am-PUID-0/DUMB_docs/commit/e253268d0121303e5e3c3b86c7c2eb44cbb32afc))
+
 ## [1.25.38](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.37...1.25.38) (2026-11-30)
 
 
