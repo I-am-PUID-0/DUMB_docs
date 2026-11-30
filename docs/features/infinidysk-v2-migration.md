@@ -1118,17 +1118,23 @@ resolved. A later normal restart starts a fresh reconciliation attempt.
 An older completed installation without a binding can be recognized only when
 its managed instance, exact client identity, local endpoint and category match
 and its saved connection test already passes. A broken or ambiguous unowned
-client is kept intact. Even when DUMB Config already contains the correct native
-key, DUMB needs your one-time review before managing that older connection:
+client is kept intact. If DUMB asks you to review an older connection:
 
-1. In InfiniDysk's **DUMB Config**, copy the private value of
-   `env.INFINIDYSK__SAB__API_KEY`.
-2. In the affected Arr's **Settings → Download Clients**, edit the existing
+1. In the affected Arr's **Settings → Download Clients**, open the existing
    InfiniDysk client. Verify its host, port and category belong to this
-   InfiniDysk installation, then correct only its API key and save.
-3. Run **Test** on the saved client. Once that test passes, DUMB can verify and
-   remember the working connection on its next synchronization, including the
-   next normal restart of that managed Arr.
+   InfiniDysk installation, then run **Test** with its unchanged saved settings.
+2. If **Test passes**, leave the working API key and all other settings unchanged.
+3. Only if Test reports an **authentication or credential error**, compare the
+   client's API key with the canonical SAB download key configured in
+   InfiniDysk's **DUMB Config** at `env.INFINIDYSK__SAB__API_KEY` (or its
+   configured secret file when using `_FILE`). Correct only the API key if
+   necessary, save, then run **Test** again.
+4. For other failures, follow the actual Test error rather than replacing the
+   credentials.
+
+Once the saved client passes, DUMB can verify and remember the working
+connection on its next synchronization, including the next normal restart of
+that managed Arr.
 
 Review each affected Arr separately; a working connection in one application
 does not repair another application's saved settings. External/unmanaged Arr
