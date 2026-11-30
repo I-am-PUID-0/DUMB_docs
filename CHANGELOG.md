@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.25.37](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.36...1.25.37) (2026-11-30)
+
+
+### 📖 Documentation
+
+* **clyde:** document rename and preserve existing installations ([2af918a](https://github.com/I-am-PUID-0/DUMB_docs/commit/2af918a829c2f9d3ffbf33fe263c9417f6bfd513))
+
 ## [1.25.36](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.35...1.25.36) (2026-11-30)
 
 
