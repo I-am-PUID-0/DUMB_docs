@@ -1239,11 +1239,13 @@ DUMB retires the old major-migration and provider-conversion rollback actions;
 their retained backups are not deleted. Later recovery should use a compatible
 backup rather than starting an older binary against a newer database.
 
-A failure before the replacement is started restores the previous program
-files. A failure after launch retains the replacement, previous program files
-and update journal, and stops automatic runtime rollback. After resolving the
-reported problem, retry **Update** to start and verify that same retained
-replacement. This retry does not download another release or repeat the major
+If DUMB refuses an update during its initial checks and verifies that the
+installed runtime is still safe, it leaves an already-running service running.
+A failure after replacement but before the new program starts restores
+the previous program files. A failure after launch retains the replacement,
+previous program files and update journal, and stops automatic runtime rollback.
+After resolving the reported problem, retry **Update** to start and verify that
+same retained replacement. This retry does not download another release or repeat the major
 migration. The installed-release record cannot bypass an unfinished update:
 its retained configuration and recovery evidence must still pass the stricter
 recovery checks. Interrupted work before launch or changed recovery evidence
