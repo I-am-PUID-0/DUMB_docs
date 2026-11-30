@@ -385,6 +385,11 @@ restart InfiniDysk. A key adopted after startup becomes an environment override
 on the next start; the already running process keeps the settings it launched
 with. The prepared migration's key is already supplied on first activation.
 
+After updating to beta.12 or newer, `INFINIDYSK__SAB__API_KEY_FILE` can instead
+point to a secret file. Use either the direct key or its file setting. DUMB
+preserves file authority and does not save a plaintext replacement. See
+[download-client key files and environment conflicts](../../features/infinidysk-v2-migration.md#existing-arr-download-client-credentials).
+
 DUMB checks enabled, linked managed Arr instances after InfiniDysk or an Arr
 starts. Verified managed download clients follow the same configured key, with
 their IDs and all other settings preserved. Startup readiness is retried for a

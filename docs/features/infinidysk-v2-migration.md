@@ -796,6 +796,14 @@ Before stopping the source, the native FUSE prerequisite check reports missing
 that policy; review it in a custom image if the check fails. The check does not
 edit the policy, detach a stale mount or change unrelated directory ownership.
 
+For later native 2.x starts, DUMB can detach a confirmed dead FUSE mount at the
+service's own configured path, then recheck the directory before starting
+InfiniDysk. It verifies the mount's identity and user/group from kernel mount
+information. Live, foreign, nested or uncertain mounts, and a native data lock held by
+another process, still block startup. This recovery does not run during
+migration previews or prerequisite checks. See
+[native dead-mount recovery](../services/core/infinidysk-troubleshooting.md#native-infinidysk-2-reports-a-dead-mount).
+
 For symlinks, compare raw targets and verify they resolve through the selected
 mount. For STRM files, preserve identity/signing material and the original
 reachable origin and signed path. A valid token does not repair a retired URL
@@ -997,7 +1005,13 @@ The native **cancel** and retained **rollback** actions require their own exact
 confirmation and acknowledgements. Rollback restores retained SQLite state; it
 does not merge later PostgreSQL writes. A fresh 2.x deployment configured directly
 through `INFINIDYSK_DATABASE_URL` is environment-managed and disables the native
-provider conversion UI. Do not use that variable to convert an existing store.
+provider conversion UI. After upgrading to beta.12 or newer,
+`INFINIDYSK_DATABASE_URL_FILE` can supply that URL from a secret file instead.
+DUMB reads the file to identify the active provider and startup dependencies;
+it does not save its contents. The file must be a readable UTF-8 regular file.
+DUMB checks ownership and standard Unix permissions for the configured native
+user/group; it does not verify ACLs. Native startup still has to read the file
+successfully. Use one URL source. Neither variable converts an existing store.
 
 Cancellation can complete with a nonblocking **native cleanup needs review**
 notice while SQLite remains active. Retained private warnings can concern
@@ -1049,6 +1063,17 @@ to apply a deliberate change. The persisted leaf becomes a native environment
 override on that next start; adoption does not change the already running
 process's launch settings. A prepared candidate receives its saved key on first
 activation.
+
+After upgrading to beta.12 or newer, you can instead use
+`INFINIDYSK__SAB__API_KEY_FILE` to read the key from a secret file. Keep either
+the direct setting or its `_FILE` setting, not both. DUMB preserves the file
+setting as the authority and can use the authenticated running key for managed
+Arr synchronization; it does not replace the file setting with a plaintext key.
+
+Use individual native fields and one source for each setting. DUMB reports a
+prelaunch error for conflicting direct/file settings, duplicate case aliases,
+or whole authentication, mount or WebDAV section overrides that hide
+DUMB-managed fields. Resolve the named conflict before restarting.
 
 For a new v1-to-v2 migration, DUMB verifies that the canonical v1 download API
 key survives the native import. Before pausing v1, it also identifies and tests

@@ -36,6 +36,24 @@ legitimate migration. Open InfiniDysk's embedded UI to view its migration progre
 If the state never advances, inspect InfiniDysk logs and available storage before
 deciding whether recovery is required.
 
+<!-- dev:start -->
+## Native InfiniDysk 2 reports a dead mount
+
+A crashed native process can leave a FUSE mount reporting `Transport endpoint
+is not connected`. During the next native 2.x start, DUMB can recover that
+mount only when kernel mount information confirms the exact configured path,
+InfiniDysk filesystem and expected user/group, with no nested mounts and with
+the native data lock available. It rechecks the mount identity before
+detaching it, then checks the underlying directory before starting InfiniDysk.
+This detaches the dead filesystem; it does not delete library or database data.
+
+Live, foreign, changed or uncertain mounts remain blocked. If startup still
+refuses the path, inspect the reported owner and mount error instead of
+force-unmounting it or changing ownership. Migration previews and prerequisite
+checks remain read-only and do not perform this recovery. See
+[mount and library continuity](../../features/infinidysk-v2-migration.md#mount-and-library-continuity).
+<!-- dev:end -->
+
 ## Compare InfiniDysk performance
 
 Open the InfiniDysk service page's **AI Assist** tab and choose **Performance** to compare a selected window with the previous matching period or with the period before the latest DUMB-saved setting change.
