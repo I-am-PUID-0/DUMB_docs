@@ -6,6 +6,10 @@ icon: lucide/terminal
 
 # CLI Debrid FAQ
 
+!!! info "Clyde rename and this release"
+
+    CLI Debrid is now [Clyde](https://github.com/godver3/clyde). These answers describe DUMB 2.23.0; keep its dependency and runtime limitations when updating the upstream service. Existing keys, paths, and pins remain meaningful. The [development guide](/dev/services/core/cli-debrid/) explains the newer integration and the existing-install upgrade path.
+
 **Visual guide:** [Follow CLI Debrid's setup and library workflow](../services/core/cli-debrid.md).
 
 ## What does DUMB start with CLI Debrid?

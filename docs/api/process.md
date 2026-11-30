@@ -296,7 +296,7 @@ The `core_services` field can be a single object or an array. The `name` can be 
     }
     ```
 
-=== "CLI Debrid"
+=== "Clyde"
 
     ```json
     {

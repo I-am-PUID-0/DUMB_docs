@@ -29,7 +29,7 @@ flowchart TD
 
 ### `POST /process/symlink-repair`
 
-Runs symlink target rewrites for service symlink trees (Decypharr, InfiniDysk, CLI Debrid, Riven).
+Runs symlink target rewrites for service symlink trees (Decypharr, InfiniDysk, Clyde, Riven).
 
 Use this endpoint when mount paths change and existing symlink targets need to be rewritten.
 

@@ -1,17 +1,17 @@
 ---
 title: Phalanx DB
-description: Add Phalanx DB to a CLI Debrid workflow, understand its optional distributed metadata role, and locate its persistent data and API.
+description: Use Phalanx DB with legacy CLI Debrid workflows that need distributed metadata, and locate its persistent data and API.
 icon: lucide/database
 ---
 
 # Phalanx DB Configuration
 
-**Phalanx DB** is an optional decentralized metadata service that can enhance CLI Debrid by providing distributed data capabilities through Hyperswarm. It runs independently and is not required for CLI Debrid to function.
+**Phalanx DB** provides distributed metadata through Hyperswarm for legacy CLI Debrid workflows that use it. Current Clyde (formerly CLI Debrid) embeds its metadata Battery and does not require PhalanxDB simply because it replaced an older CLI Debrid installation. Keep this service when your selected source or custom workflow uses it.
 
 <!-- visual:service-flow -->
 ## At a glance
 
-Phalanx DB supports CLI Debrid metadata. Check the consumer as well as the database process.
+This flow applies to a legacy or custom source that actually uses PhalanxDB. Check the consumer as well as the database process.
 
 ```mermaid
 flowchart TD

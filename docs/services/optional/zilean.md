@@ -6,7 +6,7 @@ icon: lucide/book-open
 
 # Zilean
 
-Zilean indexes shared [Debrid Media Manager](https://github.com/debridmediamanager/debrid-media-manager) hash lists and exposes search and Torznab interfaces. It can also ingest supported Zurg and Zilean sources. DUMB manages its runtime and PostgreSQL database; configure consumers such as CLI Debrid, Riven, or AIOStreams to use its search endpoint.
+Zilean indexes shared [Debrid Media Manager](https://github.com/debridmediamanager/debrid-media-manager) hash lists and exposes search and Torznab interfaces. It can also ingest supported Zurg and Zilean sources. DUMB manages its runtime and PostgreSQL database; configure consumers such as Clyde, Riven, or AIOStreams to use its search endpoint.
 
 <!-- visual:service-flow -->
 ## At a glance

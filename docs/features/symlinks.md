@@ -43,7 +43,7 @@ A successful link repair does not automatically change Sonarr/Radarr root folder
 
 ## Why symlinks matter in DUMB
 
-In DUMB workflows, services like Decypharr, InfiniDysk, CLI Debrid, and Riven create curated symlink libraries that point to mounted content (for example rclone/DFS paths under `/mnt/debrid`).
+In DUMB workflows, services like Decypharr, InfiniDysk, Clyde, and Riven create curated symlink libraries that point to mounted content (for example rclone/DFS paths under `/mnt/debrid`).
 
 This gives you:
 
@@ -111,9 +111,9 @@ Important:
 - Arr workflow uses InfiniDysk download-client flow.
 - Final libraries are curated symlink paths under InfiniDysk roots or combined roots.
 
-### CLI Debrid
+### Clyde { #cli-debrid }
 
-- CLI Debrid can create symlinks from mounted content into `/mnt/debrid/clid_symlinks`.
+- Clyde can create symlinks from mounted content into `/mnt/debrid/clid_symlinks`.
 - A frequent use case is cloning/migrating these entries into another symlink tree for downstream import workflows.
 
 ### Riven
@@ -226,7 +226,7 @@ On each service page, default repair scope is narrowed to that service root unle
 
 - Decypharr page -> `/mnt/debrid/decypharr_symlinks`
 - InfiniDysk page -> `/mnt/debrid/infinidysk-symlinks`
-- CLI Debrid page -> `/mnt/debrid/clid_symlinks`
+- Clyde page -> `/mnt/debrid/clid_symlinks`
 - Riven page -> `symlink_library_path` (or `/mnt/debrid/riven_symlinks` fallback)
 
 ### Backup manifest on apply
@@ -415,7 +415,7 @@ Then apply:
 }
 ```
 
-### Playbook C: Clone CLI Debrid symlinks into Decypharr tree
+### Playbook C: Clone Clyde symlinks into Decypharr tree { #playbook-c-clone-cli-debrid-symlinks-into-decypharr-tree }
 
 ```json
 {
@@ -432,7 +432,7 @@ Then apply:
 
 Use this when you want to seed/import existing curated content into another service’s expected symlink root without deleting originals.
 
-### Playbook D: Move CLI Debrid symlinks into Decypharr tree (cutover)
+### Playbook D: Move Clyde symlinks into Decypharr tree (cutover) { #playbook-d-move-cli-debrid-symlinks-into-decypharr-tree-cutover }
 
 ```json
 {
@@ -449,9 +449,9 @@ Use this when you want to seed/import existing curated content into another serv
 
 Use this when you are done with the old tree and want a true move.
 
-### Playbook E: Retarget CLI Debrid symlink targets from `clid` mount to Decypharr mount
+### Playbook E: Retarget Clyde symlink targets from `clid` mount to Decypharr mount { #playbook-e-retarget-cli-debrid-symlink-targets-from-clid-mount-to-decypharr-mount }
 
-Use custom prefix rewrite on CLI Debrid root:
+Use custom prefix rewrite on Clyde root:
 
 ```json
 {
@@ -539,7 +539,7 @@ Use this quick map:
     - Arr changes usually: **Yes**
     - Why: Arr import/root assumptions may still point at old paths.
 
-- Clone CLI Debrid symlinks into Decypharr tree for import seeding:
+- Clone Clyde symlinks into Decypharr tree for import seeding:
     - Arr changes usually: **Yes (at least one-time import/discovery)**
     - Why: Arr did not create these symlinks, so they are usually unknown to Arr until Manual Import (or equivalent discovery/import action).
 
@@ -662,7 +662,7 @@ Check:
 Related service pages:
 
 - [Decypharr](../services/core/decypharr.md)
-- [CLI Debrid](../services/core/cli-debrid.md)
+- [Clyde](../services/core/cli-debrid.md)
 - [InfiniDysk](../services/core/infinidysk.md)
 - [Riven Backend](../services/core/riven-backend.md)
 </details>

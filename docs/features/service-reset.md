@@ -85,7 +85,7 @@ DUMB intentionally retains:
 - custom paths outside the selected service's known DUMB-managed root; and
 - configuration belonging to other services.
 
-For example, CLI Debrid and CLI Battery share parts of the CLI Debrid tree, while rclone instances share an rclone configuration file. The preview keeps those shared locations and explains why. PostgreSQL is a stack dependency, so resetting its DUMB block never deletes the shared database cluster.
+For example, Clyde and CLI Battery share parts of the Clyde tree, while rclone instances share an rclone configuration file. The preview keeps those shared locations and explains why. PostgreSQL is a stack dependency, so resetting its DUMB block never deletes the shared database cluster.
 
 !!! warning "Database-backed services"
 

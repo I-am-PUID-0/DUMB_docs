@@ -63,7 +63,7 @@ nav:
     - DUMB Frontend: services/dumb/dumb-frontend.md
   - Core:
     - Overview: services/core/index.md
-    - CLI Debrid: services/core/cli-debrid.md
+    - Clyde (CLI Debrid): services/core/cli-debrid.md
     - Decypharr: services/core/decypharr.md
     - InfiniDysk:
       - Overview: services/core/infinidysk.md
@@ -110,7 +110,7 @@ nav:
 - Troubleshooting:
   - General: faq/general.md
   - Authentication: faq/authentication.md
-  - CLI Debrid: faq/cli-debrid.md
+  - Clyde / CLI Debrid: faq/cli-debrid.md
   - Decypharr: faq/decypharr.md
   - DUMB: faq/dumb.md
   - NeutArr: faq/neutarr.md

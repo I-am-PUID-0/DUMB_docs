@@ -6,6 +6,10 @@ icon: lucide/battery-charging
 
 # CLI Battery Configuration
 
+!!! info "Current Clyde embeds Battery"
+
+    CLI Debrid is now [Clyde](https://github.com/godver3/clyde), whose current official sources embed Battery. This page retains **DUMB 2.23.0** guidance for the older standalone integration. A new upstream layout does not give this DUMB release automatic embedded-layout detection; follow the release-specific warning below and preserve older pins or custom commands when intentional.
+
 **CLI Battery** provides metadata services, background processing, and Trakt
 integration for CLI Debrid. Older CLI Debrid layouts run it as a separate
 Flask application. Newer layouts include it inside the CLI Debrid process.

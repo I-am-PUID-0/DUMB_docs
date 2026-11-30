@@ -26,11 +26,11 @@ flowchart TD
 
 | Service                                    | Description                                         | Required By                               |
 | ------------------------------------------ | --------------------------------------------------- | ----------------------------------------- |
-| [CLI Battery](../dependent/cli-battery.md) | Standalone metadata and Trakt layer for stable/older CLI Debrid releases | CLI Debrid layouts that still use the standalone service |
-| [Phalanx DB](../dependent/phalanx-db.md)   | Distributed metadata store for CLI Debrid           | CLI Debrid (optional but often used)      |
+| [CLI Battery](../dependent/cli-battery.md) | Standalone metadata and Trakt layer for older CLI Debrid releases | Legacy layouts that still use the standalone service |
+| [Phalanx DB](../dependent/phalanx-db.md)   | Distributed metadata store for legacy CLI Debrid layouts | Workflows that explicitly use it      |
 | [PostgreSQL](../dependent/postgres.md)     | Shared database engine for required and optional service backends | Riven, Zilean, pgAdmin, TPA, mediastorm, migrated services, optional Metrics history |
-| [rclone](../dependent/rclone.md)           | Mounts Debrid/Usenet WebDAV storage                  | CLI Debrid, stable Riven, InfiniDysk, Decypharr external-rclone mode |
-| [Zurg](../dependent/zurg.md)               | Debrid-backed WebDAV provider for use with rclone   | CLI Debrid, Riven            |
+| [rclone](../dependent/rclone.md)           | Mounts Debrid/Usenet WebDAV storage                  | Clyde external-mount mode, stable Riven, InfiniDysk, Decypharr external-rclone mode |
+| [Zurg](../dependent/zurg.md)               | Debrid-backed WebDAV provider for use with rclone   | Clyde external-mount mode, Riven |
 
 ---
 
@@ -39,7 +39,7 @@ flowchart TD
 | Dependency | Startup requirement |
 |---|---|
 <!-- dev:start -->
-| [CLI Battery](cli-battery.md) | Runs before CLI Debrid only when its installed layout needs the standalone API. DUMB skips the managed Battery process for a recognized embedded layout. |
+| [CLI Battery](cli-battery.md) | Runs before Clyde only when its installed layout needs the standalone API. DUMB skips the managed Battery process for a recognized embedded layout. |
 <!-- dev:end -->
 <!-- release:start -->
 | [CLI Battery](cli-battery.md) | Runs before a CLI Debrid installation that uses its standalone API. If testing an upstream embedded layout, review the [release-specific guidance](../../faq/cli-debrid.md). |

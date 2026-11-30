@@ -6,6 +6,10 @@ icon: lucide/terminal
 
 # CLI Debrid (Core Service)
 
+!!! info "CLI Debrid is now called Clyde"
+
+    Upstream renamed the project to [Clyde](https://github.com/godver3/clyde). This page documents **DUMB 2.23.0** and retains its original CLI Debrid integration. Keep existing configuration keys, data paths, and source pins. The rename alone does not add the newer Battery, engine, or mount handling to this DUMB release. Review the [development guide](/dev/services/core/cli-debrid/) before choosing a newer upstream layout.
+
 CLI Debrid acquires and upgrades media through Debrid providers. Configure content sources, scrapers, provider credentials, and library paths in CLI Debrid after DUMB installs its runtime and selected dependencies.
 
 <!-- dev:start -->
@@ -536,12 +540,13 @@ You can control which source revision is deployed by setting:
 The exact commit overrides release and branch selection and disables automatic
 updates until the pin is changed or cleared.
 
-!!! info "Dev releases use the prerelease tag"
+!!! info "Historical prerelease source example"
 
-    CLI Debrid dev builds are published as GitHub prereleases. To track dev, enable
-    `release_version_enabled` and set `release_version` to `prerelease`.
+    The prerelease example below selects a published GitHub prerelease. It does not select the current upstream `dev` branch. Use an enabled `dev` branch selector only when you deliberately want that source, and first review this DUMB release's newer-layout limitations above.
 
-=== "Dev (prerelease)"
+<span id="commit-branch-version-targeting-dev-prerelease"></span>
+
+=== "GitHub prerelease (historical example)"
 
     ```json
     "cli_debrid": {

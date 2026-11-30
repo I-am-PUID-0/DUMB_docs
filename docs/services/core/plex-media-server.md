@@ -138,7 +138,7 @@ Requires the backend setup-arrangement capability. See [Setup checklist and auto
 
 ### Media Library Protection
 
-The Plex service page includes **Library Protection**. Review the configured mount scope and policy. When enabled, DUMB uses its existing Plex token to check sessions, inhibit scans before rclone/InfiniDysk/Decypharr/Zurg/AltMount/CLI Debrid maintenance, and restore Plex after the dependency stabilizes. The same panel exposes live Plex library preferences, including **Empty trash automatically after every scan**; keep that option off for remote or virtual libraries.
+The Plex service page includes **Library Protection**. Review the configured mount scope and policy. When enabled, DUMB uses its existing Plex token to check sessions, inhibit scans before rclone/InfiniDysk/Decypharr/Zurg/AltMount/Clyde maintenance, and restore Plex after the dependency stabilizes. The same panel exposes live Plex library preferences, including **Empty trash automatically after every scan**; keep that option off for remote or virtual libraries.
 
 See [Media Library Protection](../../features/media-library-protection.md) for the override choices, recommended Plex settings, recovery journal, and limitations.
 
@@ -479,7 +479,7 @@ Look for the Plex process listed under the `Processes` section. When active tran
 
 ## Integration with Other Services
 
-Plex is designed to serve content collected and maintained by core DUMB services including **Riven**, **CLI Debrid**, and **Decypharr**. These services fetch, organize, and optionally symlink media content into the mounted directory used by Plex.
+Plex is designed to serve content collected and maintained by core DUMB services including **Riven**, **Clyde**, and **Decypharr**. These services fetch, organize, and optionally symlink media content into the mounted directory used by Plex.
 
 !!! note "By default, media content is made available inside the container at `/mnt/debrid` through rclone mounts."
 

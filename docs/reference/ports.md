@@ -29,8 +29,9 @@ Use `http://<host>:3005/api/process/processes` for REST requests. WebSocket requ
 |---|---:|---|
 | Riven Frontend | 3000 | Web UI |
 | Riven Backend | 8080 | API |
-| CLI Debrid | 5000 | Web UI |
-| CLI Battery | 5001 | API; separate listener only for versions using the external service |
+| Clyde (formerly CLI Debrid) | 5000 | Web UI |
+| Clyde built-in engine | 8283 / 8284 | Loopback engine API / optional authenticated WebDAV; not automatically published |
+| CLI Battery | 5001 | Legacy standalone API only; current Clyde embeds Battery |
 | Decypharr | 8282 | Web UI/API |
 | InfiniDysk frontend | 3000 | Web UI |
 | InfiniDysk backend | 8080 | API/WebDAV |

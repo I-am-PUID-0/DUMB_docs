@@ -66,8 +66,8 @@ This listener has its own exposure and authentication requirements. Enabling DUM
 | Jellyfin | `/service/ui/jellyfin` | 8096 |
 | Emby | `/service/ui/emby` | 8096 |
 | Zilean | `/service/ui/zilean` | 8182 |
-| CLI Debrid | `/service/ui/cli_debrid` | 5000 |
-| CLI Battery | `/service/ui/cli_battery` | 5001 |
+| Clyde | `/service/ui/cli_debrid` | 5000 |
+| CLI Battery (legacy standalone layouts only) | `/service/ui/cli_battery` | 5001 |
 | InfiniDysk | `/service/ui/infinidysk` | 3000 |
 | NeutArr (instance) | `/service/ui/neutarr_<instance>` | 9705 |
 | Authelia | `/service/ui/authelia` | 9091 |

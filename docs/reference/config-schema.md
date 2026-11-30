@@ -42,6 +42,8 @@ The API exposes the current schema at native `GET /config/schema` (frontend prox
 
     Each service has its own schema definition (for example `decypharr`, `infinidysk`, `cli_debrid`). This ensures consistent required fields and defaults.
 
+Clyde retains the `cli_debrid` schema key, existing process name, environment variables, and `/cli_debrid` paths. The upstream rename does not require a second service block or a data-folder rename. See the [existing-install upgrade guide](../services/core/cli-debrid.md#upgrade-an-existing-cli-debrid-installation).
+
 ## Validation tips
 
 - Validate JSON changes before restart to avoid startup failures.

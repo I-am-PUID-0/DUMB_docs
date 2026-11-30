@@ -28,7 +28,7 @@ Start with the guide for your host or management tool:
 |---|---|
 | Manage a library with Sonarr or Radarr using Debrid | [Decypharr](../services/core/decypharr.md) |
 | Manage a Usenet library with Arr applications | [InfiniDysk](../services/core/infinidysk.md) or [AltMount](../services/core/altmount.md); Decypharr also supports native Usenet |
-| Use lists, watchlists, or requests with a Debrid workflow | [Riven](../services/core/riven-backend.md) or [CLI Debrid](../services/core/cli-debrid.md) |
+| Use lists, watchlists, or requests with a Debrid workflow | [Riven](../services/core/riven-backend.md) or [Clyde (formerly CLI Debrid)](../services/core/cli-debrid.md) |
 | Run a media server | [Plex](../services/core/plex-media-server.md), [Jellyfin](../services/core/jellyfin.md), or [Emby](../services/core/emby.md) |
 | Aggregate sources for Stremio | [AIOStreams](../services/optional/aiostreams.md) |
 | Add tools to an existing stack | Browse the [service catalog](../services/index.md); onboarding can skip core workflow selection |

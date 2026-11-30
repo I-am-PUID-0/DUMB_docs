@@ -28,7 +28,7 @@ flowchart TD
 
 | You want to… | Start with | Also review |
 |---|---|---|
-| Automate a Debrid library | [CLI Debrid](core/cli-debrid.md), [Riven](core/riven-backend.md), or [Decypharr](core/decypharr.md) | Provider credentials, mounts, and curated library paths |
+| Automate a Debrid library | [Clyde (formerly CLI Debrid)](core/cli-debrid.md), [Riven](core/riven-backend.md), or [Decypharr](core/decypharr.md) | Provider credentials, mounts, and curated library paths |
 | Stream a Usenet library | [InfiniDysk](core/infinidysk.md), [AltMount](core/altmount.md), or [Decypharr](core/decypharr.md) | NNTP account limits, indexers, Arr clients, and import strategy |
 | Manage movies, TV, or music | [Radarr](core/radarr.md), [Sonarr](core/sonarr.md), [Lidarr](core/lidarr.md), [Whisparr](core/whisparr.md) | [Prowlarr](core/prowlarr.md), download clients, roots, and profiles |
 | Play an existing library | [Plex](core/plex-media-server.md), [Jellyfin](core/jellyfin.md), or [Emby](core/emby.md) | Readable media paths, accounts, and hardware acceleration |
@@ -52,7 +52,7 @@ Follow the [setup checklist](../features/setup-checklist.md) after starting your
 |---|---|
 | [DUMB API](dumb/api.md) | Backend configuration, lifecycle, logs, and health |
 | [DUMB Frontend](dumb/dumb-frontend.md) | Dashboard, onboarding, service controls, and embedded UIs |
-| [CLI Debrid](core/cli-debrid.md) | Debrid acquisition, list monitoring, upgrades, and symlinks |
+| [Clyde](core/cli-debrid.md) | Debrid acquisition, list monitoring, upgrades, and symlinks |
 | [Riven Backend](core/riven-backend.md) | Debrid acquisition and library organization |
 | [Decypharr](core/decypharr.md) | Debrid/Usenet download clients, WebDAV, and mounts |
 | [InfiniDysk](core/infinidysk.md) | Usenet WebDAV and Arr download-client workflow |
@@ -65,7 +65,7 @@ Follow the [setup checklist](../features/setup-checklist.md) after starting your
 | [Seerr](core/seerr.md) | Requests and discovery |
 | [rclone](dependent/rclone.md), [Zurg](dependent/zurg.md) | WebDAV mounting and Debrid file access |
 | [PostgreSQL](dependent/postgres.md) | Shared cluster with separate application databases |
-| [CLI Battery](dependent/cli-battery.md), [Phalanx DB](dependent/phalanx-db.md) | CLI Debrid metadata dependencies where required by the installed layout |
+| [CLI Battery](dependent/cli-battery.md), [Phalanx DB](dependent/phalanx-db.md) | Clyde metadata dependencies where required by the installed layout |
 | [Zilean](optional/zilean.md) | Searchable Debrid hash lists and Torznab access |
 | [pgAdmin](optional/pgadmin.md) | PostgreSQL administration |
 | [Riven Frontend](optional/riven-frontend.md) | Optional Riven interface |

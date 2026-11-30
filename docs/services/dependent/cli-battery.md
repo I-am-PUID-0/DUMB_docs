@@ -1,16 +1,14 @@
 ---
 title: CLI Battery
-description: Understand when CLI Debrid needs standalone CLI Battery, how DUMB handles embedded layouts, and where to find its settings, logs, and metadata.
+description: Keep standalone CLI Battery for legacy CLI Debrid layouts that need it, and understand why current Clyde embeds Battery without a separate port.
 icon: lucide/battery-charging
 ---
 
 # CLI Battery Configuration
 
-**CLI Battery** provides metadata services, background processing, and Trakt
-integration for CLI Debrid. Older CLI Debrid layouts run it as a separate
-Flask application. Newer layouts include it inside the CLI Debrid process.
-This service's separate process, port, and web interface apply to the older
-standalone layout.
+**CLI Battery** is the metadata companion used by older CLI Debrid layouts. Current official **Clyde (formerly CLI Debrid)** sources embed Battery inside the application; they do not need this standalone process or port `5001`.
+
+Keep this service for an older pin or custom workflow that still calls the standalone API. Updating to Clyde does not require deleting its saved settings or shared data. The process, ports, OAuth instructions, and examples on this page apply to the legacy standalone layout.
 
 <!-- visual:service-flow -->
 ## At a glance
@@ -187,5 +185,5 @@ http://<host>:18080/service/ui/cli_battery/
 
 ## Additional Resources
 
-* [CLI Debrid GitHub Repository](https://github.com/godver3/cli_debrid)
-* [CLI Battery Source Code](https://github.com/godver3/cli_debrid/tree/main/cli_battery)
+* [Clyde GitHub repository](https://github.com/godver3/clyde)
+* [Historical Battery rewrite](https://github.com/godver3/cli_debrid/commit/ef4deb5bbed60826ef2aaa48be0ecb17250ea87e)

@@ -290,7 +290,7 @@ The actual checklist depends on selections and supported application interfaces:
 | Tautulli | Readiness-aware Plex connection setup where supported | Administrator setup, Plex authorization, notifications and retention |
 | Plex, Jellyfin, Emby, Audiobookshelf | Guarded first administrator for Jellyfin/Audiobookshelf, focused Plex claim, and supported authenticated library creation/reuse | Emby's first administrator remains in its native UI; account authorization, sharing, playback/remote access, host GPU devices and real playback checks remain explicit |
 | Riven Backend, Riven Frontend | Source-aware provider handoff, database/backend key/schema/version checks and selected media-server connection | Updater enablement, content sources, scrapers/ranking, library policy and final browser origin |
-| CLI Debrid, CLI Battery, PhalanxDB | Compatible Battery/database topology and managed dependencies | Native content/scraper/collection choices and the selected source's supported layout |
+| Clyde / legacy CLI Debrid | Source-compatible Battery and mount dependencies | Native provider/content/scraper/collection choices, matching mount paths, and a real playback check |
 | rclone, Zurg | Managed configuration and mount/provider links | Host FUSE/device/bind permissions, access from consumers and optional scan hooks |
 | mediastorm | Supported primary-administrator session, explicit initial-password replacement, metadata keys, selected managed/native provider and search-source handoff with readback | Authorized account/provider/indexer choices and budgets; real client/import/playback checks remain separate |
 | AIOStreams | Selected Prowlarr/Zilean presets and InfiniDysk/AltMount playback settings in an explicitly chosen encrypted profile, plus public-origin readiness | Profile password/creation consent, compatible playback credentials and public origins; final Stremio installation and preferences |
@@ -317,7 +317,7 @@ A Tautulli connection change may require a restart to take effect. DUMB requests
 
 New library-protection policies created during arrangement setup remain disabled until you review the mount scope and deliberately enable them. Existing configured policies keep their settings. Review the selected media server, credentials and affected paths in [Media Library Protection](media-library-protection.md) before enabling a new policy.
 
-Battery topology is source-specific. Known immutable CLI Debrid releases/commits can advertise audited choices; an unknown branch needs an explicit supported topology choice. DUMB does not infer integrated Battery support from an unverified branch name.
+Battery and mount capabilities are source-specific. DUMB distinguishes the official Clyde repository from custom sources, then verifies the installed runtime before launch. A branch name alone does not prove that an unknown source embeds Battery or supports the built-in engine. Preserve existing native mount settings when upgrading; complete any unsupported/custom arrangement manually. See the [Clyde upgrade and mount guide](../services/core/cli-debrid.md).
 
 ## Preserve existing installations
 

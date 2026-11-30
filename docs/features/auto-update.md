@@ -340,7 +340,7 @@ Supported source-build services are:
 
 - DUMB Frontend
 - Traefik Proxy Admin
-- CLI Debrid
+- Clyde
 - Decypharr
 - InfiniDysk
 - Phalanx DB

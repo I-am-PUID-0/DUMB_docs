@@ -28,7 +28,7 @@ Several core services can run together. Check shared paths, provider connection 
 
 | Service                             | Description                                          | Depends On                        | Optional Integrations        |
 | ----------------------------------- | ---------------------------------------------------- | --------------------------------- | ---------------------------- |
-| [CLI Debrid](cli-debrid.md)         | Debrid media scraper, automation engine, and upgrade engine              | CLI Battery for standalone upstream layouts; Phalanx DB, rclone, Zurg | Zilean |
+| [Clyde (formerly CLI Debrid)](cli-debrid.md)         | Debrid media scraper, automation engine, and upgrade engine              | CLI Battery/PhalanxDB for legacy standalone layouts; external mount services when selected | Zilean |
 | [Decypharr](decypharr.md)           | Debrid and native Usenet workflow service for Arrs, symlinks, and WebDAV access | rclone when external mount mode is used | Zilean, Sonarr, Radarr, Lidarr, Whisparr |
 | [InfiniDysk](infinidysk.md) | Usenet WebDAV and Arr download-client workflow | rclone for the default 1.x integration | Sonarr, Radarr, Lidarr, Whisparr |
 | [AltMount](altmount.md)             | Usenet streaming, WebDAV, and SABnzbd-compatible Arr workflow             | NNTP provider account             | Sonarr, Radarr, Lidarr, Whisparr |
@@ -62,7 +62,7 @@ A running process does not confirm a working import or playback path.
 
 | Workflow | Typical components |
 |---|---|
-| Debrid automation | CLI Debrid or Riven, the dependencies required by its installed layout, and a media server |
+| Debrid automation | Clyde or Riven, the dependencies required by its installed layout, and a media server |
 | Arr with Debrid or Usenet | Sonarr/Radarr, Decypharr, indexers, and a media server |
 | Usenet streaming | Sonarr/Radarr, InfiniDysk or AltMount, NNTP providers, and indexers |
 | Requests | Seerr or Pulsarr connected to selected media-server and Arr instances |

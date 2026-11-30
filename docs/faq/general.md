@@ -114,7 +114,7 @@ Yes. Protect at least:
 Yes — the DUMB Frontend shows real-time logs, service logs, service status, and allows interactive config management. You can also access logs from the filesystem or via the DUMB API (see [API docs](../api/index.md)).
 
 
-## What's the difference between using rclone/Zurg mounts vs. symlinks (Riven, CLI Debrid, Decypharr, etc.) in my media server?
+## What's the difference between using rclone/Zurg mounts vs. symlinks (Riven, Clyde, Decypharr, etc.) in my media server? { #whats-the-difference-between-using-rclonezurg-mounts-vs-symlinks-riven-cli-debrid-decypharr-etc-in-my-media-server }
 
 DUMB supports **two methods of exposing content to your media server**, each with its own use case:
 
@@ -136,9 +136,9 @@ DUMB supports **two methods of exposing content to your media server**, each wit
     - Can lead to **Plex/Emby/Jellyfin misidentification**
     - Media scanners may perform poorly due to large, unorganized libraries
 
-=== "Symlinked Mount (Riven/CLI Debrid/Decypharr/InfiniDysk)"
+=== "Symlinked Mount (Riven/Clyde/Decypharr/InfiniDysk)"
 
-    Services like Riven, CLI Debrid, or Decypharr create cleanly named **symlinks** pointing to content in the underlying Zurg/rclone mount (usually in a shared directory like `/mnt/debrid/riven`). 
+    Services like Riven, Clyde, or Decypharr create cleanly named **symlinks** pointing to content in the underlying provider mount (for example, a shared directory like `/mnt/debrid/riven`).
 
     These symlinks are stored in a separate directory (like `/mnt/debrid/riven_symlinks`) and represent only **curated content** that has been identified and processed.
 

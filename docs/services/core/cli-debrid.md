@@ -1,12 +1,31 @@
 ---
-title: CLI Debrid
-description: Configure CLI Debrid in DUMB for Debrid automation, Trakt and Plex discovery, scraping, upgrades, symlink libraries, and service integrations.
+title: Clyde (formerly CLI Debrid)
+description: Set up Clyde, upgrade an existing CLI Debrid installation without renaming its data, and choose a compatible source and mount workflow in DUMB.
 icon: lucide/terminal
 ---
 
-# CLI Debrid (Core Service)
+# Clyde (formerly CLI Debrid) { #cli-debrid-core-service }
 
-CLI Debrid acquires and upgrades media through Debrid providers. Configure content sources, scrapers, provider credentials, and library paths in CLI Debrid after DUMB installs its runtime and selected dependencies.
+Clyde is the renamed CLI Debrid project. It watches your chosen content sources, finds releases, and organizes a library for your media server. Current upstream versions support Debrid and Usenet; the available features depend on the source you install.
+
+DUMB continues to use the `cli_debrid` service key, **CLI Debrid** process name, `CLI_DEBRID_*` environment variables, and existing `/cli_debrid` paths. A card or log using the old name can still belong to Clyde. The documentation URLs stay the same.
+
+## Upgrade an existing CLI Debrid installation
+
+1. Keep your existing DUMB service and data. Do not reset the service, rename its folders, or create a second Clyde configuration block. Retain a backup of your persistent configuration and databases before an upstream update.
+2. Open the service's **DUMB Config** and review the repository, release, branch, and exact-commit selection. Keep a working pin or custom repository unless you deliberately intend to change it. The official repository is now [`godver3/clyde`](https://github.com/godver3/clyde); the old GitHub URL redirects there.
+3. Open **Tools → Updates**. Check the offered version and release notes, then choose **Install update**, or the configured-target install control for a saved pin. Review any playback or library-protection prompt before continuing.
+4. After the update, open **Service Logs** and **Embedded UI**. Confirm that the existing accounts, library, and mount settings are still present. Finish any native Clyde migration or setup prompt for the selected version.
+5. Confirm the mount is readable, inspect one existing library item, then add and play one intended test item. Keep your existing mount arrangement until you intentionally migrate it.
+
+<!-- dev:start -->
+DUMB migrates the exact official repository alias `godver3/cli_debrid` to `godver3/clyde`. It retains the source selector, process name, data paths, native application configuration, and custom repositories. This repository-name change does not itself rewrite a database or switch an existing installation to Clyde's built-in mount.
+<!-- dev:end -->
+<!-- release:start -->
+DUMB 2.23.0 predates this integration update. Its existing CLI Debrid settings and paths remain relevant; a repository redirect alone does not add support for newer upstream runtime requirements. Review the release-specific Battery guidance below before selecting a new layout.
+<!-- release:end -->
+
+Upstream's [rename notice](https://github.com/godver3/clyde#renamed-from-cli_debrid) concerns the application identity. Other changes accumulated between your installed revision and the target still need review.
 
 <!-- dev:start -->
 <details class="geek-details" markdown="1">
@@ -44,19 +63,19 @@ For an upstream CLI Debrid layout with embedded Battery, DUMB 2.23.0 does not de
 
 ## First start
 
-1. Choose **CLI Debrid** in DUMB onboarding and select its provider, supporting services and library paths. Reopen onboarding with **Settings → Launch Onboarding** if needed.
-2. Open the CLI Debrid service card. Wait for its selected supporting services to start; on **DUMB Config**, choose **Start** if CLI Debrid is stopped. Select **Embedded UI** to open its setup interface.
-3. Authorize the accounts you use. Choose your content sources, which tell CLI Debrid what you want, and scrapers, which find matching sources. Review quality and collection rules before enabling large lists.
-4. Review **Original Files Path** and the collection mode in CLI Debrid. Use **Symlinked/Local** if it should create an organized linked library; use **Plex** if it should monitor the chosen Plex libraries. See [Mount Considerations](#mount-considerations) for screenshots and the path checks.
+1. Choose **Clyde (formerly CLI Debrid)** in DUMB onboarding. Review its source and **Mount backend**, then select the provider, supporting services, and library paths for that arrangement. Reopen onboarding with **Settings → Launch Onboarding** if needed.
+2. Open the Clyde service card (it may still be labeled **CLI Debrid**). Wait for its selected supporting services to start; on **DUMB Config**, choose **Start** if CLI Debrid is stopped. Select **Embedded UI** to open its setup interface.
+3. For current Clyde, DUMB's provider step is optional: configure the Debrid or Usenet accounts you use in Clyde's native setup. The managed Zurg path remains Real-Debrid-specific. Choose your content sources, which tell Clyde what you want, and scrapers, which find matching sources. Review quality and collection rules before enabling large lists.
+4. In Clyde's setup, choose the mount and library arrangement you actually use. Configure provider credentials, content sources, scrapers, and quality rules there. Review [mount considerations](#mount-considerations) before accepting a default path; upstream standalone-container examples are not DUMB path defaults.
 5. Add the chosen organized library folder to your media server. If using Plex authorization, configure and start Plex first, then verify the saved Plex URL remains reachable.
 6. Add one intended item to your chosen source. Watch it progress through the queues, confirm it appears in the expected media library, and play it before importing large lists.
 
-Check the CLI Battery layout note above before selecting an upstream development release. A running CLI Debrid service does not prove that its sources, scrapers and library are ready.
+Current official Clyde releases embed Battery; they do not need the standalone port-`5001` service. Older pinned CLI Debrid layouts remain supported. Check the installed-layout note above before changing sources. A running process does not prove that its sources, scrapers, mount, and library are ready.
 
 <!-- dev:start -->
 ## Setup checklist and remaining work
 
-Review the selected source's standalone/integrated Battery layout and PhalanxDB choice. Dependencies and installation are separate from native content, collection, scraper and library choices. Finish those tasks and validate a real import/playback.
+Review the selected source's Battery and mount capabilities. Current embedded layouts do not need standalone Battery or its legacy PhalanxDB dependency. Installation remains separate from native provider, content, collection, scraper, and library choices. Finish those tasks and validate a real import and playback.
 
 Requires the backend setup-arrangement capability. See [Setup checklist and automation](../../features/setup-checklist.md) for retained tasks, coverage and safe retries.
 <!-- dev:end -->
@@ -65,20 +84,22 @@ Requires the backend setup-arrangement capability. See [Setup checklist and auto
 
 <figure class="docs-visual" markdown="1">
 
-![CLI Debrid setup from DUMB onboarding through account authorization, content and scraper choices, collection folders and playback](../../assets/images/guides/cli-debrid-user-workflow.svg)
+![Clyde, formerly CLI Debrid, setup from DUMB onboarding through account authorization, content and scraper choices, collection folders and playback](../../assets/images/guides/cli-debrid-user-workflow.svg)
 
 <figcaption class="docs-visual-caption">Content sources decide what to collect; scrapers find it. Finish both, then check collection paths and play one item.</figcaption>
 </figure>
 
 <details class="geek-details" markdown="1">
-<summary>Geek details: how requests, providers, mounts and libraries connect</summary>
+<summary>Geek details: external WebDAV/rclone library layout</summary>
+
+This diagram describes the retained external-mount workflow. It does not represent Clyde's built-in mount.
 
 ```mermaid
 %%{ init: { "flowchart": { "curve": "basis" } } }%%
 flowchart TD
     A([Request sources:<br/>Seerr, Trakt,<br/>Plex Watchlist])
     B[[Prowlarr / Indexers]]
-    C[CLI Debrid]
+    C[Clyde / CLI Debrid]
     D@{shape: cloud, label: "Debrid providers"}
     E[Zurg or Decypharr<br/>WebDAV]
     F[(Rclone WebDAV Mount<br/>Root Path:<br/>/mnt/debrid/clid)]
@@ -110,7 +131,7 @@ flowchart TD
 
 ## Service Relationships
 
-CLI Debrid collects items from the sources you choose and organizes them for your media server. Its selected supporting services start through DUMB; Zilean is an optional scraper. Keep dependencies enabled for the installed CLI Debrid layout described above.
+Clyde collects items from the sources you choose and organizes them for your media server. Dependencies follow the selected and installed layout. Zilean is an optional scraper. Keep a legacy Battery or external mount dependency only when that workflow uses it.
 
 <details class="geek-details" markdown="1">
 <summary>Geek details: service classification and runtime dependencies</summary>
@@ -118,8 +139,8 @@ CLI Debrid collects items from the sources you choose and organizes them for you
 | Classification | Role                                                                                                       |
 | -------------- | ---------------------------------------------------------------------------------------------------------- |
 | Core Service   | Debrid Orchestrator                                                                                        |
-| Depends On     | Stable/older releases: [CLI Battery](../dependent/cli-battery.md); provider path: [rclone](../dependent/rclone.md) and [Zurg](../dependent/zurg.md) |
-| Optional       | [Phalanx DB](../dependent/phalanx-db.md), [Zilean](../optional/zilean.md)                                  |
+| Depends On     | Older standalone layouts: [CLI Battery](../dependent/cli-battery.md); external provider path when selected: [rclone](../dependent/rclone.md) and [Zurg](../dependent/zurg.md) |
+| Optional       | [Phalanx DB](../dependent/phalanx-db.md) for legacy layouts that use it; [Zilean](../optional/zilean.md)                                  |
 | Exposes UI     | Yes (Flask app on port 5000)                                                                               |
 
 </details>
@@ -138,7 +159,7 @@ CLI Debrid collects items from the sources you choose and organizes them for you
     "enabled": false,
     "process_name": "CLI Debrid",
     "repo_owner": "godver3",
-    "repo_name": "cli_debrid",
+    "repo_name": "clyde",
     "release_version_enabled": false,
     "release_version": "v0.6.07",
     "commit_sha": "",
@@ -147,6 +168,7 @@ CLI Debrid collects items from the sources you choose and organizes them for you
     "suppress_logging": false,
     "log_level": "INFO",
     "port": 5000,
+    "mount_backend": "auto",
     "auto_update": false,
     "auto_update_interval": 24,
     "auto_update_start_time": "04:00",
@@ -192,6 +214,7 @@ CLI Debrid collects items from the sources you choose and organizes them for you
 * `commit_sha`: Build an exact CLI Debrid revision from its full 40-character GitHub SHA.
 * `log_level`, `suppress_logging`: Logging controls.
 * `port`: Flask web interface port.
+* `mount_backend`: `auto`, `builtin`, `zurg`, or `external`; see [mount considerations](#mount-considerations). This selects DUMB's dependency handling, not provider credentials or native mount paths.
 * `env`: Environment variable configuration used by CLI Debrid.
 * `env.CLI_DEBRID_BATTERY_PORT`: Battery API port consumed by standalone CLI Debrid layouts. It is not present in the untouched template; DUMB creates/synchronizes it from `cli_battery.port` during setup and config updates. The embedded layout does not use this network hop.
 * `clear_on_update`, `exclude_dirs`: Clean old files during update while protecting data dirs.
@@ -231,13 +254,15 @@ changing their contents or ownership.
 
 <!-- dev:end -->
 
-## What CLI Debrid Does
+## What Clyde does { #what-cli-debrid-does }
+
+The feature overview and older interface examples below remain useful when maintaining existing layouts. For current native controls and new capabilities, use [Clyde's own configuration guide](https://godver3.github.io/cli_docs/configuration/required/).
 
 ### Intelligent Automation
 
 * Monitors your Plex library or local folder structure (symlinked library)
 * Scrapes for content from various sources (Zilean, Jackett, Torrentio, Nyaa, Media Fusion)
-* Downloads new or upgraded content using Debrid providers
+* Acquires new or upgraded releases using the providers supported by the installed source
 * Optionally leverages webhook notifications from Seerr or Zurg to trigger updates
 
 ### Supported Features
@@ -245,7 +270,7 @@ changing their contents or ownership.
 * Content Sources: MDBList, Trakt, Seerr
 * Upgrading: Queue system for quality upgrades
 * Web UI: Web dashboard for real-time monitoring and control
-* Metadata: Cached locally in the `cli_battery`
+* Metadata: Cached locally; current Clyde embeds Battery, while older layouts use the separate service
 * Notifications: Optional support for Discord, Email, Telegram, NTFY
 * Scraping Tuning: Manual test interface to evaluate scraper priorities
 
@@ -341,18 +366,47 @@ CLI Battery provides local metadata storage and Trakt integration, acting as the
 
 </details>
 
-!!! note "While listed as optional, the onboarding process will treat it as a dependent service and enable it by default. You can disable it from the [DUMB Frontend](../dumb/dumb-frontend.md) if desired"
+PhalanxDB belongs to legacy metadata workflows that use it. Current embedded Clyde does not need it simply because the service used to be called CLI Debrid. Review the dependencies offered for your selected source before enabling it.
 
 
 Phalanx DB provides distributed metadata storage via Hyperswarm. It is optional but can enhance metadata resilience and syncing.
 
 ---
 
-## Mount Considerations
+## Mount considerations
 
-CLI Debrid can create symlinks to be used in the media server, or if using the rclone mounts directly in the media server it can monitor the Plex libraries for completed items.
+Clyde needs readable provider storage. Current upstream offers its own built-in mount as well as external mount integrations. These are different arrangements; changing the application name does not migrate an existing mount.
 
-In both cases, ensure the appropriate path for the rclone or zurg mount is used when adding the `Original Files Path`.
+### Choose DUMB's mount arrangement
+
+1. In onboarding or the service's **DUMB Config**, review **Mount backend**. Keep **Auto** for an existing installation unless you intend to change its arrangement; it reads the retained native mount settings. A fresh, recognized current Clyde source expects the built-in mount in Auto mode.
+2. Choose **Zurg** if DUMB should prepare its Zurg and rclone provider path. Choose **Built-in** for Clyde's own engine, or **External** for a mount you configure separately. Built-in and External do not create new Zurg/rclone dependencies.
+3. Save the DUMB selection. Open **Embedded UI** and configure the actual **Mount** settings in Clyde, including the provider and paths. DUMB's selector does not fill in native mount paths or provider credentials.
+4. Start the selected arrangement, check **Service Logs** and Clyde's mount status, then verify that both Clyde and your media server can read an intended file. Test playback before enabling large imports.
+
+Changing the selector is not an automatic migration. Existing native settings and explicitly enabled services remain yours to review; do not disable a shared external mount while other services still use it.
+
+
+- **Existing external mount:** retain the working Zurg/rclone or other supported arrangement and its paths. Keep its DUMB dependencies enabled. Verify Clyde and your media server see the same files before changing anything.
+- **Built-in mount:** use only with a Clyde source and DUMB runtime that support it. It needs the container's FUSE device and mount permissions, compatible host mount propagation, and paths visible to the media server. Selecting a source or passing a build is not proof that host mounting and playback work.
+- **Library mode:** use Clyde's native setup to choose a direct mounted library or an organized symlink tree. A symlink library and its provider mount are separate paths; preserve both when upgrading.
+
+The [upstream built-in mount guide](https://godver3.github.io/cli_docs/integrations/builtin-mount/) explains native settings. Its standalone Docker paths and image tags do not replace your DUMB settings. A separate `cli_mount` container described upstream is also distinct from DUMB's existing Zurg/rclone workflow.
+
+<details class="geek-details" markdown="1">
+<summary>Technical details: built-in engine, cache, and listeners</summary>
+
+For a verified current official Clyde source, DUMB prepares the optional Go engine with CGO support and uses a private Supervisor runtime to manage only Clyde's application and engine. The normal managed `main.py` command is adapted at launch; custom commands and repositories are not rewritten. Supervisor is not a replacement for DUMB's other process management.
+
+The engine cache defaults to `engine-cache` inside the configured `USER_DB_CONTENT` directory: normally `/cli_debrid/data/db_content/engine-cache`, persisted with `/data/cli_debrid`. An explicit cache path in Clyde's native configuration is retained after path and access checks. Unsafe protected paths are refused; the launcher creates permitted missing storage directories as the service user. The engine API uses loopback port `8283`. WebDAV uses `8284` only when you deliberately enable it and configure credentials in Clyde; those listeners are not automatically published Docker host ports.
+
+Host `/dev/fuse`, mount permissions, volume propagation, and media-server visibility must still be correct. Source/build and controlled-process checks do not prove a native FUSE mount, provider streaming, or playback.
+
+</details>
+
+### Existing Zurg/rclone and legacy UI examples
+
+The screenshots below show an older CLI Debrid interface and DUMB's external-mount layout. Use them to understand the path relationship; current Clyde labels and native setup screens may differ. For this arrangement, set **Original Files Path** to the actual mounted provider files.
 
 !!! note "Original Files Path"
     The `Original Files Path` is relative to the paths inside the container.
@@ -536,52 +590,38 @@ You can control which source revision is deployed by setting:
 The exact commit overrides release and branch selection and disables automatic
 updates until the pin is changed or cleared.
 
-!!! info "Dev releases use the prerelease tag"
+<span id="commit-branch-version-targeting-dev-prerelease"></span>
+<span id="commit-branch-version-targeting-stable-latest-release"></span>
 
-    CLI Debrid dev builds are published as GitHub prereleases. To track dev, enable
-    `release_version_enabled` and set `release_version` to `prerelease`.
+### Choose the source deliberately
 
-=== "Dev (prerelease)"
+| Desired source | DUMB selection | Meaning |
+| --- | --- | --- |
+| Latest stable GitHub release | Clear `commit_sha`; disable branch and fixed release selectors | Follows the latest non-prerelease release in the official repository |
+| An exact release | Enable `release_version_enabled` and enter the exact upstream tag | Retains that tag until you change it; keep older tags when their layout is intentional |
+| Main or development branch | Enable `branch_enabled` and set `branch` to `main` or `dev` | Uses that branch's source; the branches can have different versions and capabilities |
+| Exact source revision | Set a full `commit_sha` | Immutable pin; overrides release and branch choices |
 
-    ```json
-    "cli_debrid": {
-        "enabled": true,
-        "process_name": "CLI Debrid",
-        "repo_owner": "godver3",
-        "repo_name": "cli_debrid",
-        "release_version_enabled": true,
-        "release_version": "prerelease",
-        "commit_sha": "",
-        "branch_enabled": false,
-        "branch": "main",
-        "suppress_logging": false,
-        "log_level": "INFO",
-        "port": 5000,
-        "auto_update": true,
-        "auto_update_interval": 1
-    }
-    ```
+`prerelease` selects a GitHub prerelease; it does not mean the `dev` branch. A release tag, `main`, and `dev` can point to different commits even when a version string looks similar. Review [source selection and update modes](../../features/auto-update.md) and the target's release notes.
 
-=== "Stable (latest release)"
+The upstream Docker tags `:latest`, `:dev`, and `:main` describe standalone Clyde images. DUMB installs Clyde source inside the DUMB image; choose the corresponding DUMB source selector instead of copying an upstream image tag into a release field.
 
-    ```json
-    "cli_debrid": {
-        "enabled": true,
-        "process_name": "CLI Debrid",
-        "repo_owner": "godver3",
-        "repo_name": "cli_debrid",
-        "release_version_enabled": false,
-        "release_version": "v0.6.07",
-        "commit_sha": "",
-        "branch_enabled": false,
-        "branch": "main",
-        "suppress_logging": false,
-        "log_level": "INFO",
-        "port": 5000,
-        "auto_update": true,
-        "auto_update_interval": 1
-    }
-    ```
+For example, this source fragment selects the official `dev` branch. It deliberately changes the source and is not a required rename migration:
+
+```json
+{
+  "cli_debrid": {
+    "repo_owner": "godver3",
+    "repo_name": "clyde",
+    "release_version_enabled": false,
+    "commit_sha": "",
+    "branch_enabled": true,
+    "branch": "dev"
+  }
+}
+```
+
+Keep the `cli_debrid` key and your existing data, environment, process, and native application settings when adapting this fragment. Use **Save to File**, then install the configured target from **Tools → Updates** when you are ready for a restart.
 
 ---
 
@@ -602,7 +642,8 @@ Open the service from DUMB's **Embedded UI** tab when available. The native URLs
 
 ## Additional Resources
 
-* [CLI Debrid GitHub](https://github.com/godver3/cli_debrid)
-* [CLI Battery GitHub](https://github.com/godver3/cli_debrid/tree/main/cli_battery)
+* [Clyde GitHub](https://github.com/godver3/clyde)
+* [Clyde setup and feature documentation](https://godver3.github.io/cli_docs/)
+* [Historical standalone Battery rewrite](https://github.com/godver3/cli_debrid/commit/ef4deb5bbed60826ef2aaa48be0ecb17250ea87e)
 * [Phalanx DB GitHub](https://github.com/godver3/phalanx_db_hyperswarm)
-* [Join the CLI Debrid Community on Discord](https://discord.gg/ynqnXGJ4hU)
+* [Join the Clyde community on Discord](https://discord.gg/ynqnXGJ4hU)
