@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.25.36](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.35...1.25.36) (2026-11-30)
+
+
+### 🐛 Bug Fixes
+
+* **infinidysk:** clarify safe runtime update refusals ([bacfc02](https://github.com/I-am-PUID-0/DUMB_docs/commit/bacfc029a44e4735a1ca871e783eb775e4743960))
+
 ## [1.25.35](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.34...1.25.35) (2026-11-24)
 
 
