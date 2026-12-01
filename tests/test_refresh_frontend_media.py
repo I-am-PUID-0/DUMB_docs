@@ -653,6 +653,42 @@ class MediaRefreshTests(unittest.TestCase):
         )
         self.assertTrue((self.root / old_path).is_file())
 
+    def test_release_metadata_advances_only_with_complete_matching_media(self):
+        original = (self.root / "docs-versions.json").read_bytes()
+        self.api.backend_release_version = "2.24.0"
+        self.api.backend_release_source = "d" * 40
+        selection, plan = self.plan()
+        artifacts = self.root / "artifacts"
+        channel = artifacts / "release"
+        media.dump(channel / "plan.json", plan)
+        self.package(plan, channel / "frontend")
+        self.package(plan, channel / "showcase", showcase=True)
+
+        # A valid release candidate cannot advance prose if one capture is lost.
+        image = channel / "frontend/dark/dashboard.webp"
+        content = image.read_bytes()
+        image.unlink()
+        with self.assertRaisesRegex(media.SyncError, "missing|inventory"):
+            media.apply_packages(self.root, selection, artifacts, self.api, HEAD)
+        self.assertEqual((self.root / "docs-versions.json").read_bytes(), original)
+        self.assertFalse((self.root / media.CATALOG).exists())
+
+        image.write_bytes(content)
+        accepted = media.apply_packages(
+            self.root, selection, artifacts, self.api, HEAD
+        )["channels"]["release"]
+        metadata = media.load(self.root / "docs-versions.json")
+        validated = media.validate_channel(self.root, "release", accepted)
+        self.assertEqual(metadata, selection["docs_versions"])
+        self.assertEqual(metadata["release"]["version"], "2.24.0")
+        self.assertEqual(metadata["release"]["source"], accepted["backend"]["commit"])
+        self.assertEqual(
+            metadata["release"]["version"], accepted["backend"]["version"]
+        )
+        self.assertEqual(metadata["release"]["docs_ref"], HEAD)
+        self.assertEqual(metadata["dev"], json.loads(original)["dev"])
+        self.assertTrue(validated["package"]["coverage_complete"])
+
     def assert_named_workflow_artifacts_apply(self, channels):
         workflow_path = (
             Path(__file__).resolve().parents[1]
@@ -921,6 +957,36 @@ class MediaWorkflowTests(unittest.TestCase):
         self.assertNotIn("auto-approve", self.text)
         self.assertNotIn("deploy-pages", self.text)
         self.assertNotIn("DISCORD_WEBHOOK", self.text)
+
+
+class SourceValidationWorkflowTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        path = Path(__file__).resolve().parents[1] / ".github/workflows/deploy.yml"
+        cls.workflow = yaml.load(path.read_text(), Loader=yaml.BaseLoader)
+
+    def test_validation_preserves_the_committed_channel_and_media_pair(self):
+        # A new upstream release must not turn an otherwise valid committed
+        # pair into new prose backed by screenshots from the previous release.
+        commands = []
+        for job in self.workflow["jobs"].values():
+            permissions = job.get("permissions", self.workflow["permissions"])
+            self.assertEqual(permissions, {"contents": "read"})
+            self.assertNotIn("secrets.", json.dumps(job))
+            for step in job["steps"]:
+                command = step.get("run", "")
+                self.assertNotIn("sync_release.py", command)
+                commands.append(command)
+                if step.get("uses", "").startswith("actions/checkout@"):
+                    self.assertEqual(step["with"]["persist-credentials"], "false")
+        for required in (
+            "poetry run python -m unittest discover -s tests -v",
+            "poetry run python scripts/build_docs.py",
+            "poetry run python scripts/audit_seo.py site",
+            "poetry run python scripts/audit_seo.py site/dev --base-url https://dumbarr.com/dev/ --development",
+            "poetry run python scripts/audit_reader_paths.py site",
+        ):
+            self.assertIn(required, commands)
 
 
 if __name__ == "__main__":

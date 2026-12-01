@@ -89,6 +89,49 @@ test('individual backup choices expose protocol-1 public identities without clai
   assert.deepEqual(fixture.state.exampleOperations, [])
 })
 
+test('shared native database polls report unverified protocol-1 state and refuse conversion operations', async t => {
+  const fixture = await open(t, { plan: planFor({ capabilities: {
+    api_version: '2.24.0', infinidysk_v2: true, infinidysk_v2_protocol: 1,
+    infinidysk_v2_postgres: true, infinidysk_v2_postgres_protocol: 1,
+  } }) })
+  const base = '/api/process/infinidysk-v2/postgres'
+  for (const profile of ['standard', 'onboarding-result', 'setup-connections', ...utilityScenarios.map(row => row.profile)]) {
+    fixture.resetScenario(profile)
+    // The real shared controller can request this while the major-workflow
+    // status is still unknown. No provider or successful conversion is implied.
+    const response = await fetch(fixture.origin + base + '/status')
+    assert.equal(response.status, 200, profile)
+    assert.equal(response.headers.get('cache-control'), 'no-store')
+    const status = await response.json()
+    assert.equal(status.protocol, 1)
+    assert.equal(status.provider, null)
+    assert.equal(status.job, null)
+    assert.equal(status.ready, false)
+    assert.deepEqual(status.actions, { start: false, cutover: false, cancel: false, rollback: false })
+    assert.deepEqual(status.blockers, ['The native database state has not been checked for this example.'])
+    assert.deepEqual(status.confirmation_texts, {
+      cutover: 'SWITCH TO POSTGRESQL', cancel: 'EMPTY MIGRATION TARGET', rollback: 'RESTORE SQLITE SNAPSHOT',
+    })
+  }
+  assert.deepEqual(fixture.state.unexpected, [])
+  assert.deepEqual(fixture.state.exampleOperations, [])
+  for (const method of ['POST', 'PUT', 'PATCH', 'DELETE']) {
+    const response = await fetch(fixture.origin + base + '/status', { method })
+    assert.equal(response.status, 405, method)
+    await response.arrayBuffer()
+  }
+  for (const action of ['prepare-target', 'preview', 'start', 'cutover', 'cancel', 'rollback']) {
+    const response = await post(fixture, base + '/' + action, {})
+    assert.equal(response.status, 405, action)
+    await response.arrayBuffer()
+  }
+  const unknown = await fetch(fixture.origin + base + '/unknown')
+  assert.equal(unknown.status, 405)
+  await unknown.arrayBuffer()
+  assert.equal(fixture.state.unexpected.length, 11)
+  assert.deepEqual(fixture.state.exampleOperations, [])
+})
+
 test('canonical plan identity ignores key order but detects changed source and configuration', () => {
   const first = planFor({ capabilities: { z: false, a: { second: 2, first: 1 } } })
   const reordered = { ...first, capabilities: { a: { first: 1, second: 2 }, z: false } }

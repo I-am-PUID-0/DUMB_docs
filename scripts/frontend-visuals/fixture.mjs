@@ -294,6 +294,11 @@ export async function createFixture({ WebSocketServer, WebSocket, plan, metricsT
         current: { mount_backend: 'rclone', mount_path: '/mnt/debrid/example', database_provider: 'sqlite', import_strategy: 'preserve' },
         supported_mount_backends: ['rclone', 'fuse'], job: null, blocking_job_count: 0,
         capabilities: {}, blockers: ['Documentation example: no migration executor is connected.'], preview_task: null })
+      if (get && path === '/api/process/infinidysk-v2/postgres/status') return send({ protocol: 1,
+        provider: null, job: null, ready: false,
+        blockers: ['The native database state has not been checked for this example.'],
+        actions: { start: false, cutover: false, cancel: false, rollback: false },
+        confirmation_texts: { cutover: 'SWITCH TO POSTGRESQL', cancel: 'EMPTY MIGRATION TARGET', rollback: 'RESTORE SQLITE SNAPSHOT' } })
       if (get && path === '/api/process/infinidysk-migration/status') return send({ eligible: false, enabled: true,
         notice_due: false, status: 'not_needed', selected_mode: null, cleanup_available: false,
         rollback_artifacts_available: false, legacy: { repository: false, brand: false, service_key: false, paths: [], attached_services: [] },

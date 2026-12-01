@@ -51,27 +51,29 @@ improvement reaches stable readers without advertising unshipped features.
   commits are the reviewed candidate, rather than a claim that every later
   change to the development branches has been reviewed.
 
-The workflow checks DUMB's latest stable release every six hours, on docs pushes,
-and when manually dispatched. When its version matches the reviewed candidate
-and its source contains the reviewed backend commit, `scripts/sync_release.py`
-proposes a release snapshot pointing to the current documentation commit. It
-also checks that a published stable dashboard release contains the reviewed
-frontend commit. The frontend has its own version number. This checks that the
-compatible dashboard is available; existing images can still contain older
-bundled frontends until they are updated.
-The validation workflow promotes the candidate's development sections, builds
-and audits both channels, then records only the verified version metadata.
-That commit enters the normal docs release process; it does not publish Pages.
-The metadata step uses the existing `RELEASE_PLEASE_TOKEN` credential because
-the default branch requires pull requests and permits administrator bypass.
-It verifies the publisher's repository permission even when no promotion is
-needed. Build jobs keep their read-only Actions token. GitHub supplies the
-authenticated actor's commit identity; local author settings are not changed.
-A non-forced ref update and head checks reject concurrent changes.
+**Refresh frontend documentation media** checks application releases every six
+hours, after relevant source or channel-metadata changes in this repository,
+and when manually dispatched. When a new DUMB version matches the reviewed
+candidate and contains its backend source, `scripts/sync_release.py` verifies
+that a published stable dashboard also contains the reviewed frontend source.
+The frontend has its own version number. This checks that the compatible
+dashboard is available; existing images can still contain older bundled
+frontends until they are updated.
+
+The refresh opens a review PR containing the proposed release snapshot and its
+matching frontend captures together. Review that PR before merging it; a new
+DUMB release alone does not publish new guides. The accepted pair then enters
+the normal docs release process. See the [media automation contract](scripts/frontend-visuals/AUTOMATION.md)
+for source selection, capture checks and review requirements.
+
+**Validate documentation** builds and audits the committed channel metadata and
+accepted media with read-only repository access. It does not rewrite channel
+versions or publish a separate metadata-only promotion. Both channels must
+remain valid while new release media awaits review.
 
 An unexpected release version, moved tag, incompatible ancestry, or failed build
-stops promotion. Review the changed source and candidate, then run the workflow
-again. A release is never inferred from a branch name or a frontend version.
+stops promotion. Review the changed source and candidate, then rerun the media
+refresh. A release is never inferred from a branch name or a frontend version.
 
 For a correction to an already frozen stable guide, place a reviewed replacement
 at `release-overrides/<release-version>/<path-relative-to-docs>`, for example

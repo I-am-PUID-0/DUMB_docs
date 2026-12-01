@@ -102,11 +102,13 @@ edits do not silently change its description of the stable image.
 A scheduled watcher checks DUMB releases every six hours. When a new stable
 release matches the reviewed development version and includes the backend
 source covered by that review, the watcher also checks that the compatible
-dashboard code has a published stable release. The docs workflow validates and
-records that snapshot, then Release Please prepares a documentation release.
-After its checks pass, the generated version update merges automatically and
-the site publishes from that release's exact source. A maintainer can run the
-release check or retry publication manually.
+dashboard code has a published stable release. It prepares matching screenshots
+and recordings for review alongside the guides. The published docs keep their
+previous version until a maintainer accepts that update.
+
+After that review, the documentation gets its own release and the site publishes
+the accepted guides and visuals together. A maintainer can run the check or
+retry publication manually.
 
 If the release version or source does not match the reviewed documentation,
 promotion stops for a maintainer review. This prevents development features
