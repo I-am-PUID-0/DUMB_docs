@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.25.43](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.42...1.25.43) (2026-12-01)
+
+
+### 📖 Documentation
+
+* **infinidysk:** clarify cleanup after container replacement ([f6ae7b8](https://github.com/I-am-PUID-0/DUMB_docs/commit/f6ae7b8c6517608278fe20d16267e36a0fff705e))
+
 ## [1.25.42](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.41...1.25.42) (2026-12-01)
 
 
