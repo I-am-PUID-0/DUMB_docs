@@ -1,15 +1,17 @@
 {
-  "release": {
-    "version": "2.23.0",
-    "source": "ebfdf2dec74bf451b03d81fa0659badbc53b9e14",
-    "label": "Latest release",
-    "docs_ref": "f83ece2dcec6d8f8f7d08b9d05b2799a2ab2ed93",
-    "include_development": false
-  },
   "dev": {
-    "version": "2.24.0",
+    "frontend_source": "f485c56344425cf2d45bf5f92a309f6532c2ce26",
     "label": "Development",
     "source": "7ee7d8b1c3d2a3dfcf85fa8352f8bdbcee075249",
-    "frontend_source": "f485c56344425cf2d45bf5f92a309f6532c2ce26"
+    "version": "2.24.0"
+  },
+  "release": {
+    "docs_ref": "5f74c8fb04690eeaf128e338850521f0b0d8998d",
+    "frontend_source": "2796e91550137358a13454216c42240c6793ea16",
+    "frontend_version": "1.92.0",
+    "include_development": true,
+    "label": "Latest release",
+    "source": "b02339ae88b0bef8e2de0784123d4b0886f28913",
+    "version": "2.24.0"
   }
 }
