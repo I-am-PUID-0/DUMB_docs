@@ -2,7 +2,7 @@
   "channels": {
     "dev": {
       "backend": {
-        "commit": "7660ea042e1d5b39e4832db65b27e0f1b6ac433d",
+        "commit": "0e2803ffa8ef44ad36c851d3de455470976440f3",
         "ref": "dev",
         "repository": "https://github.com/I-am-PUID-0/DUMB",
         "tag": null,
@@ -11,16 +11,16 @@
       "catalog_sha256": "4172c81beac82b5d42d38b9e89da9e215751a18d804928bcf65b20cc863d35b8",
       "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
       "frontend": {
-        "commit": "0c410216149c1424f32aa17fba3f5c6969513241",
+        "commit": "4fadb87190a6a2c3ce39dcf8bca37c3dc7bf50c6",
         "ref": "dev",
         "repository": "https://github.com/nicocapalbo/dmbdb",
         "tag": null,
-        "version": "1.92.0"
+        "version": "1.92.1"
       },
-      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/7660ea042e1d-0c410216149c-bf55afc71043/manifest.json",
+      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/0e2803ffa8ef-4fadb87190a6-4b91c537dfe6/manifest.json",
       "plan": {
         "backend": {
-          "commit": "7660ea042e1d5b39e4832db65b27e0f1b6ac433d",
+          "commit": "0e2803ffa8ef44ad36c851d3de455470976440f3",
           "ref": "dev",
           "repository": "https://github.com/I-am-PUID-0/DUMB",
           "tag": null,
@@ -218,16 +218,16 @@
           "transactional_service_installs": true,
           "update_timing_metrics": true
         },
-        "capability_source_sha256": "94d23b5a6d63731230e754691c255729932febd468d980ed66d6c125617c53ac",
+        "capability_source_sha256": "21fc76286d8ec4967f5a1c4ef7de73e7b1e6df7c5ddb20ada5addfe92d0497ee",
         "catalog_sha256": "4172c81beac82b5d42d38b9e89da9e215751a18d804928bcf65b20cc863d35b8",
         "channel": "dev",
         "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
         "frontend": {
-          "commit": "0c410216149c1424f32aa17fba3f5c6969513241",
+          "commit": "4fadb87190a6a2c3ce39dcf8bca37c3dc7bf50c6",
           "ref": "dev",
           "repository": "https://github.com/nicocapalbo/dmbdb",
           "tag": null,
-          "version": "1.92.0"
+          "version": "1.92.1"
         },
         "frontend_inventory": {
           "excluded_pages": [
@@ -285,7 +285,7 @@
                 "onboarding-result",
                 "onboarding-error"
               ],
-              "sha256": "327ef8c8a494c17d1beb20f01bb229f99e21162c8943a5aaa3662ba65d9406fe"
+              "sha256": "d15456e619198ee107cd78a6d0fbe73ce93f0f0c67299c7c220d1d77fc2c6789"
             },
             {
               "path": "pages/rtl/index.vue",
@@ -313,7 +313,7 @@
                 "infinidysk-namespace-migration",
                 "postgres-migration"
               ],
-              "sha256": "0086a77b3e5607a629315089d8f0c6067e6ec2a1c0f737845b6c710d8a42b08e"
+              "sha256": "058531d6fe6191195bd7e843d100c094996d99b56751c5479447fdb2ff7f7817"
             },
             {
               "path": "pages/settings.vue",
@@ -333,7 +333,7 @@
                 "settings-onboarding",
                 "settings-contributors"
               ],
-              "sha256": "15ffa380afb608f7a3faf86b9eebe1bcfbf0ae09ce63d0d117d76b05ecf73876"
+              "sha256": "c4dc0e18c7ccf8b69bbd59aaadf7da824ee36fff36430e34c74cc4b56223688f"
             },
             {
               "path": "pages/setup-connections.vue",
@@ -446,7 +446,7 @@
             "version": "4.0.20.3014"
           }
         },
-        "plan_sha256": "49560cf252e329290d5d9bacbf9c2c2fbb1931d4c12ce00c41a3a6c42e1cc254",
+        "plan_sha256": "d98a5e1685a4caf0fac380bf273251223e8244b8a3e2329b525434a3960b8270",
         "required_scenarios": [
           "dashboard",
           "service-controls",
@@ -558,40 +558,40 @@
           "dark",
           "light"
         ],
-        "tooling_sha256": "a5289f7b55b319aefa10b536ed06f3c6858adb4b4c5fd48873538aee0de11642",
+        "tooling_sha256": "087d90bebc68655f541d51a27d56e64e2a4b5a77142a3775301025eb906148c8",
         "unresolved_capabilities": [
           "installation_backup_zstd"
         ]
       },
-      "plan_sha256": "49560cf252e329290d5d9bacbf9c2c2fbb1931d4c12ce00c41a3a6c42e1cc254",
-      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/7660ea042e1d-0c410216149c-bf55afc71043/manifest.json",
-      "tooling_sha256": "a5289f7b55b319aefa10b536ed06f3c6858adb4b4c5fd48873538aee0de11642"
+      "plan_sha256": "d98a5e1685a4caf0fac380bf273251223e8244b8a3e2329b525434a3960b8270",
+      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/0e2803ffa8ef-4fadb87190a6-4b91c537dfe6/manifest.json",
+      "tooling_sha256": "087d90bebc68655f541d51a27d56e64e2a4b5a77142a3775301025eb906148c8"
     },
     "release": {
       "backend": {
-        "commit": "ebfdf2dec74bf451b03d81fa0659badbc53b9e14",
-        "ref": "2.23.0",
+        "commit": "b02339ae88b0bef8e2de0784123d4b0886f28913",
+        "ref": "2.24.0",
         "repository": "https://github.com/I-am-PUID-0/DUMB",
-        "tag": "2.23.0",
-        "version": "2.23.0"
+        "tag": "2.24.0",
+        "version": "2.24.0"
       },
       "catalog_sha256": "4172c81beac82b5d42d38b9e89da9e215751a18d804928bcf65b20cc863d35b8",
       "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
       "frontend": {
-        "commit": "66c90b93ea35abe546c07cbf643dc00a184bbd7f",
-        "ref": "v1.91.0",
+        "commit": "2796e91550137358a13454216c42240c6793ea16",
+        "ref": "v1.92.0",
         "repository": "https://github.com/nicocapalbo/dmbdb",
-        "tag": "v1.91.0",
-        "version": "1.91.0"
+        "tag": "v1.92.0",
+        "version": "1.92.0"
       },
-      "package_manifest": "docs/assets/images/guides/frontend/channels/release/ebfdf2dec74b-66c90b93ea35-1ab4472e753e/manifest.json",
+      "package_manifest": "docs/assets/images/guides/frontend/channels/release/b02339ae88b0-2796e9155013-0ee48370fb6a/manifest.json",
       "plan": {
         "backend": {
-          "commit": "ebfdf2dec74bf451b03d81fa0659badbc53b9e14",
-          "ref": "2.23.0",
+          "commit": "b02339ae88b0bef8e2de0784123d4b0886f28913",
+          "ref": "2.24.0",
           "repository": "https://github.com/I-am-PUID-0/DUMB",
-          "tag": "2.23.0",
-          "version": "2.23.0"
+          "tag": "2.24.0",
+          "version": "2.24.0"
         },
         "capabilities": {
           "ai_change_history": true,
@@ -602,7 +602,7 @@
           "ai_native_diagnostics": true,
           "ai_provider_profiles": true,
           "api_update_check_always_on": true,
-          "api_version": "2.23.0",
+          "api_version": "2.24.0",
           "arr_postgres_migration": true,
           "arr_postgres_migration_rehearsal": true,
           "arr_postgres_migration_rollback": true,
@@ -611,8 +611,20 @@
           "authelia_integration": true,
           "auto_update_mode": true,
           "auto_update_start_time": true,
+          "backup_storage_kinds": [
+            "symlink_manifest",
+            "infinidysk_v2_archive",
+            "installation_backup"
+          ],
+          "backup_storage_management_protocol": 1,
+          "backup_storage_profile_management": true,
+          "backup_storage_protocol": 1,
+          "backup_storage_revalidation": true,
+          "backup_storage_selection": true,
+          "backup_storage_shared_permissions": true,
           "commit_sha_pinning": true,
           "commit_sha_service_keys": [
+            "audiobookshelf",
             "cli_debrid",
             "decypharr",
             "dumb_frontend",
@@ -635,6 +647,7 @@
           "database_health_service_keys": [
             "aiostreams",
             "altmount",
+            "audiobookshelf",
             "authelia",
             "bazarr",
             "cli_battery",
@@ -669,9 +682,49 @@
           "infinidysk_migration_cleanup": true,
           "infinidysk_migration_jobs": true,
           "infinidysk_migration_playback_override": true,
+          "infinidysk_v2": true,
+          "infinidysk_v2_async_preview": true,
+          "infinidysk_v2_cancel": true,
+          "infinidysk_v2_cleanup": true,
+          "infinidysk_v2_cleanup_protocol": 1,
+          "infinidysk_v2_consumer_recovery": true,
+          "infinidysk_v2_consumer_recovery_protocol": 1,
+          "infinidysk_v2_embedded_ui_adapter": true,
+          "infinidysk_v2_embedded_ui_protocol": 1,
+          "infinidysk_v2_external_blob_staging": true,
+          "infinidysk_v2_low_space_migration": true,
+          "infinidysk_v2_migration": true,
+          "infinidysk_v2_migration_backup_storage": true,
+          "infinidysk_v2_migration_protocol": 1,
+          "infinidysk_v2_minimum_api_version": "2.24.0",
+          "infinidysk_v2_mount_backends": [
+            "rclone",
+            "fuse"
+          ],
+          "infinidysk_v2_postgres": true,
+          "infinidysk_v2_postgres_prepare_target": true,
+          "infinidysk_v2_postgres_prepare_target_protocol": 1,
+          "infinidysk_v2_prepared_activation": true,
+          "infinidysk_v2_queue_omission": true,
+          "infinidysk_v2_rclone_optimizer": false,
+          "infinidysk_v2_reviewed_skips": true,
+          "infinidysk_v2_runtime_updates": true,
+          "infinidysk_v2_runtime_updates_protocol": 1,
+          "infinidysk_v2_stage_retry": true,
+          "infinidysk_v2_stage_retry_protocol": 1,
           "install_cache_cleanup": true,
           "install_cache_limit_settings": true,
           "install_cache_management": true,
+          "installation_backup": true,
+          "installation_backup_cancellation": true,
+          "installation_backup_compression": true,
+          "installation_backup_direct_start": true,
+          "installation_backup_phase_progress": true,
+          "installation_backup_preview_status": true,
+          "installation_backup_protocol": 1,
+          "installation_backup_services": true,
+          "installation_backup_services_protocol": 1,
+          "installation_backup_shared_permissions": true,
           "manual_update_check": true,
           "media_library_protection": true,
           "media_library_protection_service_keys": [
@@ -713,6 +766,9 @@
           "runtime_api_log_level": true,
           "seerr_sync": true,
           "service_reset": true,
+          "setup_arrangements": true,
+          "setup_infinidysk_runtime_choices": true,
+          "setup_infinidysk_runtime_protocol": 1,
           "startup_lifecycle": true,
           "symlink_backup_manifest_list": true,
           "symlink_backup_schedule": true,
@@ -729,16 +785,16 @@
           "transactional_service_installs": true,
           "update_timing_metrics": true
         },
-        "capability_source_sha256": "9cb10dce3be1d9a03d44c6b1e63ec0bb2117b7dcb365943e8c0483ff87b9fe54",
+        "capability_source_sha256": "21fc76286d8ec4967f5a1c4ef7de73e7b1e6df7c5ddb20ada5addfe92d0497ee",
         "catalog_sha256": "4172c81beac82b5d42d38b9e89da9e215751a18d804928bcf65b20cc863d35b8",
         "channel": "release",
         "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
         "frontend": {
-          "commit": "66c90b93ea35abe546c07cbf643dc00a184bbd7f",
-          "ref": "v1.91.0",
+          "commit": "2796e91550137358a13454216c42240c6793ea16",
+          "ref": "v1.92.0",
           "repository": "https://github.com/nicocapalbo/dmbdb",
-          "tag": "v1.91.0",
-          "version": "1.91.0"
+          "tag": "v1.92.0",
+          "version": "1.92.0"
         },
         "frontend_inventory": {
           "excluded_pages": [
@@ -765,14 +821,14 @@
                 "dashboard",
                 "disabled-services"
               ],
-              "sha256": "5c28dbd8e905d379f7d8bd2dbcfb2562dff42b55d9532d5c37a4b7b333c857c7"
+              "sha256": "7aa70b11f706ffec5ba92611609bd5329ad632f553c59bfa050200d1b95510d9"
             },
             {
               "path": "pages/login.vue",
               "scenarios": [
                 "login"
               ],
-              "sha256": "86b6195d572fe88f57c1d76b39823bfcb52b523ff1c02bfa4506a7348942fc30"
+              "sha256": "8fa7bfa18735ae7fe160358a704c20a5ac917bc33a4b7902199aca550f82e4f3"
             },
             {
               "path": "pages/metrics.vue",
@@ -796,7 +852,7 @@
                 "onboarding-result",
                 "onboarding-error"
               ],
-              "sha256": "7aa3b6606955905a6b9e35eb27c7ed656eb5370e8c5a36fe96c179d52bf21293"
+              "sha256": "d15456e619198ee107cd78a6d0fbe73ce93f0f0c67299c7c220d1d77fc2c6789"
             },
             {
               "path": "pages/rtl/index.vue",
@@ -824,7 +880,7 @@
                 "infinidysk-namespace-migration",
                 "postgres-migration"
               ],
-              "sha256": "36153dd088b53a416745d0189f43d1234ab7bb8ed4d87c1f2653ad8f46b7e83f"
+              "sha256": "058531d6fe6191195bd7e843d100c094996d99b56751c5479447fdb2ff7f7817"
             },
             {
               "path": "pages/settings.vue",
@@ -844,7 +900,14 @@
                 "settings-onboarding",
                 "settings-contributors"
               ],
-              "sha256": "52f4a33ae9aa6f1722c13c44e79f5f91cfc11df829ffd875dec034dfc4ebac5d"
+              "sha256": "c4dc0e18c7ccf8b69bbd59aaadf7da824ee36fff36430e34c74cc4b56223688f"
+            },
+            {
+              "path": "pages/setup-connections.vue",
+              "scenarios": [
+                "setup-connections"
+              ],
+              "sha256": "dc4f876dd0967a23b6c9bb1b96193603fbee05e6f86934b66b5ade0e673fe25c"
             },
             {
               "path": "pages/setup.vue",
@@ -913,6 +976,13 @@
               ]
             },
             {
+              "id": "backups",
+              "path": "pages/settings.vue",
+              "scenarios": [
+                "settings-backups"
+              ]
+            },
+            {
               "id": "support",
               "path": "pages/settings.vue",
               "scenarios": [
@@ -935,11 +1005,7 @@
             }
           ]
         },
-        "frontend_unavailable_scenarios": {
-          "onboarding-installation": "Selected frontend source does not contain components/onboarding/StepArrangement.vue",
-          "settings-backups": "Selected frontend source does not contain components/InstallationBackupPanel.vue",
-          "setup-connections": "Selected frontend source does not contain pages/setup-connections.vue"
-        },
+        "frontend_unavailable_scenarios": {},
         "native_apps": {
           "sonarr": {
             "application": "Sonarr",
@@ -947,7 +1013,7 @@
             "version": "4.0.20.3014"
           }
         },
-        "plan_sha256": "bb7a56808d2f45052f82db7b9ab385a17e1b5b5c62cf8512eec685950b64c4d8",
+        "plan_sha256": "8189dfe9b023e61b0c4557977c681135bd3bbd4bed232f4e1b9a6ad301a83b25",
         "required_scenarios": [
           "dashboard",
           "service-controls",
@@ -968,6 +1034,7 @@
           "settings-authentication",
           "settings-auth-provider",
           "settings-notifications",
+          "settings-backups",
           "settings-advanced",
           "settings-support",
           "login",
@@ -980,7 +1047,9 @@
           "onboarding-companions",
           "onboarding-options",
           "onboarding-embedded-uis",
+          "onboarding-installation",
           "onboarding-review",
+          "setup-connections",
           "settings-onboarding",
           "settings-contributors",
           "api-configuration",
@@ -994,6 +1063,7 @@
           "library-protection",
           "symlink-tools",
           "rclone-optimizer",
+          "infinidysk-v2-install",
           "infinidysk-namespace-migration",
           "postgres-migration"
         ],
@@ -1055,12 +1125,14 @@
           "dark",
           "light"
         ],
-        "tooling_sha256": "a5289f7b55b319aefa10b536ed06f3c6858adb4b4c5fd48873538aee0de11642",
-        "unresolved_capabilities": []
+        "tooling_sha256": "087d90bebc68655f541d51a27d56e64e2a4b5a77142a3775301025eb906148c8",
+        "unresolved_capabilities": [
+          "installation_backup_zstd"
+        ]
       },
-      "plan_sha256": "bb7a56808d2f45052f82db7b9ab385a17e1b5b5c62cf8512eec685950b64c4d8",
-      "showcase_manifest": "docs/assets/images/guides/showcase/channels/release/ebfdf2dec74b-66c90b93ea35-1ab4472e753e/manifest.json",
-      "tooling_sha256": "a5289f7b55b319aefa10b536ed06f3c6858adb4b4c5fd48873538aee0de11642"
+      "plan_sha256": "8189dfe9b023e61b0c4557977c681135bd3bbd4bed232f4e1b9a6ad301a83b25",
+      "showcase_manifest": "docs/assets/images/guides/showcase/channels/release/b02339ae88b0-2796e9155013-0ee48370fb6a/manifest.json",
+      "tooling_sha256": "087d90bebc68655f541d51a27d56e64e2a4b5a77142a3775301025eb906148c8"
     }
   },
   "schema_version": 1
