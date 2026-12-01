@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.25.42](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.41...1.25.42) (2026-12-01)
+
+
+### 📖 Documentation
+
+* **infinidysk:** explain automatic native FUSE tuning ([16bafa4](https://github.com/I-am-PUID-0/DUMB_docs/commit/16bafa4f7accbd139c9041cab87c52cb761f3bc1))
+
 ## [1.25.41](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.40...1.25.41) (2026-12-01)
 
 
