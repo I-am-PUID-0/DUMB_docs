@@ -1,6 +1,18 @@
 # Changelog
 
 
+## [1.25.41](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.40...1.25.41) (2026-12-01)
+
+
+### 🐛 Bug Fixes
+
+* **docs:** synchronize release promotion and frontend media contracts ([5f74c8f](https://github.com/I-am-PUID-0/DUMB_docs/commit/5f74c8fb04690eeaf128e338850521f0b0d8998d))
+
+
+### 📖 Documentation
+
+* refresh source-pinned frontend visuals ([#211](https://github.com/I-am-PUID-0/DUMB_docs/issues/211)) ([407dec7](https://github.com/I-am-PUID-0/DUMB_docs/commit/407dec77f884fc7d90f2e89caa6a82220b40fe01))
+
 ## [1.25.40](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.39...1.25.40) (2026-12-01)
 
 
