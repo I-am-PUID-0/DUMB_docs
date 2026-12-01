@@ -803,6 +803,8 @@ information. Live, foreign, nested or uncertain mounts, and a native data lock h
 another process, still block startup. This recovery does not run during
 migration previews or prerequisite checks. See
 [native dead-mount recovery](../services/core/infinidysk-troubleshooting.md#native-infinidysk-2-reports-a-dead-mount).
+For performance warnings after a successful native mount, see
+[automatic native FUSE tuning](../services/core/infinidysk-troubleshooting.md#native-infinidysk-2-reports-fuse-tuning-warnings).
 
 For symlinks, compare raw targets and verify they resolve through the selected
 mount. For STRM files, preserve identity/signing material and the original

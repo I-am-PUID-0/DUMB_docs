@@ -52,6 +52,28 @@ refuses the path, inspect the reported owner and mount error instead of
 force-unmounting it or changing ownership. Migration previews and prerequisite
 checks remain read-only and do not perform this recovery. See
 [mount and library continuity](../../features/infinidysk-v2-migration.md#mount-and-library-continuity).
+
+## Native InfiniDysk 2 reports FUSE tuning warnings
+
+Builds with DUMB's automatic native FUSE tuning apply the effective performance
+settings selected in InfiniDysk to its mounted filesystem. DUMB checks the running
+service and its exact mount before adjusting readahead, background requests and
+the congestion limit. It follows accepted setting changes and new mounts while
+preserving the configured service UID/GID, including an Unraid installation
+configured with `99:100`.
+
+The standard rootful [Docker FUSE configuration](../../deployment/docker.md#3-download-and-edit-the-compose-file)
+provides the required device, capability and security settings. No extra host
+bind, Docker socket or host service is needed. Do not change `PUID` to `0`, enable
+privileged mode or grant additional capabilities to the native InfiniDysk process.
+
+A native startup warning can appear before DUMB applies tuning. Check DUMB's
+later tuning result and kernel-value readback in the logs; the earlier warning
+alone does not mean the mount failed. If a rootless deployment, custom security
+profile or unavailable kernel interface prevents tuning, DUMB reports an
+explanatory warning and leaves the service running. Follow that warning and check
+the existing FUSE permissions; do not force changes to unrelated mounts or global
+kernel settings. Mount readiness and actual playback still need their own checks.
 <!-- dev:end -->
 
 ## Compare InfiniDysk performance
