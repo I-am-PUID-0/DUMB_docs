@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.25.40](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.39...1.25.40) (2026-12-01)
+
+
+### 📖 Documentation
+
+* sync DUMB changelog ([#208](https://github.com/I-am-PUID-0/DUMB_docs/issues/208)) ([872ff36](https://github.com/I-am-PUID-0/DUMB_docs/commit/872ff36514c06fdffad796d1758012845bd7fb15))
+
 ## [1.25.39](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.38...1.25.39) (2026-11-30)
 
 
