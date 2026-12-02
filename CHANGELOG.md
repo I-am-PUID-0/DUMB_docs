@@ -1,6 +1,19 @@
 # Changelog
 
 
+## [1.25.47](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.46...1.25.47) (2026-12-02)
+
+
+### 🐛 Bug Fixes
+
+* **docs:** automate source updates and validated media publication ([4610447](https://github.com/I-am-PUID-0/DUMB_docs/commit/46104473e7b80efdd3832be9679ad53e48cd9775))
+* **docs:** restore trusted history before automatic acceptance ([5d77c13](https://github.com/I-am-PUID-0/DUMB_docs/commit/5d77c130bfa1267404ddbe82da610f91698be6fa))
+
+
+### 📖 Documentation
+
+* refresh source-pinned frontend visuals ([#219](https://github.com/I-am-PUID-0/DUMB_docs/issues/219)) ([5f58972](https://github.com/I-am-PUID-0/DUMB_docs/commit/5f58972a981845d6108a120384f391da5888f2da))
+
 ## [1.25.46](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.45...1.25.46) (2026-12-02)
 
 
