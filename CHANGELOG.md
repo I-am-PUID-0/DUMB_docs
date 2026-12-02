@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.25.46](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.45...1.25.46) (2026-12-02)
+
+
+### 📖 Documentation
+
+* document Silo Server integration ([61b24ec](https://github.com/I-am-PUID-0/DUMB_docs/commit/61b24ec8cdc38be7caa9120d8f058f7dce365a60))
+
 ## [1.25.45](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.44...1.25.45) (2026-12-02)
 
 
