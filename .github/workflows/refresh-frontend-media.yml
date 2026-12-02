@@ -246,6 +246,17 @@ jobs:
           commit-message: 'docs: refresh source-pinned frontend visuals'
           title: 'docs: refresh frontend screenshots and walkthroughs'
           body-path: media-refresh-summary.md
+      # The PR action performs depth-1 fetches even after our full checkout.
+      # Reopen the trusted base with full ancestry, retaining the local selection
+      # and downloaded packages. Never check out candidate PR code here.
+      - name: Restore trusted source history after PR creation
+        if: steps.media_pr.outputs.pull-request-number != ''
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          clean: false
+          persist-credentials: false
       - name: Accept the exact validated generated update
         if: steps.media_pr.outputs.pull-request-number != ''
         env:

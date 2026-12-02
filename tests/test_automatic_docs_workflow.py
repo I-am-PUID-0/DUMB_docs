@@ -61,6 +61,21 @@ class AutomaticDocsWorkflowTests(unittest.TestCase):
         self.assertIn("git/ref/heads/master", current["run"])
         self.assertEqual(source["if"], "steps.current.outputs.current == 'true'")
 
+    def test_pr_action_cannot_leave_freshness_checks_with_shallow_history(self):
+        steps = self.workflow["jobs"]["propose"]["steps"]
+        creation = next(i for i, step in enumerate(steps) if step.get("id") == "media_pr")
+        acceptance = next(i for i, step in enumerate(steps) if "automate_frontend_media.py" in step.get("run", ""))
+        restorations = [step for step in steps[creation + 1:acceptance]
+                        if step.get("uses", "").startswith("actions/checkout@")]
+        self.assertEqual(len(restorations), 1)
+        restoration = restorations[0]
+        self.assertEqual(restoration["with"]["ref"], "${{ github.sha }}")
+        self.assertEqual(restoration["with"]["fetch-depth"], "0")
+        # Keep the trusted selection downloaded by this run; a default clean
+        # checkout deletes it before the freshness check can run.
+        self.assertEqual(restoration["with"]["clean"], "false")
+        self.assertEqual(restoration["with"]["persist-credentials"], "false")
+
 
 if __name__ == "__main__":
     unittest.main()
