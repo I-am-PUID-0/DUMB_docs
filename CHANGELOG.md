@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.25.48](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.47...1.25.48) (2026-12-02)
+
+
+### 📖 Documentation
+
+* **aiostreams:** explain managed PostgreSQL startup readiness ([0c16e21](https://github.com/I-am-PUID-0/DUMB_docs/commit/0c16e213d89061fd319d8fcac4f42a4ed7efde30))
+
 ## [1.25.47](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.46...1.25.47) (2026-12-02)
 
 
