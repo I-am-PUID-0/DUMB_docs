@@ -128,6 +128,20 @@ separate manual confirmations. Select **Setup checklist** or **Show** to expand
 the panel. Errors and
 backup/recovery holds remain visible while it is collapsed.
 
+Choose **Don't show again on this browser** to hide the automatic dashboard and
+service-page panels for the current saved setup. The choice has no expiry in
+this browser. A new setup may appear; another browser or site address has its own
+choice, and clearing this site's browser data resets it. Active operations,
+recovery holds and loading errors remain visible, and status refreshes continue.
+Hiding the checklist does not complete or defer tasks, abandon the saved setup,
+or cancel accepted work.
+
+Use **Settings → Onboarding → Open setup checklist** to return to the saved tasks
+without restarting the wizard. **Show checklist on dashboard again** restores
+the automatic panels for this saved setup in this browser. Deliberately opened
+onboarding, walkthrough and full-checklist pages remain accessible while the
+automatic panels are hidden.
+
 The expanded checklist starts with **Task status → Needs attention**, focusing
 on unfinished work. Saved but unchecked choices, deferred tasks and failed
 checks remain in that view. Choose **All tasks** to include completed work, or
@@ -158,6 +172,9 @@ collapsed.
 | **Pause walkthrough** | Saves the walkthrough position and closes it without cancelling accepted work. |
 | **Do this later** | Retains the walkthrough task as unfinished. |
 | **Show full checklist** | Opens the retained checklist directly, grouped by app and focused on unfinished work. |
+| **Don't show again on this browser** | Hides automatic panels for this saved setup in this browser; unfinished tasks remain recorded. |
+| **Open setup checklist** | Opens the saved checklist from Settings without restarting onboarding. |
+| **Show checklist on dashboard again** | Restores automatic panels for the current saved setup in this browser. |
 | **Task status** | Switches between **Needs attention**, **All tasks**, and **Checked or confirmed**. |
 | **App** | Focuses one app and opens its task group; **All apps** offers all groups. |
 | **Configure this step** | Opens the advertised guided inputs. |

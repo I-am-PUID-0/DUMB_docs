@@ -23,7 +23,7 @@ Sections start collapsed until you choose otherwise. Each browser remembers expl
 | --- | --- |
 | Appearance | System, light, or dark theme |
 | About | Review installed API/frontend versions and retained update notices |
-| Onboarding | Launch the setup wizard again |
+| Onboarding | Reopen saved setup tasks or launch the setup wizard again |
 | Embedded UIs | Enable proxied service interfaces |
 | Notifications | Destinations, event routing, tests, and delivery history |
 | Tokens | Plex and GitHub credentials |
@@ -61,6 +61,14 @@ Ordinary stable notices are suppressed when the installed version is equal to or
 Choose **Launch Onboarding** and confirm to review services again. If onboarding has already completed, you can go directly to optional services.
 
 Existing application data is retained, but the wizard can apply new settings over the current configuration. Already enabled non-instance services are not offered as new selections; use their service pages for ordinary configuration changes.
+
+<!-- dev:start -->
+Choose **Open setup checklist** to return to saved tasks without restarting
+onboarding. If you dismissed the current setup's automatic panels, **Show
+checklist on dashboard again** restores them on the dashboard and matching
+service pages for this browser. Hiding or reopening the checklist does not
+complete unfinished tasks. See [Setup checklist and automation](../features/setup-checklist.md#follow-progress-and-finish-later).
+<!-- dev:end -->
 
 <!-- docs:visual scenario=settings-onboarding type=image -->
 

@@ -162,8 +162,10 @@ does not mark deferred tasks or untested connections complete.
 Follow installation progress. Expand **Installation logs** when you need the
 detailed output, or choose **Show full checklist** to inspect the saved tasks.
 Correct the relevant input, then apply, retry, or recheck that action.
-**Continue to dashboard** leaves the wizard without discarding unfinished work;
-the same checklist appears on the dashboard and matching service pages.
+**Continue to dashboard** leaves the wizard without discarding unfinished work.
+Its compact checklist also appears on the dashboard and matching service pages
+unless you hid this saved setup in this browser. You can always reopen it through
+**Settings → Onboarding → Open setup checklist**.
 
 Manual completion records your confirmation separately from an independently passed check. Closing the browser does not complete remaining tasks. External provider/account setup and unsupported connections remain visible as manual work.
 
