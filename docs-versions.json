@@ -1,51 +1,66 @@
 {
   "dev": {
-    "frontend_source": "f485c56344425cf2d45bf5f92a309f6532c2ce26",
+    "docs_hash": "2820f709fe403249c6017d476a000a1aeb8df40e8d2b6bc9179de1824c04c421",
+    "docs_ref": "5d77c130bfa1267404ddbe82da610f91698be6fa",
+    "frontend_source": "c6b6a742979db56fdefad17d4b5806ca81c124b3",
+    "frontend_version": "1.93.0",
     "label": "Development",
-    "source": "7ee7d8b1c3d2a3dfcf85fa8352f8bdbcee075249",
-    "version": "2.24.0"
-  },
-  "release": {
-    "docs_ref": "5f74c8fb04690eeaf128e338850521f0b0d8998d",
-    "frontend_source": "2796e91550137358a13454216c42240c6793ea16",
-    "frontend_version": "1.92.0",
-    "include_development": true,
-    "label": "Latest release",
-    "source": "b02339ae88b0bef8e2de0784123d4b0886f28913",
-    "version": "2.24.0"
+    "source": "879f558d9603da78157ee794965d3e530af1c5d3",
+    "version": "2.26.0"
   },
   "prose_snapshots": [
     {
-      "version": "2.24.0",
-      "source": "b02339ae88b0bef8e2de0784123d4b0886f28913",
-      "frontend_source": "2796e91550137358a13454216c42240c6793ea16",
-      "docs_ref": "5f74c8fb04690eeaf128e338850521f0b0d8998d",
       "docs_hash": "ee34d153f27acb70e30dca000c3b94576828b64df993e38bfb46085c125890e9",
-      "release_eligible": true
+      "docs_ref": "5f74c8fb04690eeaf128e338850521f0b0d8998d",
+      "frontend_source": "2796e91550137358a13454216c42240c6793ea16",
+      "release_eligible": true,
+      "source": "b02339ae88b0bef8e2de0784123d4b0886f28913",
+      "version": "2.24.0"
     },
     {
-      "version": "2.25.0",
-      "source": "c760fcad2ad1578962fec88c180f47488171201e",
-      "frontend_source": "8c85ab407949f980857e4af1fb261b00f6bac1d3",
-      "docs_ref": "63b7d47b36ee9acb84a884d5dc2b75de272e1e4a",
       "docs_hash": "8d966d9c87e503bcc024d91887b4d0e96e4b3369a9a2030f77d4db7cdc3ac305",
-      "release_eligible": true
+      "docs_ref": "63b7d47b36ee9acb84a884d5dc2b75de272e1e4a",
+      "frontend_source": "8c85ab407949f980857e4af1fb261b00f6bac1d3",
+      "release_eligible": true,
+      "source": "c760fcad2ad1578962fec88c180f47488171201e",
+      "version": "2.25.0"
     },
     {
-      "version": "2.25.1",
-      "source": "a54aa5a628d5100d7406e208aeca2abe57acb2b8",
-      "frontend_source": "58128ab300844371151ff8e9b98b87d9ceb894d6",
-      "docs_ref": "e0a05c6425ab63b386dcabbbe70eb6b780f9ca9c",
       "docs_hash": "cac46e7768cae5adbc76d0b766a89a1df5a51c1f44b1534e3d7c591d72259f87",
-      "release_eligible": true
+      "docs_ref": "e0a05c6425ab63b386dcabbbe70eb6b780f9ca9c",
+      "frontend_source": "58128ab300844371151ff8e9b98b87d9ceb894d6",
+      "release_eligible": true,
+      "source": "a54aa5a628d5100d7406e208aeca2abe57acb2b8",
+      "version": "2.25.1"
     },
     {
-      "version": "2.26.0",
-      "source": "879f558d9603da78157ee794965d3e530af1c5d3",
-      "frontend_source": "c6b6a742979db56fdefad17d4b5806ca81c124b3",
-      "docs_ref": "61b24ec8cdc38be7caa9120d8f058f7dce365a60",
       "docs_hash": "8e173a3aeca2ce6fe115c9bfdbcac109be0fa68f603b3bd73fb0b18679bd8ca4",
-      "release_eligible": true
+      "docs_ref": "61b24ec8cdc38be7caa9120d8f058f7dce365a60",
+      "frontend_source": "c6b6a742979db56fdefad17d4b5806ca81c124b3",
+      "release_eligible": true,
+      "source": "879f558d9603da78157ee794965d3e530af1c5d3",
+      "version": "2.26.0"
+    },
+    {
+      "docs_hash": "2820f709fe403249c6017d476a000a1aeb8df40e8d2b6bc9179de1824c04c421",
+      "docs_ref": "5d77c130bfa1267404ddbe82da610f91698be6fa",
+      "frontend_source": "c6b6a742979db56fdefad17d4b5806ca81c124b3",
+      "release_eligible": false,
+      "source": "879f558d9603da78157ee794965d3e530af1c5d3",
+      "version": "2.26.0"
     }
-  ]
+  ],
+  "release": {
+    "docs_hash": "8d966d9c87e503bcc024d91887b4d0e96e4b3369a9a2030f77d4db7cdc3ac305",
+    "docs_ref": "63b7d47b36ee9acb84a884d5dc2b75de272e1e4a",
+    "frontend_source": "8c85ab407949f980857e4af1fb261b00f6bac1d3",
+    "frontend_version": "1.92.1",
+    "include_development": true,
+    "label": "Latest release",
+    "prose_frontend_source": "8c85ab407949f980857e4af1fb261b00f6bac1d3",
+    "prose_source": "c760fcad2ad1578962fec88c180f47488171201e",
+    "prose_version": "2.25.0",
+    "source": "c760fcad2ad1578962fec88c180f47488171201e",
+    "version": "2.25.0"
+  }
 }

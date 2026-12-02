@@ -2,29 +2,29 @@
   "channels": {
     "dev": {
       "backend": {
-        "commit": "0e2803ffa8ef44ad36c851d3de455470976440f3",
+        "commit": "879f558d9603da78157ee794965d3e530af1c5d3",
         "ref": "dev",
         "repository": "https://github.com/I-am-PUID-0/DUMB",
         "tag": null,
-        "version": "2.24.0"
+        "version": "2.26.0"
       },
       "catalog_sha256": "4172c81beac82b5d42d38b9e89da9e215751a18d804928bcf65b20cc863d35b8",
       "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
       "frontend": {
-        "commit": "4fadb87190a6a2c3ce39dcf8bca37c3dc7bf50c6",
+        "commit": "c6b6a742979db56fdefad17d4b5806ca81c124b3",
         "ref": "dev",
         "repository": "https://github.com/nicocapalbo/dmbdb",
         "tag": null,
-        "version": "1.92.1"
+        "version": "1.93.0"
       },
-      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/0e2803ffa8ef-4fadb87190a6-4b91c537dfe6/manifest.json",
+      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/879f558d9603-c6b6a742979d-3f1f36ecd1dd/manifest.json",
       "plan": {
         "backend": {
-          "commit": "0e2803ffa8ef44ad36c851d3de455470976440f3",
+          "commit": "879f558d9603da78157ee794965d3e530af1c5d3",
           "ref": "dev",
           "repository": "https://github.com/I-am-PUID-0/DUMB",
           "tag": null,
-          "version": "2.24.0"
+          "version": "2.26.0"
         },
         "capabilities": {
           "ai_change_history": true,
@@ -35,7 +35,7 @@
           "ai_native_diagnostics": true,
           "ai_provider_profiles": true,
           "api_update_check_always_on": true,
-          "api_version": "2.24.0",
+          "api_version": "2.26.0",
           "arr_postgres_migration": true,
           "arr_postgres_migration_rehearsal": true,
           "arr_postgres_migration_rollback": true,
@@ -70,6 +70,7 @@
             "riven_backend",
             "riven_frontend",
             "seerr",
+            "silo",
             "tautulli",
             "traefik_proxy_admin",
             "zilean"
@@ -102,6 +103,7 @@
             "radarr",
             "riven_backend",
             "seerr",
+            "silo",
             "sonarr",
             "tautulli",
             "traefik_proxy_admin",
@@ -163,7 +165,8 @@
           "media_library_protection_service_keys": [
             "plex",
             "jellyfin",
-            "emby"
+            "emby",
+            "silo"
           ],
           "mediastorm_initial_admin_password": true,
           "metrics_filesystem_selection": true,
@@ -218,16 +221,16 @@
           "transactional_service_installs": true,
           "update_timing_metrics": true
         },
-        "capability_source_sha256": "21fc76286d8ec4967f5a1c4ef7de73e7b1e6df7c5ddb20ada5addfe92d0497ee",
+        "capability_source_sha256": "3f6cd2c3bbae5ff788d491fbfc12e4ac9703a8a92e36eae72fbf54bd80de2aeb",
         "catalog_sha256": "4172c81beac82b5d42d38b9e89da9e215751a18d804928bcf65b20cc863d35b8",
         "channel": "dev",
         "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
         "frontend": {
-          "commit": "4fadb87190a6a2c3ce39dcf8bca37c3dc7bf50c6",
+          "commit": "c6b6a742979db56fdefad17d4b5806ca81c124b3",
           "ref": "dev",
           "repository": "https://github.com/nicocapalbo/dmbdb",
           "tag": null,
-          "version": "1.92.1"
+          "version": "1.93.0"
         },
         "frontend_inventory": {
           "excluded_pages": [
@@ -313,7 +316,7 @@
                 "infinidysk-namespace-migration",
                 "postgres-migration"
               ],
-              "sha256": "058531d6fe6191195bd7e843d100c094996d99b56751c5479447fdb2ff7f7817"
+              "sha256": "6965fd11ac70d66509d126ca52b395cc9d37f6d8386f312aa43912aa411fe031"
             },
             {
               "path": "pages/settings.vue",
@@ -333,7 +336,7 @@
                 "settings-onboarding",
                 "settings-contributors"
               ],
-              "sha256": "c4dc0e18c7ccf8b69bbd59aaadf7da824ee36fff36430e34c74cc4b56223688f"
+              "sha256": "18b9825620168cfd9a2cc8b422676042562794abaa16210b65693bd062e0a275"
             },
             {
               "path": "pages/setup-connections.vue",
@@ -446,7 +449,7 @@
             "version": "4.0.20.3014"
           }
         },
-        "plan_sha256": "d98a5e1685a4caf0fac380bf273251223e8244b8a3e2329b525434a3960b8270",
+        "plan_sha256": "57c0e2b45f1e16399f4fc930eca419efab86020d3d6d5ec7baac0d36cfd1b3a6",
         "required_scenarios": [
           "dashboard",
           "service-controls",
@@ -558,40 +561,40 @@
           "dark",
           "light"
         ],
-        "tooling_sha256": "087d90bebc68655f541d51a27d56e64e2a4b5a77142a3775301025eb906148c8",
+        "tooling_sha256": "54f5250a18f7e466188deba77c60d41ab00b101212349eb4f2307a434d89657c",
         "unresolved_capabilities": [
           "installation_backup_zstd"
         ]
       },
-      "plan_sha256": "d98a5e1685a4caf0fac380bf273251223e8244b8a3e2329b525434a3960b8270",
-      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/0e2803ffa8ef-4fadb87190a6-4b91c537dfe6/manifest.json",
-      "tooling_sha256": "087d90bebc68655f541d51a27d56e64e2a4b5a77142a3775301025eb906148c8"
+      "plan_sha256": "57c0e2b45f1e16399f4fc930eca419efab86020d3d6d5ec7baac0d36cfd1b3a6",
+      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/879f558d9603-c6b6a742979d-3f1f36ecd1dd/manifest.json",
+      "tooling_sha256": "54f5250a18f7e466188deba77c60d41ab00b101212349eb4f2307a434d89657c"
     },
     "release": {
       "backend": {
-        "commit": "b02339ae88b0bef8e2de0784123d4b0886f28913",
-        "ref": "2.24.0",
+        "commit": "c760fcad2ad1578962fec88c180f47488171201e",
+        "ref": "2.25.0",
         "repository": "https://github.com/I-am-PUID-0/DUMB",
-        "tag": "2.24.0",
-        "version": "2.24.0"
+        "tag": "2.25.0",
+        "version": "2.25.0"
       },
       "catalog_sha256": "4172c81beac82b5d42d38b9e89da9e215751a18d804928bcf65b20cc863d35b8",
       "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
       "frontend": {
-        "commit": "2796e91550137358a13454216c42240c6793ea16",
-        "ref": "v1.92.0",
+        "commit": "8c85ab407949f980857e4af1fb261b00f6bac1d3",
+        "ref": "v1.92.1",
         "repository": "https://github.com/nicocapalbo/dmbdb",
-        "tag": "v1.92.0",
-        "version": "1.92.0"
+        "tag": "v1.92.1",
+        "version": "1.92.1"
       },
-      "package_manifest": "docs/assets/images/guides/frontend/channels/release/b02339ae88b0-2796e9155013-0ee48370fb6a/manifest.json",
+      "package_manifest": "docs/assets/images/guides/frontend/channels/release/c760fcad2ad1-8c85ab407949-42fa5df5a728/manifest.json",
       "plan": {
         "backend": {
-          "commit": "b02339ae88b0bef8e2de0784123d4b0886f28913",
-          "ref": "2.24.0",
+          "commit": "c760fcad2ad1578962fec88c180f47488171201e",
+          "ref": "2.25.0",
           "repository": "https://github.com/I-am-PUID-0/DUMB",
-          "tag": "2.24.0",
-          "version": "2.24.0"
+          "tag": "2.25.0",
+          "version": "2.25.0"
         },
         "capabilities": {
           "ai_change_history": true,
@@ -602,7 +605,7 @@
           "ai_native_diagnostics": true,
           "ai_provider_profiles": true,
           "api_update_check_always_on": true,
-          "api_version": "2.24.0",
+          "api_version": "2.25.0",
           "arr_postgres_migration": true,
           "arr_postgres_migration_rehearsal": true,
           "arr_postgres_migration_rollback": true,
@@ -790,11 +793,11 @@
         "channel": "release",
         "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
         "frontend": {
-          "commit": "2796e91550137358a13454216c42240c6793ea16",
-          "ref": "v1.92.0",
+          "commit": "8c85ab407949f980857e4af1fb261b00f6bac1d3",
+          "ref": "v1.92.1",
           "repository": "https://github.com/nicocapalbo/dmbdb",
-          "tag": "v1.92.0",
-          "version": "1.92.0"
+          "tag": "v1.92.1",
+          "version": "1.92.1"
         },
         "frontend_inventory": {
           "excluded_pages": [
@@ -900,7 +903,7 @@
                 "settings-onboarding",
                 "settings-contributors"
               ],
-              "sha256": "c4dc0e18c7ccf8b69bbd59aaadf7da824ee36fff36430e34c74cc4b56223688f"
+              "sha256": "94e197859fa33b0236f065ccce1bb60bde8a36107ddf9f47287780a365e224f6"
             },
             {
               "path": "pages/setup-connections.vue",
@@ -1013,7 +1016,7 @@
             "version": "4.0.20.3014"
           }
         },
-        "plan_sha256": "8189dfe9b023e61b0c4557977c681135bd3bbd4bed232f4e1b9a6ad301a83b25",
+        "plan_sha256": "de3f904c7d5c4ab5de82cc3ad8cdb1238006d5d7f1f7e507ea6d746cc6ed3027",
         "required_scenarios": [
           "dashboard",
           "service-controls",
@@ -1125,14 +1128,14 @@
           "dark",
           "light"
         ],
-        "tooling_sha256": "087d90bebc68655f541d51a27d56e64e2a4b5a77142a3775301025eb906148c8",
+        "tooling_sha256": "54f5250a18f7e466188deba77c60d41ab00b101212349eb4f2307a434d89657c",
         "unresolved_capabilities": [
           "installation_backup_zstd"
         ]
       },
-      "plan_sha256": "8189dfe9b023e61b0c4557977c681135bd3bbd4bed232f4e1b9a6ad301a83b25",
-      "showcase_manifest": "docs/assets/images/guides/showcase/channels/release/b02339ae88b0-2796e9155013-0ee48370fb6a/manifest.json",
-      "tooling_sha256": "087d90bebc68655f541d51a27d56e64e2a4b5a77142a3775301025eb906148c8"
+      "plan_sha256": "de3f904c7d5c4ab5de82cc3ad8cdb1238006d5d7f1f7e507ea6d746cc6ed3027",
+      "showcase_manifest": "docs/assets/images/guides/showcase/channels/release/c760fcad2ad1-8c85ab407949-42fa5df5a728/manifest.json",
+      "tooling_sha256": "54f5250a18f7e466188deba77c60d41ab00b101212349eb4f2307a434d89657c"
     }
   },
   "schema_version": 1
