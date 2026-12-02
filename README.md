@@ -30,7 +30,8 @@ for the user-facing explanation.
 
 `docs-versions.json` records the released backend version and immutable source
 commit, the documentation snapshot commit, and the backend/frontend commits
-covered by the development review. Keep these separate from this repository's
+targeted by the development channel. Reviewed prose snapshots retain their own
+source requirements. Keep these separate from this repository's
 own package version. The release build reads its frozen docs
 directly from Git, without switching branches or changing the index.
 Navigation, theme configuration, templates, styles, and scripts stay shared and
@@ -46,34 +47,45 @@ improvement reaches stable readers without advertising unshipped features.
   and must not nest. Keep code fences and HTML containers inside the same block.
 - Check actual tagged backend code before describing behavior as released.
   A newer dashboard cannot add a backend capability to an older image.
-- After reviewing new development behavior, advance `dev.version`, `dev.source`,
-  and `dev.frontend_source` together with the relevant documentation. These
-  commits are the reviewed candidate, rather than a claim that every later
-  change to the development branches has been reviewed.
+- Development versions and source identities advance automatically with accepted
+  captures. This tracks the applications targeted by the channel; it does not
+  claim that every new application feature already has a guide.
+- A release-eligible entry in `prose_snapshots` records the actual backend and
+  frontend commits required by a reviewed guide snapshot, its immutable
+  `docs_ref`, authored `docs_hash`, and `release_eligible: true`. Calculate its
+  digest with `scripts.channel_sources.docs_fingerprint(root, docs_ref)`.
+  Sampled development snapshots are not release eligible. Add a source-bound
+  entry as part of reviewing new guide content, rather than guessing its source
+  requirements from whichever branches are current later.
 
-**Refresh frontend documentation media** checks application releases every six
-hours, after relevant source or channel-metadata changes in this repository,
-and when manually dispatched. When a new DUMB version matches the reviewed
-candidate and contains its backend source, `scripts/sync_release.py` verifies
-that a published stable dashboard also contains the reviewed frontend source.
-The frontend has its own version number. This checks that the compatible
-dashboard is available; existing images can still contain older bundled
-frontends until they are updated.
+**Refresh frontend documentation media** checks application sources every fifteen
+minutes, after authored documentation, navigation, tooling or channel changes,
+and through manual or `docs-source-update` repository dispatch. GitHub schedules
+are best effort. The frontend has its own release history and version number.
+Release and development are resolved independently, so an invalid release cannot
+prevent development from updating.
 
-The refresh opens a review PR containing the proposed release snapshot and its
-matching frontend captures together. Review that PR before merging it; a new
-DUMB release alone does not publish new guides. The accepted pair then enters
-the normal docs release process. See the [media automation contract](scripts/frontend-visuals/AUTOMATION.md)
-for source selection, capture checks and review requirements.
+The refresh creates a scoped generated PR containing source metadata and matching
+captures. Trusted automation checks its exact complete Git tree, source freshness,
+allowed files, current documentation tests/builds and CodeQL, then merges it
+automatically. Release Please and immutable tagged publication follow without a
+manual merge. Unchanged sources produce no update. See the
+[media automation contract](scripts/frontend-visuals/AUTOMATION.md).
+
+Stable application versions and visuals follow published releases. Stable prose
+uses the newest explicitly reviewed snapshot contained in both released
+application sources. Future development prose stays in development. If no newer
+compatible guide snapshot exists, the previous one remains available and its
+reviewed version is shown separately; a new tag does not invent new guide text.
 
 **Validate documentation** builds and audits the committed channel metadata and
 accepted media with read-only repository access. It does not rewrite channel
 versions or publish a separate metadata-only promotion. Both channels must
-remain valid while new release media awaits review.
+remain valid while new media is being captured and validated.
 
-An unexpected release version, moved tag, incompatible ancestry, or failed build
-stops promotion. Review the changed source and candidate, then rerun the media
-refresh. A release is never inferred from a branch name or a frontend version.
+A moved tag, incompatible source, incomplete capture, changed candidate or failed
+check stops that update and preserves accepted media. Correct the failing
+contract and rerun the refresh; never weaken a failed source or coverage check.
 
 For a correction to an already frozen stable guide, place a reviewed replacement
 at `release-overrides/<release-version>/<path-relative-to-docs>`, for example

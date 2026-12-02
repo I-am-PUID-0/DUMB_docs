@@ -181,7 +181,11 @@
       {% elif config.extra.docs_channel == 'dev' %}
         <span>Dev labels mark additions beyond the released {{ config.extra.docs_release_version }} docs.</span>
       {% else %}
-        <span>For the latest stable release.</span>
+        {% if config.extra.docs_prose_version != config.extra.docs_version %}
+          <span>Guides reviewed for DUMB {{ config.extra.docs_prose_version }}. Screenshots use the selected release.</span>
+        {% else %}
+          <span>For the latest stable release.</span>
+        {% endif %}
       {% endif %}
     </aside>
   {% endif %}

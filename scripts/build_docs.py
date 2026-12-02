@@ -272,6 +272,12 @@ def build_channel(
     shutil.copytree(ROOT / "overrides", work / "overrides")
     docs = work / "docs"
     media_renderer = MediaRenderer(ROOT, channel, settings)
+    # This guide describes the documentation site's current controls and update
+    # policy, independently of the selected DUMB application's frozen guides.
+    if channel == "release":
+        relative = Path("reference/doc-versions.md")
+        if (docs / relative).is_file():
+            shutil.copy2(ROOT / "docs" / relative, docs / relative)
     apply_release_overrides(channel, settings["version"], docs)
     include_dev = channel == "dev" or settings.get("include_development", False)
     if channel == "release":
@@ -362,6 +368,7 @@ def build_channel(
         "documentation": metadata["_documentation"],
         "docs_channel": channel,
         "docs_version": settings["version"],
+        "docs_prose_version": settings.get("prose_version", settings["version"]),
         "docs_release_version": metadata["release"]["version"],
         "docs_dev_version": metadata["dev"]["version"],
         "docs_root": base_path,
@@ -418,6 +425,8 @@ def build_channel(
     intro = (
         f"# DUMB {settings['label']} documentation ({settings['version']})\n\n"
         f"> Channel: {channel}. Canonical base: {channel_url}\n\n"
+        f"Guide snapshot: DUMB {settings.get('prose_version', settings['version'])}. "
+        f"Application source: {settings['source']}.\n\n"
         + agent_identity(metadata["_documentation"])
         + "DUMB coordinates media services. Match instructions to the installed backend version. "
         "Development guides can describe features absent from the latest release.\n\n"
@@ -440,6 +449,14 @@ def build_channel(
             {
                 "channel": channel,
                 "version": settings["version"],
+                "source": settings["source"],
+                "frontend_source": settings.get("frontend_source"),
+                "prose": {
+                    "version": settings.get("prose_version", settings["version"]),
+                    "source": settings.get("prose_source", settings["source"]),
+                    "frontend_source": settings.get("prose_frontend_source", settings.get("frontend_source")),
+                    "docs_ref": settings.get("docs_ref"),
+                },
                 "documentation": metadata["_documentation"],
                 "pages": pages,
                 "available_pages": [

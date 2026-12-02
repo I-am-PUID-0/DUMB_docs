@@ -99,21 +99,21 @@ written guide for an existing feature is labelled **New guide** instead.
 The release channel is a snapshot of reviewed documentation. Later development
 edits do not silently change its description of the stable image.
 
-A scheduled watcher checks DUMB releases every six hours. When a new stable
-release matches the reviewed development version and includes the backend
-source covered by that review, the watcher also checks that the compatible
-dashboard code has a published stable release. It prepares matching screenshots
-and recordings for review alongside the guides. The published docs keep their
-previous version until a maintainer accepts that update.
+The site checks application sources about every fifteen minutes. GitHub can delay
+scheduled checks. New documentation commits also start an update. Development
+tracks the development applications; the release channel tracks published stable
+versions. Screenshots and recordings are regenerated when their sources change.
 
-After that review, the documentation gets its own release and the site publishes
-the accepted guides and visuals together. A maintainer can run the check or
-retry publication manually.
+After the source, capture, build and security checks pass, the update merges and
+publishes automatically through a documentation release. A failed update keeps
+the last working site available.
 
-If the release version or source does not match the reviewed documentation,
-promotion stops for a maintainer review. This prevents development features
-from being presented as released. Shared theme and accessibility fixes can
-still apply to both channels.
+Release guides stay tied to verified backend and dashboard sources. Future
+instructions remain in development until both required sources have shipped.
+When the application is newer than the last reviewed guide snapshot, the page
+shows that reviewed version separately. Updating a version label does not create
+instructions for an undocumented feature. Shared theme and accessibility fixes
+can apply to both channels.
 
 ## Documentation for AI agents
 

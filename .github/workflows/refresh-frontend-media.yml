@@ -13,7 +13,9 @@ on:
         type: boolean
         default: false
   schedule:
-    - cron: '9 */6 * * *'
+    - cron: '7,22,37,52 * * * *'
+  repository_dispatch:
+    types: [docs-source-update]
   push:
     branches: [master]
     paths:
@@ -21,10 +23,15 @@ on:
       - frontend-media.json
       - scripts/frontend-visuals/**
       - scripts/refresh_frontend_media.py
+      - scripts/channel_sources.py
+      - scripts/automate_frontend_media.py
+      - docs/**
+      - mkdocs.yml
+      - release-overrides/**
       - .github/workflows/refresh-frontend-media.yml
 
-# This workflow opens a reviewable media PR. It never publishes Pages, creates a
-# release, approves a PR or changes application repositories.
+# The trusted proposal job accepts only its exact generated tree after current
+# source, documentation and CodeQL checks. Release Please publishes the result.
 permissions:
   contents: read
 
@@ -43,11 +50,29 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
+      - name: Skip a superseded queued source check
+        id: current
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          DOCS_HEAD: ${{ github.sha }}
+        run: |
+          python - <<'PY'
+          import os
+          from scripts.sync_release import DOCS, GitHub, write_outputs
+          api = GitHub(os.environ['GITHUB_TOKEN'])
+          actual = api.request(f'/repos/{DOCS}/git/ref/heads/master')['object']['sha']
+          current = actual == os.environ['DOCS_HEAD']
+          write_outputs({'current': str(current).lower()})
+          if not current:
+              print('A newer docs commit superseded this queued check; no recording is needed.')
+          PY
       - name: Resolve immutable application sources and media drift
+        if: steps.current.outputs.current == 'true'
         id: sources
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -59,6 +84,7 @@ jobs:
           if [ "$FORCE" = true ]; then force_args+=(--force); fi
           python scripts/refresh_frontend_media.py discover --channels "$CHANNELS" --docs-head "$DOCS_HEAD" --out selection.json "${force_args[@]}"
       - uses: actions/upload-artifact@v7
+        if: steps.current.outputs.current == 'true'
         with:
           name: media-source-selection
           path: selection.json
@@ -155,6 +181,7 @@ jobs:
     needs: [discover, capture]
     if: needs.discover.outputs.changed == 'true' && needs.capture.result == 'success'
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     permissions:
       contents: read
     steps:
@@ -163,6 +190,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
       - uses: actions/setup-python@v6
         with:
@@ -188,12 +216,22 @@ jobs:
           path: proposals/dev
           digest-mismatch: error
       - name: Revalidate current sources and stage only complete inventoried assets
+        id: candidate
         env:
           GITHUB_TOKEN: ${{ github.token }}
           DOCS_HEAD: ${{ github.sha }}
         run: |
           python scripts/refresh_frontend_media.py apply --selection selection/selection.json --artifacts proposals --expected-head "$DOCS_HEAD" --report media-refresh-summary.md
-      - name: Open or update the media review PR
+          git add -- docs-versions.json frontend-media.json docs/assets/images/guides/frontend/channels/ docs/assets/images/guides/showcase/channels/
+          python - <<'PY'
+          import os, subprocess
+          from scripts.sync_release import checked_sha
+          tree = checked_sha(subprocess.check_output(['git', 'write-tree'], text=True).strip(), 'Generated tree')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              output.write(f'tree={tree}\n')
+          PY
+      - name: Open or update the generated media PR
+        id: media_pr
         uses: peter-evans/create-pull-request@v8
         with:
           token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
@@ -208,3 +246,13 @@ jobs:
           commit-message: 'docs: refresh source-pinned frontend visuals'
           title: 'docs: refresh frontend screenshots and walkthroughs'
           body-path: media-refresh-summary.md
+      - name: Accept the exact validated generated update
+        if: steps.media_pr.outputs.pull-request-number != ''
+        env:
+          GITHUB_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          MEDIA_PR: ${{ steps.media_pr.outputs.pull-request-number }}
+          MEDIA_HEAD: ${{ steps.media_pr.outputs.pull-request-head-sha }}
+          MEDIA_BASE: ${{ github.sha }}
+          MEDIA_TREE: ${{ steps.candidate.outputs.tree }}
+        run: |
+          python scripts/automate_frontend_media.py --pr "$MEDIA_PR" --expected-head "$MEDIA_HEAD" --expected-base "$MEDIA_BASE" --expected-tree "$MEDIA_TREE" --selection selection/selection.json --wait 1200 --interval 10

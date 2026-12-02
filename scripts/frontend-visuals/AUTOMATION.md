@@ -1,31 +1,40 @@
 # Automatic frontend media refreshes
 
 The [refresh workflow](../../.github/workflows/refresh-frontend-media.yml) checks
-application sources every six hours, after changes to media tooling or channel
-metadata on `master`, and through **Actions → Refresh frontend documentation
+application sources every fifteen minutes, after authored documentation,
+navigation, media tooling or channel changes on `master`, and through
+**Actions → Refresh frontend documentation
 media → Run workflow**. Choose `release`, `dev`, or both. Use **force** to recapture
 unchanged commits after a visual review identifies an improvement.
 
-The workflow opens or updates one review PR. It does not approve or merge that
-PR, publish Pages, create a release, or send an announcement. Accepted media goes
-through the existing documentation release and publication process.
+GitHub schedules are best effort; `docs-source-update` repository dispatch can
+also start a check. The workflow opens one generated PR and accepts it
+automatically after its source, exact-tree, documentation and security checks.
+Release Please then creates a documentation release and the existing publication
+workflow handles Pages, the mirror and the deduplicated announcement.
 
 ## Source selection
 
 | Channel | Backend | Frontend |
 | --- | --- | --- |
-| Release | The stable backend recorded in `docs-versions.json`, or the next stable release admitted by the existing reviewed promotion checks | The latest published stable frontend release |
+| Release | The latest published stable backend release | The latest published stable frontend release |
 | Development | The current immutable commit of DUMB's `dev` branch | The current immutable commit of the frontend's `dev` branch |
 
-Every selection records full commit hashes and package versions. A release tag
-that moves, disagrees with its package version, or has not passed the reviewed
-promotion checks stops the refresh. Development media does not silently advance
-the reviewed prose pins. The site identifies the actual captured versions and
-explains when development examples use newer application source than the prose.
+Every selection records full commit hashes and package versions. A moved tag,
+version mismatch or downgrade stops that channel. Channels resolve independently:
+a stable error does not suppress a valid development update. Development target
+versions and exact source pins advance with its accepted captures.
 
-For a newly published, reviewed backend release, the media PR includes the
-verified `docs-versions.json` promotion and matching release captures together.
-This avoids publishing new release prose alongside old backend screenshots.
+Application identities and prose applicability are separate. `prose_snapshots`
+records immutable authored content hashes and required backend/frontend sources.
+Only explicitly reviewed `release_eligible: true` snapshots can supply stable
+guides, after both source ancestry checks and the immutable docs hash check.
+Sampled development snapshots are never release proof. When no newer compatible
+guide snapshot exists, stable keeps the previous guide snapshot and reports its
+reviewed version separately from the application version. Authored Markdown and
+navigation are fingerprinted separately from generated media, channel state and
+release bookkeeping, so accepting a metadata update cannot create an endless
+refresh loop.
 
 The committed `frontend-media.json` catalog points to accepted packages and their
 exact capture plans. Ordinary documentation builds validate those committed
@@ -65,13 +74,19 @@ stay the same. Asset directories also include a digest of the finished package
 manifests: a forced recapture with different output gets a new URL. Earlier asset
 revisions remain available.
 
-## Review and failures
+## Automatic acceptance and failures
 
-The PR body lists the exact backend and frontend versions and commits for each
-changed channel. Review the homepage showcase, interface gallery and affected
-guide figures before merging. Check readable labels, truthful example-data
-captions, version availability, clip pacing and media controls. Automated checks
-establish source and coverage contracts; they do not replace visual review.
+The trusted apply step stages only the two catalogs and new immutable channel
+assets, then records their complete Git tree before creating the PR. The merger
+requires that exact tree, PR identity, head, base and ordinary-file inventory. It
+waits for current-head documentation and CodeQL checks and their latest workflow
+attempts. Immediately before a SHA-pinned squash merge, it rechecks the sources,
+tree, file scope, checks and master. It never checks out or executes PR code.
+
+Visual inspection remains useful when changing the capture design, scenarios or
+application interface: check readable labels, truthful example-data captions,
+availability, pacing and controls. These checks measure source and coverage;
+they do not establish real provider or playback success.
 
 A failed refresh leaves the accepted catalog and media untouched. Inspect the
 failed Actions step and capture-manifest artifact, repair the fixture or scenario
@@ -89,7 +104,7 @@ Each selected channel must contain its own `plan.json`, `frontend/` and
 The capture job has read-only repository permissions and no release credential.
 A separate job starts from the trusted documentation commit, validates downloaded
 data without executing generated scripts, and uses the existing release
-credential only to create the scoped media PR. No application repository is
+credential only to create and accept the exact validated media PR. No application repository is
 modified.
 
 For local iteration and the capture/package commands, see the

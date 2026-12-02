@@ -5,6 +5,7 @@ import copy
 import json
 from pathlib import Path
 import sys
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -80,6 +81,11 @@ class MediaRefreshTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.root = Path(self.temp.name)
+        subprocess.run(["git", "init", "--quiet"], cwd=self.root, check=True)
+        (self.root / "docs").mkdir()
+        (self.root / "docs/index.md").write_text("# DUMB\n")
+        (self.root / "mkdocs.yml").write_text("site_name: DUMB\n")
+        subprocess.run(["git", "add", "docs", "mkdocs.yml"], cwd=self.root, check=True)
         self.tools = self.root / media.TOOLS
         self.tools.mkdir(parents=True)
         self.scenarios = [
@@ -108,7 +114,7 @@ class MediaRefreshTests(unittest.TestCase):
         media.dump(
             self.root / "docs-versions.json",
             {
-                "release": {"version": "2.23.0", "source": SHA},
+                "release": {"version": "2.23.0", "source": SHA, "docs_ref": HEAD},
                 "dev": {"version": "2.24.0", "source": "d" * 40},
             },
         )
@@ -236,16 +242,20 @@ class MediaRefreshTests(unittest.TestCase):
         media.dump(directory / "manifest.json", manifest)
         return directory, manifest
 
-    def test_discovery_tracks_explicit_dev_branches_without_relabeling_prose(self):
+    def test_discovery_proposes_exact_dev_sources_and_prose_without_mutating_checkout(self):
         before = (self.root / "docs-versions.json").read_bytes()
         selected = media.discover(self.root, self.api, HEAD, ["dev"])
         self.assertEqual(selected["channels"]["dev"]["frontend"]["ref"], "dev")
         self.assertIn(f"/repos/{media.FRONTEND}/commits/dev", self.api.calls)
+        self.assertEqual(selected["docs_versions"]["dev"]["docs_ref"], HEAD)
+        self.assertEqual(selected["docs_versions"]["dev"]["source"], SHA)
+        self.assertFalse(selected["docs_versions"]["prose_snapshots"][-1]["release_eligible"])
         self.assertEqual((self.root / "docs-versions.json").read_bytes(), before)
 
     def test_fresh_catalog_noops_but_backend_or_tooling_changes_recapture(self):
         selection = media.discover(self.root, self.api, HEAD, ["dev"])
         media.dump(self.root / media.CATALOG, selection)
+        media.dump(self.root / "docs-versions.json", selection["docs_versions"])
         self.assertFalse(media.discover(self.root, self.api, HEAD, ["dev"])["channels"])
         self.api.backend = "d" * 40
         self.assertIn(
@@ -292,14 +302,57 @@ class MediaRefreshTests(unittest.TestCase):
         self.assertEqual(selected["docs_versions"]["dev"], metadata["dev"])
         self.assertEqual(media.load(self.root / "docs-versions.json"), metadata)
 
-    def test_unreviewed_backend_release_cannot_advance_media_or_prose(self):
+    def test_new_backend_release_advances_sources_while_retaining_established_prose(self):
         self.api.backend_release_version = "2.25.0"
         self.api.backend_release_source = "d" * 40
-        with self.assertRaisesRegex(
-            media.SyncError, "no reviewed documentation candidate"
-        ):
-            media.discover(self.root, self.api, HEAD, ["release"])
+        selected = media.discover(self.root, self.api, HEAD, ["release"])
+        release = selected["docs_versions"]["release"]
+        self.assertEqual(release["version"], "2.25.0")
+        self.assertEqual(release["source"], "d" * 40)
+        self.assertEqual(release["docs_ref"], HEAD)
+        self.assertEqual(release["prose_version"], "2.23.0")
         self.assertFalse((self.root / media.CATALOG).exists())
+
+    def test_new_stable_release_does_not_suppress_current_development_updates(self):
+        self.api.backend_release_version = "2.25.0"
+        self.api.backend_release_source = "d" * 40
+        selected = media.discover(self.root, self.api, HEAD, ["release", "dev"])
+        self.assertEqual(set(selected["channels"]), {"release", "dev"})
+        self.assertEqual(selected["docs_versions"]["dev"]["source"], SHA)
+        self.assertEqual(selected["docs_versions"]["dev"]["version"], "2.25.0")
+        self.assertEqual(selected["docs_versions"]["release"]["prose_version"], "2.23.0")
+
+    def test_release_rejection_is_reported_while_development_can_progress(self):
+        metadata = media.load(self.root / "docs-versions.json")
+        metadata["release"]["source"] = "d" * 40
+        media.dump(self.root / "docs-versions.json", metadata)
+        selected = media.discover(self.root, self.api, HEAD, ["release", "dev"])
+        self.assertEqual(set(selected["channels"]), {"dev"})
+        self.assertIn("tag moved", selected["errors"]["release"])
+        self.assertEqual(selected["docs_versions"]["release"], metadata["release"])
+        media.assert_selection_current(self.root, selected, self.api, HEAD)
+        self.api.backend_release_source = "d" * 40
+        with self.assertRaisesRegex(media.SyncError, "changed during"):
+            media.assert_selection_current(self.root, selected, self.api, HEAD)
+
+    def test_accepted_metadata_and_media_do_not_recapture_after_metadata_only_head_change(self):
+        first = media.discover(self.root, self.api, HEAD, ["release", "dev"])
+        media.dump(self.root / media.CATALOG, first)
+        media.dump(self.root / "docs-versions.json", first["docs_versions"])
+        second = media.discover(self.root, self.api, "e" * 40, ["release", "dev"])
+        self.assertFalse(second["channels"])
+        self.assertEqual(second["docs_versions"], first["docs_versions"])
+        self.assertEqual(second["docs_versions"]["dev"]["docs_ref"], HEAD)
+
+    def test_authored_documentation_change_proposes_new_dev_snapshot_with_matching_capture(self):
+        first = media.discover(self.root, self.api, HEAD, ["dev"])
+        media.dump(self.root / media.CATALOG, first)
+        media.dump(self.root / "docs-versions.json", first["docs_versions"])
+        (self.root / "docs/index.md").write_text("# An improved user guide\n")
+        second = media.discover(self.root, self.api, "e" * 40, ["dev"])
+        self.assertEqual(set(second["channels"]), {"dev"})
+        self.assertEqual(second["docs_versions"]["dev"]["docs_ref"], "e" * 40)
+        self.assertFalse(second["docs_versions"]["prose_snapshots"][-1]["release_eligible"])
 
     def test_source_identity_serializes_canonical_repository_url(self):
         selection = media.discover(self.root, self.api, HEAD, ["dev"])

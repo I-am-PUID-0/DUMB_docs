@@ -25,8 +25,9 @@ import tomllib
 from urllib.parse import quote, unquote, urlsplit
 
 if __package__:
-    from . import sync_release
+    from . import channel_sources, sync_release
 else:
+    import channel_sources
     import sync_release
 
 BACKEND = sync_release.BACKEND
@@ -87,9 +88,10 @@ def fingerprints(root: Path) -> dict:
     catalog = directory / "capture-catalog.json"
     dataset = directory / "dataset.json"
     tooling = {path.name: digest(path.read_bytes()) for path in files}
-    helper = root / "scripts/refresh_frontend_media.py"
-    if helper.exists():
-        tooling["../refresh_frontend_media.py"] = digest(helper.read_bytes())
+    for filename in ("refresh_frontend_media.py", "channel_sources.py"):
+        helper = root / "scripts" / filename
+        if helper.exists():
+            tooling["../" + filename] = digest(helper.read_bytes())
     return {
         "catalog_sha256": digest(catalog.read_bytes()),
         "dataset_sha256": digest(dataset.read_bytes()),
@@ -188,32 +190,79 @@ def discover(
     root: Path, api: GitHub, docs_head: str, channels: list[str], force=False
 ) -> dict:
     metadata = load(root / "docs-versions.json")
-    reviewed_metadata = (
-        proposal(metadata, docs_head, api) if "release" in channels else metadata
-    )
+    docs_head = checked_sha(docs_head, "Documentation source")
+    docs_hash = channel_sources.docs_fingerprint(root)
+    reviewed_metadata = copy.deepcopy(metadata)
     existing = load(root / CATALOG) if (root / CATALOG).exists() else {}
-    selected = {}
+    selected, errors = {}, {}
+    planned = 0
     hashes = fingerprints(root)
     for channel in channels:
-        pair = {
-            kind: (
-                release_identity(api, repository, reviewed_metadata)
-                if channel == "release"
-                else branch_identity(api, repository)
-            )
-            for kind, repository in (("frontend", FRONTEND), ("backend", BACKEND))
-        }
+        if channel not in CHANNELS:
+            raise SyncError("Unknown source channel.")
+        try:
+            if channel == "release":
+                latest = api.request(f"/repos/{BACKEND}/releases/latest")
+                if latest.get("draft") or latest.get("prerelease"):
+                    raise SyncError("The latest backend release is not published stable.")
+                tag = latest.get("tag_name")
+                target = {
+                    "release": {
+                        "version": stable_version(tag),
+                        "source": release_commit(api, tag),
+                    }
+                }
+                pair = {
+                    kind: release_identity(api, repository, target)
+                    for kind, repository in (
+                        ("frontend", FRONTEND), ("backend", BACKEND)
+                    )
+                }
+                # A new dev candidate in this same proposal is not yet published
+                # history and cannot supply stable prose until a later refresh.
+                channel_sources.validate_reviewed_snapshots(root, metadata, docs_head)
+                proposed_channel = channel_sources.plan_release(metadata, pair, api)
+                reviewed_metadata["release"] = proposed_channel["release"]
+            else:
+                pair = {
+                    kind: branch_identity(api, repository)
+                    for kind, repository in (
+                        ("frontend", FRONTEND), ("backend", BACKEND)
+                    )
+                }
+                proposed_channel = channel_sources.plan_development(
+                    reviewed_metadata, docs_head, docs_hash, pair
+                )
+                reviewed_metadata.update(
+                    dev=proposed_channel["dev"],
+                    prose_snapshots=proposed_channel["prose_snapshots"],
+                )
+            planned += 1
+        except SyncError as error:
+            errors[channel] = str(error)
+            continue
         pair.update(hashes)
         old = existing.get("channels", {}).get(channel, {})
         if (
             force
-            or (channel == "release" and reviewed_metadata != metadata)
+            or reviewed_metadata.get(channel) != metadata.get(channel)
+            or (
+                channel == "dev"
+                and reviewed_metadata.get("prose_snapshots")
+                != metadata.get("prose_snapshots")
+            )
             or any(old.get(key) != value for key, value in pair.items())
         ):
             selected[channel] = pair
+    if not planned:
+        raise SyncError(
+            "; ".join(f"{channel}: {error}" for channel, error in errors.items())
+        )
     return {
         "schema_version": 1,
-        "docs_head": checked_sha(docs_head, "Documentation source"),
+        "docs_head": docs_head,
+        "requested_channels": list(channels),
+        "errors": errors,
         "docs_versions": reviewed_metadata,
         "channels": selected,
     }
@@ -921,19 +970,37 @@ def validate_channel(root: Path, channel_name: str, channel_config: dict) -> dic
     return result
 
 
-def apply_packages(
-    root: Path, selection: dict, artifacts: Path, api: GitHub, expected_head: str
-) -> dict:
+def assert_selection_current(
+    root: Path, selection: dict, api: GitHub, expected_head: str
+) -> None:
+    """Lease the exact trusted checkout, application sources and prose selection."""
     if selection.get("docs_head") != checked_sha(expected_head, "Expected docs source"):
         raise SyncError("The refresh selection belongs to another docs commit.")
     assert_current(api, expected_head)
     current = discover(
-        root, api, expected_head, list(selection["channels"]), force=True
+        root,
+        api,
+        expected_head,
+        selection.get("requested_channels", list(selection["channels"])),
+        force=True,
     )
+    # Force only rechecks channels selected initially; unchanged requested
+    # channels must not appear as newly selected work in the comparison.
+    current["channels"] = {
+        key: value
+        for key, value in current["channels"].items()
+        if key in selection["channels"]
+    }
     if current != selection:
         raise SyncError(
             "Application source or capture tooling changed during the refresh; replan."
         )
+
+
+def apply_packages(
+    root: Path, selection: dict, artifacts: Path, api: GitHub, expected_head: str
+) -> dict:
+    assert_selection_current(root, selection, api, expected_head)
     catalog = (
         load(root / CATALOG)
         if (root / CATALOG).exists()
@@ -1017,9 +1084,12 @@ def refresh_report(selection: dict) -> str:
             "",
             "Review both channel galleries, the homepage showcase, captions and example-data scope. A screenshot establishes the displayed frontend; example responses do not establish real provider, installation, backup or playback success.",
             "",
-            "This PR is not approved or merged automatically. Development prose pins stay unchanged. Any included stable channel promotion passed the existing reviewed-version, ancestry and independently released frontend checks, and its media was regenerated together. Accepted changes use the existing docs release, Pages and Discord pipeline.",
+            "Development metadata and immutable prose snapshots advance with their matching captures. Stable application pins and media advance independently; stable prose only uses explicitly reviewed snapshots whose backend and frontend requirements are released. Older retained prose keeps its original provenance in the channel metadata.",
+            "Automated acceptance requires the exact current proposal, complete verified media and successful required checks. Accepted changes use the existing docs release, Pages and Discord pipeline.",
         ]
     )
+    for channel, error in selection.get("errors", {}).items():
+        lines.extend(["", f"The {channel} channel was held: {error}"])
     return "\n".join(lines) + "\n"
 
 
@@ -1075,14 +1145,17 @@ def main(argv=None) -> int:
                     {
                         "changed_channels": list(selection["channels"]),
                         "docs_head": args.docs_head,
+                        "held_channels": selection.get("errors", {}),
                     }
                 )
             )
+            for channel, error in selection.get("errors", {}).items():
+                print(f"::warning title={channel} documentation channel held::{error}")
             if os.environ.get("GITHUB_STEP_SUMMARY"):
                 Path(os.environ["GITHUB_STEP_SUMMARY"]).write_text(
                     refresh_report(selection)
-                    if selection["channels"]
-                    else "Both accepted frontend media channels match their selected source pins and capture tooling. No recapture is needed.\n"
+                    if selection["channels"] or selection.get("errors")
+                    else "The requested documentation channels match their selected sources, authored prose and capture tooling. No recapture is needed.\n"
                 )
         elif args.command == "plan":
             dump(
