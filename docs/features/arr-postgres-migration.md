@@ -220,6 +220,20 @@ The five Arr services have a separate `logs.db`. Leave **Migrate the service log
 
 The option is hidden for Bazarr, Pulsarr, Seerr, AltMount, and InfiniDysk because they have one migrated main SQLite database.
 
+## If an import reports an identity-column error
+
+Radarr can report `SQLSTATE 428C9` or `cannot insert a non-DEFAULT value into
+column "Id"`, for example in `public.AlternativeTitles`, when its PostgreSQL
+schema requires explicit handling of generated record IDs. Use an updated DUMB
+build with the identity-column import fix. Migration must preserve the existing
+IDs without weakening the application's schema.
+
+Keep SQLite and all backups. A failed PostgreSQL target may contain partial
+rows. Reopen **Database Migration**, review the failed job and any offered
+recovery action, then repeat preflight and rehearsal before guarded cutover.
+Do not regenerate IDs, manually truncate target tables or change native column
+definitions to bypass the failure.
+
 ## Rollback behavior
 
 For a completed cutover, the panel can restore the preserved application configuration, set `postgres_enabled: false`, and restart against the untouched SQLite database.
