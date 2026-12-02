@@ -1,6 +1,14 @@
 # Changelog
 
 
+## [1.25.45](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.44...1.25.45) (2026-12-02)
+
+
+### 📖 Documentation
+
+* **migration:** explain identity column import failures ([6a66c26](https://github.com/I-am-PUID-0/DUMB_docs/commit/6a66c26c4f4df8e77548228b67f4459b184232cd))
+* **setup:** explain checklist dismissal and reopening ([4ef8391](https://github.com/I-am-PUID-0/DUMB_docs/commit/4ef83910bd7aaeff73b49d119789800e613ffb9d))
+
 ## [1.25.44](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.43...1.25.44) (2026-12-02)
 
 
