@@ -172,6 +172,8 @@ PostgreSQL is an advanced first-deployment choice in the initial DUMB integratio
 - Provision the database and credentials first, then set a complete `aiostreams.database_uri`, for example `postgres://user:password@127.0.0.1:5432/aiostreams`.
 - If credentials contain reserved URL characters, percent-encode them in the URI.
 
+For AIOStreams configured to use DUMB-managed PostgreSQL in the same container, DUMB starts PostgreSQL first and waits for the selected database to accept authenticated queries before launching AIOStreams. Each later AIOStreams start also checks database readiness. External PostgreSQL remains independently managed. These checks do not create the database, provision credentials, or copy SQLite data.
+
 Choose the database before storing configurations. Pointing an existing SQLite installation at a blank PostgreSQL database starts with an empty AIOStreams store; it does not copy the SQLite data. AIOStreams applies its own schema migrations to whichever database it opens, but that is not a SQLite-to-PostgreSQL data migration.
 
 See [PostgreSQL](../dependent/postgres.md) for database backup and restore guidance.
