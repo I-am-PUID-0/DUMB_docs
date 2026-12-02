@@ -58,6 +58,9 @@ Follow the [setup checklist](../features/setup-checklist.md) after starting your
 | [InfiniDysk](core/infinidysk.md) | Usenet WebDAV and Arr download-client workflow |
 | [AltMount](core/altmount.md) | Usenet WebDAV, mounts, and Arr import workflow |
 | [Plex](core/plex-media-server.md), [Jellyfin](core/jellyfin.md), [Emby](core/emby.md) | Video library servers |
+<!-- dev:start -->
+| [Silo Server](core/silo.md) | Native media server with separate Jellyfin and Audiobookshelf client compatibility listeners |
+<!-- dev:end -->
 | [Sonarr](core/sonarr.md), [Radarr](core/radarr.md), [Lidarr](core/lidarr.md), [Whisparr](core/whisparr.md) | TV, movies, music, and adult media automation |
 | [Prowlarr](core/prowlarr.md) | Indexer management and Arr synchronization |
 | [NeutArr](core/neutarr.md) | Scheduled backlog and upgrade searches |

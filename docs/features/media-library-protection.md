@@ -95,6 +95,14 @@ The key is needed to inspect current sessions, identify and stop a running libra
 
 The key is stored in `dumb.media_protection.services`, redacted from DUMB config/API responses and logs, and never sent to the browser after saving. Without a key, DUMB reports **Setup required**, treats activity as unknown, and defers safe unattended maintenance. An operator can still choose an explicit manual override.
 
+<!-- dev:start -->
+### Silo Server
+
+Supported backends also advertise Silo in Library Protection. Use a dedicated **native Silo application API key**, separate from Jellyfin or Audiobookshelf compatibility credentials. In Silo, disable `scanner.empty_trash_after_scan`, restart so that the scanner actually uses it, and keep autoscan disabled. A saved setting with a pending restart or active autoscan does not satisfy the native guard.
+
+DUMB inspects native playback and scan activity, preserves active playback during an outage, and can stop an idle Silo. If safe online protection cannot be established, it retains an actionable guard error rather than claiming scans are protected. Review and resolve that error before unattended maintenance. See [Silo Server setup and protection](../services/core/silo.md#protect-libraries-during-storage-outages).
+<!-- dev:end -->
+
 <details class="geek-details" markdown="1">
 <summary>Technical alternative: media-protection configuration and mount mapping</summary>
 

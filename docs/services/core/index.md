@@ -35,6 +35,9 @@ Several core services can run together. Check shared paths, provider connection 
 | [Plex](plex-media-server.md)        | Hosts media collected by core services               |                                   |                              |
 | [Jellyfin](jellyfin.md)             | Media server for hosting and playing content         |                                   |                              |
 | [Emby](emby.md)                     | Media server for hosting and playing content         |                                   |                              |
+<!-- dev:start -->
+| [Silo Server](silo.md) | Native media server with separate client compatibility interfaces | PostgreSQL with pgvector | Supported native and compatible clients |
+<!-- dev:end -->
 | [Seerr](seerr.md)                   | Media request and discovery platform                 |                                   | Plex, Radarr, Sonarr          |
 | [Riven Backend](riven-backend.md)   | Debrid media scraper and automation engine           | PostgreSQL; stable mode also uses rclone and Zurg | Zilean, Riven Frontend |
 | [Sonarr](sonarr.md)                 | TV automation and organization                        |                                   | Prowlarr, Decypharr, InfiniDysk, AltMount  |

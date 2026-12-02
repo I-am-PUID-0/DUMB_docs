@@ -65,6 +65,9 @@ This listener has its own exposure and authentication requirements. Enabling DUM
 | Whisparr | `/service/ui/whisparr` | 6969 |
 | Jellyfin | `/service/ui/jellyfin` | 8096 |
 | Emby | `/service/ui/emby` | 8096 |
+<!-- dev:start -->
+| Silo Server | `/service/ui/silo_server` | 8070 |
+<!-- dev:end -->
 | Zilean | `/service/ui/zilean` | 8182 |
 | Clyde | `/service/ui/cli_debrid` | 5000 |
 | CLI Battery (legacy standalone layouts only) | `/service/ui/cli_battery` | 5001 |
@@ -75,6 +78,10 @@ This listener has its own exposure and authentication requirements. Enabling DUM
 | Traefik Proxy Admin | `/service/ui/traefik_proxy_admin` | 3004 |
 
 These are default ports and example route keys. Enabled instances, current ports, and API-discovered UI paths are authoritative; startup may move a conflicting port. Authelia is a top-level portal launcher rather than an embedded login form.
+
+<!-- dev:start -->
+Silo's embedded UI uses the native Silo port and API. Its separate Jellyfin and Audiobookshelf compatibility listeners serve compatible clients directly; they do not change the native UI's API or add Jellyfin's `/web` path. See [Silo Server](../services/core/silo.md) for first setup, separate ports and library protection prerequisites.
+<!-- dev:end -->
 
 <!-- dev:start -->
 InfiniDysk 2 currently requires its own root URL. Use its direct local address or configured public origin; embedded subpath login/playback remain unavailable until the backend advertises a validated adapter. Preserve existing stream URL origins and signed paths. See [InfiniDysk 2 authentication](infinidysk-v2-migration.md#authentication-with-the-retained-backend-port).

@@ -37,6 +37,10 @@ For an existing SQLite-backed application, use **Database Migration** on its ser
 
 Use [pgAdmin](../optional/pgadmin.md) for browser-based inspection and the [backup example](../../faq/pgadmin.md#example-scheduled-backups-with-pgagent) to protect application databases.
 
+<!-- dev:start -->
+[Silo Server](../core/silo.md) requires PostgreSQL 16 or newer with the pgvector extension. DUMB prepares the extension in its managed Silo database and verifies it for a custom database. Enabling Silo does not authorize moving an existing cluster or replacing its encryption key. Preserve Silo's database, original key and private application state together.
+<!-- dev:end -->
+
 <details class="geek-details" markdown="1">
 <summary>Technical details: configuration reference</summary>
 

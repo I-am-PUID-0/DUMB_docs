@@ -76,6 +76,7 @@ nav:
     - Plex Media Server: services/core/plex-media-server.md
     - Jellyfin: services/core/jellyfin.md
     - Emby: services/core/emby.md
+    - Silo Server: services/core/silo.md
     - Seerr: services/core/seerr.md
     - Riven Backend: services/core/riven-backend.md
     - Sonarr: services/core/sonarr.md

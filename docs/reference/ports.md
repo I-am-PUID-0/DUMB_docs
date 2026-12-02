@@ -39,6 +39,11 @@ Use `http://<host>:3005/api/process/processes` for REST requests. WebSocket requ
 | Plex Media Server | 32400 | `/web` |
 | Jellyfin | 8096 | Web UI/API |
 | Emby | 8096 | Web UI/API |
+<!-- dev:start -->
+| Silo Server | 8070 | Native UI/API |
+| Silo Jellyfin compatibility | 8071 | Supported Jellyfin-compatible clients |
+| Silo Audiobookshelf compatibility | 8072 | Supported Audiobookshelf-compatible clients |
+<!-- dev:end -->
 
 <!-- dev:start -->
 Native InfiniDysk 2 uses its backend listener for the native application UI as well. Read the [InfiniDysk guide](../services/core/infinidysk.md) for the selected generation rather than assuming the generation 1 split applies.

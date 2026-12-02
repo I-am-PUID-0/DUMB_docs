@@ -217,6 +217,14 @@ Sign in within Embedded UI using an application account allowed to access the li
 
 See [Embedded service UIs](../features/embedded-ui.md) for routing and troubleshooting.
 
+<!-- dev:start -->
+### Silo Server
+
+Silo's Embedded UI opens its native application, with a separate Silo account. Its browser token storage and OAuth cookies are kept separate from DUMB and other embedded services. Native media requests and ticket WebSockets retain the owning service after navigation and reload. Silo notification workers may target only their own application windows; actual push delivery still depends on the browser, permissions and configured push service.
+
+Use the distinct compatibility port when connecting a Jellyfin- or Audiobookshelf-compatible client. Those protocols do not replace Silo's native API or account and library setup. See [Silo Server](../services/core/silo.md) for first setup and the native requirements for Library Protection.
+<!-- dev:end -->
+
 ## Default tab selection
 
 Use **Tools → Preferences** to choose the default tab, or make the current tab the default. On narrow screens, swipe the tab bar horizontally; edge chevrons indicate hidden tabs.
