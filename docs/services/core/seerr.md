@@ -29,6 +29,14 @@ After enabling Seerr and starting the service:
 Choose exact media-server and Sonarr/Radarr targets, then actual discovered profiles, roots and default/4K routes. External servers and no server are different choices. Complete administrator authorization, library access and approval policy in Seerr. Review adoption of existing connections.
 
 Requires the backend setup-arrangement capability. See [Setup checklist and automation](../../features/setup-checklist.md) for retained tasks, coverage and safe retries.
+
+### If startup is waiting for another app
+
+Seerr's startup can wait for a selected dependency before launching Seerr itself. Read the process named in the wait message and its saved port: a wait for port `8070` can refer to Silo's native listener. Seerr's default web port remains `5055`; check the running configuration before changing either service's ports.
+
+An updated development controller ends a dependency wait early when DUMB has positively identified a terminal startup failure and reports that dependency's reason. A dependency that is still initializing keeps its normal readiness wait. A timeout by itself does not establish a port conflict.
+
+Review the dependency's startup logs first. If Silo is blocked by receipt ownership or database recovery, resolve its [recovery state](silo.md#recovery-ownership-after-a-container-recreation), then retry Seerr after Silo is ready. Increasing Seerr's wait or changing its port does not resolve a failed dependency.
 <!-- dev:end -->
 
 ## Overview

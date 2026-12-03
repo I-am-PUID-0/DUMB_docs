@@ -124,11 +124,22 @@ A failed or interrupted startup leaves a private recovery receipt and holds furt
 
 A normal ready startup marks its receipt healthy automatically. Disabling an optional compatibility listener does not prevent the native Silo port from becoming ready.
 
+### Recovery ownership after a container recreation
+
+Silo's recovery receipts under `/config/silo-updates/` belong to the **DUMB controller account**. They are separate from Silo's persistent application data, which uses the configured service UID/GID (`PUID`/`PGID`). A controller containing the ownership correction protects this receipt directory during startup instead of assigning it to the service account.
+
+If startup reports that the recovery directory must be controller-owned and private, preserve the directory and its receipts. DUMB deliberately refuses to adopt service-owned receipts automatically, even when a receipt says `healthy`. The operator must verify the exact directory, ownership, mount and receipt provenance before any one-time metadata repair. Preserve the receipt contents and recorded phase; do not recursively change permissions or delete receipts to bypass this check.
+
+Correcting ownership does not clear a `starting` or `recovery_required` hold. Those states still require the database, original key and program-revision review described above.
+
+Container recreation can also remove the program under `/opt/silo` while persistent configuration, PostgreSQL and the original key remain. If that runtime is absent, DUMB may rebuild Silo from source on the next start before its listener appears. A receipt ownership repair does not reinstall that program; keep the persistent state intact while installation runs.
+
 | Symptom | Check |
 |---|---|
 | Installation or startup fails | Silo logs, image toolchains, FFmpeg, PostgreSQL version and pgvector |
 | Existing database refuses to start | Original encryption key, exact database selection and matching private state |
 | Configuration directory is rejected | Use a dedicated local, owned directory; preserve existing state before moving it |
+| Recovery directory must be controller-owned and private | Preserve `/config/silo-updates/`; verify controller ownership and receipt provenance before a scoped metadata repair |
 | Startup is held after a failed update or restart | Review the identified recovery receipt and logs; restore matching database, key and runtime before clearing the hold |
 | Native UI works but a client fails | Correct compatibility listener, enabled native settings, published port and client protocol support |
 | Protection reports a guard error | Native application key, trash setting, completed restart and disabled autoscan |
