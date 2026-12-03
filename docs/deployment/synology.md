@@ -49,6 +49,32 @@ Create this structure in File Station or over SSH:
 Replace `volume1` if the share is on another volume. Apply permissions for the
 same UID/GID you will enter as `PUID` and `PGID`.
 
+<!-- dev:start -->
+### Private controller state
+
+`PUID` and `PGID` control application access. DUMB also keeps private controller
+records under `/config/.dumb-setup`, `/config/installation-backups` and
+`/config/backup-storage`. These folders must retain controller ownership and
+private access; do not include them in a blanket ownership reset to the
+application account.
+
+DSM permissions can be inherited from a parent folder. If DUMB still reports
+unsafe private-state permissions, inspect the named folder and its parent in
+**File Station → Properties → Permission**. **Permission Inspector** shows the
+selected account's effective access. Have the NAS administrator review inherited
+and explicit entries for that private folder while preserving controller access.
+See [Synology's ACL management guide](https://kb.synology.com/en-us/DSM/tutorial/How_to_manage_ACL_settings_on_your_Synology_NAS)
+for these controls.
+
+Limit any correction to the identified controller state after reviewing its
+ownership and retained records. Avoid recursive permission resets across the
+project or media share, and preserve recovery records and backups. DUMB's
+directory repair verifies the result it can observe, but cannot establish the
+NAS's full ACL policy. See
+[Startup and private recovery state](../features/installation-backups.md#startup-and-private-recovery-state)
+before retrying a held installation.
+<!-- dev:end -->
+
 ## Create the project
 
 1. Open **Container Manager** → **Project** → **Create**.

@@ -36,6 +36,14 @@ checks, the detailed checklist and the masked configuration payload are collapse
 until you choose to inspect them. The review keeps you in onboarding rather than
 sending you to an app that has not started yet.
 
+For apps such as Clyde and Zilean, the review distinguishes their program
+folders from their writable data folders. Program folders can remain
+controller-owned: DUMB needs write access for installation, while the app needs
+read/search access. DUMB can prepare missing data folders during installation;
+an inaccessible existing data folder or a read-only filesystem can still block
+setup. Expand the technical details to identify the affected path before
+changing host permissions.
+
 ## Connect the running apps
 
 The guide retains incomplete work when a prerequisite or account still needs attention:

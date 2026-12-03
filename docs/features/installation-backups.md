@@ -515,6 +515,10 @@ already-installed frontend start. Service actions can return `409` while this
 installation-wide hold is active; the recovery banner identifies the blocked
 controller rather than an individual application's startup failure.
 
+A permissions error can trigger this hold even when you have not requested a
+backup or restore. These are installation-wide controller records, independent
+of which applications you enable.
+
 Normal sign-in, session refresh and stateless session verification remain
 available during this hold. A held service/setup request does not itself mean
 that the browser's credentials expired. Use the retained recovery details
@@ -528,14 +532,22 @@ open and reload `/settings#backups` directly to reach that recovery entry;
 normal login is still required. Unrelated API or authentication errors retain
 their own diagnostics.
 
-Some configuration mounts give new directories a group-inheritance bit
-(**SGID**), even when DUMB creates them with private `0700` permissions. Current
-builds recognize that inheritance on otherwise private, eligible controller
-state and clear it after a complete safety check. New installation-control
-folders are created with controller ownership and mode `0700`. This repair does
-not make shared or writable recovery payloads trustworthy: unexpected owners,
-shared/special file permissions, links and changed mounts still require review.
-The diagnostic distinguishes ownership, permission and mount failures.
+Private folders may have an inherited group bit (**SGID**) or be left with
+broader read/search permissions such as mode `0755` after host-side changes.
+After checking the complete eligible tree, DUMB can tighten these directory
+permissions and verify the result. The records inside must already be private.
+New installation-control folders request controller ownership and mode `0700`;
+the controller checks the returned ownership and permissions.
+Group/other-writable folders, shared recovery files, unexpected owners, special
+file permissions, links and changed mounts still require review. This repair
+does not change record contents or release an active recovery hold.
+
+The diagnostic distinguishes ownership, permission and mount failures. If a
+host keeps restoring broader permissions, have its administrator review the
+affected folder's inheritance and effective access. Reported Unix mode bits
+alone do not establish NAS ACL confidentiality. See the
+[Synology permission guidance](../deployment/synology.md#private-controller-state)
+when using DSM.
 
 Preserve `/config/installation-backups`, its job records and referenced backups
 when investigating a hold. Use the relevant retained recovery action, then
