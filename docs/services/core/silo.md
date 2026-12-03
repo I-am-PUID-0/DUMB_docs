@@ -128,7 +128,9 @@ A normal ready startup marks its receipt healthy automatically. Disabling an opt
 
 Silo's recovery receipts under `/config/silo-updates/` belong to the **DUMB controller account**. They are separate from Silo's persistent application data, which uses the configured service UID/GID (`PUID`/`PGID`). A controller containing the ownership correction protects this receipt directory during startup instead of assigning it to the service account.
 
-If startup reports that the recovery directory must be controller-owned and private, preserve the directory and its receipts. DUMB deliberately refuses to adopt service-owned receipts automatically, even when a receipt says `healthy`. The operator must verify the exact directory, ownership, mount and receipt provenance before any one-time metadata repair. Preserve the receipt contents and recorded phase; do not recursively change permissions or delete receipts to bypass this check.
+A controller containing the legacy-ownership repair can automatically restore this directory and its receipts from the configured service UID/GID to the controller account. It first validates the whole tree, including its owners, private modes, mount identity and supported native receipt filenames, format and status. It repairs only recognized managed state and preserves the receipt contents and recorded phase.
+
+If that validation rejects an unrelated owner, a link, a separate mount or a malformed receipt, DUMB preserves the state for operator review. Do not recursively change permissions or delete receipts to bypass the refusal. Review the exact directory, ownership, mount and receipt provenance before any manual metadata repair.
 
 Correcting ownership does not clear a `starting` or `recovery_required` hold. Those states still require the database, original key and program-revision review described above.
 
@@ -139,7 +141,7 @@ Container recreation can also remove the program under `/opt/silo` while persist
 | Installation or startup fails | Silo logs, image toolchains, FFmpeg, PostgreSQL version and pgvector |
 | Existing database refuses to start | Original encryption key, exact database selection and matching private state |
 | Configuration directory is rejected | Use a dedicated local, owned directory; preserve existing state before moving it |
-| Recovery directory must be controller-owned and private | Preserve `/config/silo-updates/`; verify controller ownership and receipt provenance before a scoped metadata repair |
+| Recovery directory must be controller-owned and private | Use a controller containing the validated legacy-ownership repair; if it still refuses the tree, preserve `/config/silo-updates/` and review the reported owner, permissions, mount and receipt format |
 | Startup is held after a failed update or restart | Review the identified recovery receipt and logs; restore matching database, key and runtime before clearing the hold |
 | Native UI works but a client fails | Correct compatibility listener, enabled native settings, published port and client protocol support |
 | Protection reports a guard error | Native application key, trash setting, completed restart and disabled autoscan |
