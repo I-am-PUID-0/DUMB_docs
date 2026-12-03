@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.25.50](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.49...1.25.50) (2026-12-03)
+
+
+### 📖 Documentation
+
+* explain blocked installation and saved setup recovery ([d24c197](https://github.com/I-am-PUID-0/DUMB_docs/commit/d24c197156ff9d2737ddbb91db1c3f0a1f78c502))
+
 ## [1.25.49](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.48...1.25.49) (2026-12-02)
 
 
