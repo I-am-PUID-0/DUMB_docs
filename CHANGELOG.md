@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.25.58](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.57...1.25.58) (2026-12-03)
+
+
+### 📖 Documentation
+
+* explain Silo recovery ownership and Seerr dependency waits ([7f54334](https://github.com/I-am-PUID-0/DUMB_docs/commit/7f543340a9a6b7d594bc9e598a36309cad1ff1c5))
+
 ## [1.25.57](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.56...1.25.57) (2026-12-03)
 
 
