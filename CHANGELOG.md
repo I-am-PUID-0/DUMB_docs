@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.25.59](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.58...1.25.59) (2026-12-03)
+
+
+### 📖 Documentation
+
+* **silo:** describe automatic managed ownership repair ([b384dfc](https://github.com/I-am-PUID-0/DUMB_docs/commit/b384dfc3af2f54c8dcbf778d702882537a49b795))
+
 ## [1.25.58](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.57...1.25.58) (2026-12-03)
 
 
