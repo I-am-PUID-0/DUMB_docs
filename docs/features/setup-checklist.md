@@ -73,6 +73,21 @@ cannot safely infer:
 - Provider accounts and connection allocations.
 - Whether an existing connection may be adopted into DUMB management.
 
+Entering choices edits the current step's draft. Choose **Apply configuration**
+to submit that step, then review its progress and result. The result explains
+whether the configuration was verified, still needs input, or could not be
+completed. Applying one step does not apply another step's settings. In
+particular, creating a media-server administrator does not create its libraries.
+
+For managed media-server libraries, **Browse folders** opens the folders visible
+inside DUMB. Navigate to the intended folder and choose **Use this folder** to
+add it to that library's draft. Manual path entry remains available. Browsing
+and selecting folders do not create directories, libraries or scans. A folder
+must already be mounted inside DUMB; an external server can have a different
+filesystem and needs paths entered for that server. New library creation and
+any required initial scan need their own approval before applying the library
+step.
+
 For example, select the Arr instance before choosing its quality profile and
 library folder. A download location is where the downloader presents completed
 files; a library folder is where the Arr application organizes the collection.

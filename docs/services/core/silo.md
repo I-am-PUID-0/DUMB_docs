@@ -24,7 +24,22 @@ A running service, successful login, or successful scan does not establish that 
 
 With the supported backend setup capability, DUMB can initialize an **explicitly fresh** Silo administrator using the username, email and password you provide. It retains a dedicated native application API key privately after verification. Existing initialized accounts are preserved.
 
+Administrator setup and library setup are separate steps. In **Create the first
+Silo administrator**, enter the administrator details and choose **Apply
+configuration**. Review the result before continuing to **Create or reuse
+selected media libraries**. Applying the administrator step does not create
+libraries; saved library choices remain available in their own step.
+
 The library task supports movie and TV libraries. It reuses an exact matching name, media type and folder selection. Creating a library requires your explicit choice to create it **and** consent to the initial scan: Silo automatically queues that first scan, so DUMB cannot create a fresh library with scanning suppressed. Review the paths and mount before approving creation.
+
+Choose **Browse folders** beside a library's paths to navigate folders visible
+inside DUMB, then choose **Use this folder**. You can add multiple paths or enter
+them manually. Choosing a folder only edits the draft; it does not create a
+library or run a scan. For each missing library, select **Create this library
+only when missing** and approve its initial scan, then choose **Apply
+configuration** in the library step. Review the result to see whether DUMB
+verified the libraries or still needs input. If browsing reports an unavailable
+folder, check its mount and permissions before proceeding.
 
 Use the [setup checklist](../../features/setup-checklist.md) to review remaining actions. DUMB does not add a new acquisition or download workflow merely because Silo is selected. Upstream Silo does not currently support `.strm` libraries; point it at supported readable media files or mounted files instead.
 
