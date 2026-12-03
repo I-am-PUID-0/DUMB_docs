@@ -93,6 +93,14 @@ DUMB's source build applies a narrow PostgreSQL compatibility adjustment to the 
 
 If installation reports a missing Go or Node.js toolchain, update or rebuild the DUMB image before retrying. Updating this dashboard alone cannot replace the container's build tools or add pgvector.
 
+!!! note "Development controller corrections"
+
+    Updated `dev` controller source gives Silo's web-interface build a Node.js heap limit of half the memory currently available, capped at **4096 MiB**. It preserves any explicit heap limit in `NODE_OPTIONS` and applies only to the web build.
+
+    It also preserves the existing managed PostgreSQL port when starting Silo and pgAdmin together, recognizing the database process that DUMB has already started.
+
+    Use a controller build containing these corrections. Stable installations need a release that includes them.
+
 ### Starting after a database migration
 
 Silo may migrate its database before opening the native web port. Allow that work to complete and read the logs before retrying a start. DUMB's readiness deadline observes startup; it does not kill a child that is still migrating.

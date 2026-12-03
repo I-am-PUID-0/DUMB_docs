@@ -112,6 +112,53 @@ journalctl -u dumb -f
 
 Then continue with [Getting Started](../getting-started/index.md).
 
+## Native runtime updates
+
+The native helper provisions operating-system packages and language runtimes
+separately from DUMB's Python controller. Updating the controller or selecting
+its `dev` branch does not apply Dockerfile changes to an existing LXC. Use the
+matching native helper revision when a feature adds system dependencies.
+
+!!! note "Validation helper runtime updates"
+
+    The `feat/dumb` validation helper adds Silo's `libvips-dev` and PostgreSQL 16
+    `pgvector` packages to fresh installations and updates, makes `gpgv`
+    explicit for publisher-signature verification, and checks Node.js
+    `>=24.15.0 <25` with Corepack and pnpm. Use the matching helper revision
+    when updating an existing installation.
+
+    The revised updater repairs these prerequisites even when the selected
+    controller is already current. For controllers that include signed pgAdmin
+    asset preparation, it also verifies the installed web assets and builds
+    missing assets from authenticated source matching the installed pgAdmin
+    version. This can require extra build time, memory and disk space.
+
+    The helper also provisions public runtimes with `umask 0022`
+    and repairs `/etc/profile.d/dumb.sh` to mode `0644` on fresh installations
+    and updates, including when the controller is already current. DUMB's service
+    account must be able to read this profile to load the PostgreSQL binary path.
+    If PostgreSQL setup reports `initdb: command not found`, check readability
+    and command discovery as that account. Replace `SERVICE_USER` with the
+    account for your configured PUID:
+
+    ```bash
+    stat -c '%a %n' /etc/profile.d/dumb.sh
+    runuser -u SERVICE_USER -- sh -c 'test -r /etc/profile.d/dumb.sh && . /etc/profile.d/dumb.sh && command -v initdb'
+    ```
+
+Controller candidates install their locked Python dependencies serially and
+check the Zstandard codec when that controller declares it. Failed candidate
+checks prevent controller activation. Controller rollback does not undo native
+package changes or changes to pgAdmin's separate environment.
+
+<!-- dev:start -->
+!!! note "Development controller corrections"
+
+    Updated `dev` controller source preserves the existing managed PostgreSQL port when onboarding Silo with pgAdmin, and budgets memory for Silo's web-interface build while preserving explicit `NODE_OPTIONS` heap limits. See [Silo build and startup guidance](../services/core/silo.md#version-selection-and-troubleshooting) for the memory budget.
+
+    These changes require a controller revision that includes the corrections; updating the native helper alone does not apply them.
+<!-- dev:end -->
+
 ## .NET repository checks
 
 Debian 13 has an [official Microsoft .NET feed](https://learn.microsoft.com/en-us/dotnet/core/install/linux-debian).
