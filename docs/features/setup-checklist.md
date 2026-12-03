@@ -184,6 +184,7 @@ collapsed.
 | **Retry this action** | Retries only the selected action. |
 | **Recheck** / **Recheck connections** | Runs available checks and refreshes results. |
 | **Retry incomplete automatic steps** | Retries incomplete supported automatic work. |
+| **Retry saved setup** | Retries installation and incomplete automatic work for the same saved selection after its blocking condition is resolved. |
 | **I completed this manually** / **I completed this in the app** | Records your confirmation; it does not mark a connection test passed. |
 | **Do later** | Retains unfinished work. Deferring required work does not complete it. |
 | **View latest setup** | Loads the backend's latest saved arrangement run. |
@@ -194,6 +195,25 @@ There is no success timer or forced redirect. Leaving onboarding changes a navig
 Manual confirmation can let you continue through the walkthrough, but it stays
 separate from verified checks. A failed connection check remains unfinished even
 after you confirm that you performed the app's setup.
+
+### If installation stops before an app starts
+
+A blocked setup keeps the selected apps and explains why installation cannot
+begin. Review that reason before configuring accounts or connections: an app
+that has not been installed cannot advertise those choices. **Continue to
+dashboard** retains the unfinished setup; it does not finish installation.
+
+After resolving the blocker, choose **Retry saved setup**. This resumes the
+same selection without recreating the onboarding choices. An individual
+connection's **Recheck** only checks that connection; it does not install a
+missing app.
+
+Setup can pause for an active database migration, unresolved recovery, or
+migration history whose ownership or permissions cannot be verified. Preserve
+that history and resolve the reported condition. On startup, DUMB tightens the
+permissions of positively identified, controller-owned historical records whose
+migrations have already completed or rolled back. Unknown ownership, links,
+shared writable files and unfinished recovery remain blocked for review.
 
 ### During an installation backup or recovery
 
