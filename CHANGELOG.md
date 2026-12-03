@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.25.54](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.53...1.25.54) (2026-12-03)
+
+
+### 📖 Documentation
+
+* explain Silo setup actions and library folder browsing ([fd9b184](https://github.com/I-am-PUID-0/DUMB_docs/commit/fd9b1849ae4aa82428b6830872b9b472c33cb62a))
+
 ## [1.25.53](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.52...1.25.53) (2026-12-03)
 
 
