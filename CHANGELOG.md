@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.25.56](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.55...1.25.56) (2026-12-03)
+
+
+### 📖 Documentation
+
+* clarify controller state and onboarding permissions ([856ef15](https://github.com/I-am-PUID-0/DUMB_docs/commit/856ef15a6248bc5c31af20edb3da11f6fa781d42))
+
 ## [1.25.55](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.54...1.25.55) (2026-12-03)
 
 
