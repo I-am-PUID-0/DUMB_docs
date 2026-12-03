@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.25.52](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.51...1.25.52) (2026-12-03)
+
+
+### 📖 Documentation
+
+* **proxmox:** explain native runtime and Silo update requirements ([b05111b](https://github.com/I-am-PUID-0/DUMB_docs/commit/b05111b5c99f1e266e6c43f499638e2598956d05))
+
 ## [1.25.51](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.50...1.25.51) (2026-12-03)
 
 
