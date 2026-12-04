@@ -63,6 +63,34 @@ DUMB enables Silo's native backup support by default with `SILO_BACKUP_ENABLED=t
 
 Before updating Silo, preserve a matching database/state backup. Retaining the previous program on a failed build does not reverse an upstream database migration. See [Install cache and safe updates](../../features/install-cache.md).
 
+## Source selection and updates
+
+DUMB defaults to an exact Silo source commit because that snapshot was qualified
+with DUMB's native build, PostgreSQL compatibility, APIs and migration handling.
+The pin makes the chosen revision repeatable across installations; it does not
+mean Silo can never be updated.
+
+On December 4, 2026, upstream had no published GitHub releases or Git tags.
+Its rolling container labels, such as `latest` and `build-N`, are not numbered
+product releases or native binary downloads. Upstream now documents a
+[SemVer release policy](https://github.com/Silo-Server/silo-server/blob/a55887d319d5c4b4dbe60ef228cc435ab18deeaa/docs/release-versioning.md);
+check the [release page](https://github.com/Silo-Server/silo-server/releases)
+for later changes. Future release tags can identify source revisions to qualify
+and build, even if no native binary assets are published.
+
+To choose a moving source branch instead of the default snapshot, clear the
+`commit_sha` value, enable `branch_enabled`, and set `branch` to `main` or another
+intended official branch. A non-empty commit SHA takes precedence over the
+branch choice. DUMB records the exact resolved commit in the installed program's
+source metadata.
+
+Branch mode supports manual update checks and installation of the selected
+source. An ordinary service restart reuses a matching installed program. If
+container recreation or removal leaves the program absent, installation can
+resolve the branch again and select a newer commit. Review the source selection
+and keep a matching backup before reinstalling or upgrading; a branch selection
+does not certify every later commit against the existing database or clients.
+
 ## Browser and client access
 
 The embedded UI uses Silo's **native** interface. Silo's optional Jellyfin and Audiobookshelf compatibility listeners are separate interfaces for clients that support those protocols; they are not the native Silo API.
@@ -85,12 +113,39 @@ OAuth sign-in still requires the provider and Silo's reachable public URL to be 
 
 Open **Silo Server → Tools → Library Protection** when the backend advertises Silo protection support. Supply a dedicated **native Silo application API key**, then review the protected mount roots and save the policy.
 
-Before enabling protection:
+With the consented Silo setup capability, the saved setup guide can prepare
+these prerequisites for you:
 
-1. In Silo's server settings, disable `scanner.empty_trash_after_scan`.
-2. Restart Silo during an idle window so the scanner actually uses that setting. A saved setting with a pending restart is insufficient.
-3. Disable autoscan and check that its native runtime status is disabled.
-4. Reopen Library Protection and resolve any reported guard error before relying on unattended maintenance.
+1. Open the Silo library-protection step and review the current settings.
+2. Agree separately to disable **Empty trash after scan** and **Autoscan** for
+   the settings you want DUMB to change. The agreements start unchecked. Settings
+   already disabled are reused without another write.
+3. Choose **Preview changes**, review the proposal, then choose **Apply
+   configuration**. Avoid editing these settings in another tab while applying.
+   DUMB preserves Autoscan's current polling and debounce choices and reports
+   changes it can confirm; a partial or uncertain result stays incomplete.
+4. Finish active playback and wait for ongoing scans to become idle, then use
+   the Silo service's **Restart** control in DUMB. The guide does not restart
+   Silo for you or schedule a restart after
+   playback. A saved setting is not proof that the running process has applied it.
+5. Wait for Silo to be ready and choose **Recheck this step**. DUMB must observe
+   the required restart and quiet scan activity before marking these prerequisites
+   verified. Do not rely on online protection while a check remains incomplete.
+6. Review the protected mounts in **Library Protection** and explicitly enable
+   the policy. Preparing the settings does not enable a new protection policy.
+
+In the currently qualified Silo build, `scanner.empty_trash_after_scan` is an
+admin API setting without a native web UI control; the consented DUMB action
+handles that request. Native Autoscan's enable switch is under **Admin →
+Autoscan → Sources** (`/admin/autoscan`), rather than its Settings page.
+**Restart after playback finishes** is an instruction to the operator, not a
+Silo setting. Silo's own restart button appears in a pending-restart banner and
+does not wait for active streams to finish.
+
+Older DUMB controllers can only check these prerequisites. Configure the
+empty-trash setting through Silo's native admin settings API, disable Autoscan
+on its Sources page, and restart Silo when idle before rechecking. Keep unresolved
+guard errors visible rather than treating saved configuration as verified runtime.
 
 DUMB checks native playback and scan activity. It can stop an idle Silo during a storage outage and preserve a busy server while playback finishes. It refuses online scan protection if the native settings cannot be safely preserved, including enabled autoscan or an unacknowledged restart. A guard error remains visible for recovery; it does not mean protection succeeded.
 
