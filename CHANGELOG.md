@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.25.61](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.60...1.25.61) (2026-12-04)
+
+
+### 📖 Documentation
+
+* **silo:** explain consented settings and source update options ([0d41271](https://github.com/I-am-PUID-0/DUMB_docs/commit/0d4127160e18bd34339c5efe07688ac3e51d7c2a))
+
 ## [1.25.60](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.59...1.25.60) (2026-12-03)
 
 
