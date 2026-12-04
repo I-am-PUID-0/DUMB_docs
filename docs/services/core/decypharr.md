@@ -433,6 +433,21 @@ Use `api_keys` to define provider credentials:
 
     Debrid API keys grant access to your account. Treat them like secrets.
 
+#### Removing a provider
+
+Clear the provider's `api_keys` entry first, then delete the matching entry under
+`debrids`:
+
+1. Empty the provider's value in the Decypharr **Service Config** `api_keys` map
+   (or send `{"process_name": "Decypharr", "updates": {"api_keys": {"realdebrid": ""}}, "persist": true}` to `POST /config/`).
+2. Delete the provider's entry from `debrids` in the same **Service Config** tab and save.
+3. Restart Decypharr.
+
+DUMB reconciles `debrids` from `api_keys` before every Decypharr start and re-adds
+any provider that still has a non-empty key, so deleting only the `debrids` entry
+is undone at the next DUMB start. An empty `api_keys` value is skipped by that
+reconciliation, so the removed provider stays removed.
+
 ### TorBox API pacing
 
 DUMB uses a conservative starting profile when adding TorBox or filling missing or empty provider settings:
