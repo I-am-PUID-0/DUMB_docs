@@ -39,8 +39,8 @@ flowchart TD
 
 There are **two official Zurg repositories**:
 
-- **[`zurg-testing`](https://github.com/debridmediamanager/zurg-testing)** – The **default** public repo used by DUMB. It contains stable builds accessible to all users.
-- **[`zurg`](https://github.com/debridmediamanager/zurg)** – The **sponsored-only** repo that includes the latest features, nightly builds, and premium support. DUMB can access it by setting the `DUMB_GITHUB_TOKEN` and changing the `repo_name` to `zurg`.
+- **[`zurg-testing`](https://github.com/debridmediamanager/zurg-public)** – The **default** public repo used by DUMB. It contains stable builds accessible to all users. It is now named `zurg-public`; GitHub redirects the old `zurg-testing` name, so the `repo_name` below still works.
+- **`zurg`** – The **[sponsored-only](https://notes.debridmediamanager.com/guides/sponsorship/)** private repo that includes the latest features, nightly builds, and premium support. DUMB can access it by setting the `DUMB_GITHUB_TOKEN` and changing the `repo_name` to `zurg`.
 
 !!! tip "GitHub Token Setup"
     See [Integration Tokens & Credentials](../../features/configuration.md#integration-tokens-credentials) for details on setting up the `DUMB_GITHUB_TOKEN`.
@@ -224,6 +224,8 @@ Standard and Enhanced modes are both passive for Zurg. DUMB does not open the st
 ---
 
 ## Resources
-- [Zurg Testing (default repo)](https://github.com/debridmediamanager/zurg-testing)
-- [Zurg (premium repo)](https://github.com/debridmediamanager/zurg)
+- [Zurg website](https://zurg.debridmediamanager.com/)
+- [Zurg documentation](https://notes.debridmediamanager.com/zurg/)
+- [Zurg public repo](https://github.com/debridmediamanager/zurg-public) (formerly `zurg-testing`)
+- [Zurg sponsorship (private `zurg` repo)](https://notes.debridmediamanager.com/guides/sponsorship/)
 - [DUMB GitHub Token Setup](https://github.com/I-am-PUID-0/DUMB#environment-variables)
