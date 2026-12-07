@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.25.63](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.62...1.25.63) (2026-12-07)
+
+
+### 📖 Documentation
+
+* point zurg links at zurg-public and the zurg site ([#243](https://github.com/I-am-PUID-0/DUMB_docs/issues/243)) ([8c753ef](https://github.com/I-am-PUID-0/DUMB_docs/commit/8c753ef9f4ec281db7378abb902a52335ccaeb5b))
+
 ## [1.25.62](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.61...1.25.62) (2026-12-04)
 
 
