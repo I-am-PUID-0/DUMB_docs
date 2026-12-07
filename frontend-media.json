@@ -17,7 +17,7 @@
         "tag": null,
         "version": "1.93.0"
       },
-      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/9f7bb29ffee8-9987d065454e-f699b825171a/manifest.json",
+      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/9f7bb29ffee8-9987d065454e-b333f0870baf/manifest.json",
       "plan": {
         "backend": {
           "commit": "9f7bb29ffee8aeb77c7fa064feff4b3d0c3e6d1c",
@@ -568,7 +568,7 @@
         ]
       },
       "plan_sha256": "c7a6f93d2a699bf182f927d33612c7b69d2c924d062c2df0c16a1846b72e5d26",
-      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/9f7bb29ffee8-9987d065454e-f699b825171a/manifest.json",
+      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/9f7bb29ffee8-9987d065454e-b333f0870baf/manifest.json",
       "tooling_sha256": "54f5250a18f7e466188deba77c60d41ab00b101212349eb4f2307a434d89657c"
     },
     "release": {
