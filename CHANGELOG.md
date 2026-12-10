@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.25.67](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.66...1.25.67) (2026-12-10)
+
+
+### 📖 Documentation
+
+* **infinidysk:** explain acknowledged recovery completion ([ab64820](https://github.com/I-am-PUID-0/DUMB_docs/commit/ab64820096464e210602cf995ec4a41ae65c284a)), closes [#424](https://github.com/I-am-PUID-0/DUMB_docs/issues/424)
+
 ## [1.25.66](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.65...1.25.66) (2026-12-10)
 
 
