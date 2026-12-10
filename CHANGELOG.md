@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.25.69](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.68...1.25.69) (2026-12-10)
+
+
+### 🐛 Bug Fixes
+
+* **docs:** bound published media to accepted channel packages ([6f6c18d](https://github.com/I-am-PUID-0/DUMB_docs/commit/6f6c18d55463c2f6c95f891258f10c433ead8c9c))
+
 ## [1.25.68](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.67...1.25.68) (2026-12-10)
 
 
