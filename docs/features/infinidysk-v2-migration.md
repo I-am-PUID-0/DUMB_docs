@@ -664,8 +664,31 @@ Backends advertising the guarded service recovery controls offer:
 - **Finish with pending services stopped** only when the backend has verified
   the v2 runtime and delivery mount. Review every pending service, acknowledge
   leaving those services stopped and type the separate confirmation. Completion
-  retains their warnings and the dashboard reminder after reload. Review their
-  errors before starting them later.
+  retains their warnings as recovery history. Review their errors before
+  starting them later.
+
+A verified, explicitly acknowledged finish resolves the consumer-recovery
+decision even when some services were left stopped. On supporting backends,
+those historical pending or failed entries do not by themselves prevent
+ordinary InfiniDysk 2 updates. Active migrations, unverified activation,
+required staging cleanup and an outstanding DUMB restart still retain their
+own guards. Existing v1 recovery files and backups remain saved.
+
+If you already finished recovery on an older backend, refresh status after
+updating DUMB to a build with this correction. DUMB recognizes the retained
+verified acknowledgement; it does not require another import or editing the
+migration records. Older or incomplete records without that evidence still need
+review. A supporting dashboard can dismiss the completed notice while keeping
+the recovery history available.
+
+Status can also show current running/stopped process observations separately
+from that history. Refreshing these observations does not start services or
+rewrite the migration result. A running process does not establish that its
+download-client connection, import workflow or playback has passed.
+
+When resuming Prowlarr, DUMB omits its generated waits for managed Arr instances
+that are now disabled. This does not remove custom or external waits from the
+recovery start or change the saved migration configuration.
 
 If DUMB started with only its recovery control plane, retry or finish can resume
 retained services and complete the job before normal background workers have

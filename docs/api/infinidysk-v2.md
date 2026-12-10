@@ -848,6 +848,9 @@ New major migrations also retain private proof of existing download clients for
 affected, running DUMB-managed Radarr, Sonarr, Lidarr and Whisparr instances.
 Before quiescence, DUMB binds each client to its exact Arr and resource IDs and
 settings fingerprints and requires a passing test of its saved configuration.
+The Usenet protocol check recognizes both `usenet` and Lidarr's
+`UsenetDownloadProtocol` identifier; all other identity and test requirements
+remain in force.
 After v2 exposure and consumer resumption, DUMB uses the effective native SAB
 key to verify the same client. Any repair changes only its API-key field on the
 same ID and must pass both the candidate and saved-client tests. It does not
@@ -907,6 +910,31 @@ After reviewing the remaining stopped consumers, post `job_id`, the exact
 and keeps its recovery kind, activation flags and consumer results available
 after reload. Provider conversion, unrelated mutations and v1 cleanup remain
 blocked while recovery is held.
+
+Supporting backends add optional fields to `consumer_recovery` without changing
+the recovery protocol or adding a mutation endpoint:
+
+- `settled` is a boolean describing the completed consumer-recovery decision.
+- `resolution` is `"resumed"`, `"manual_finish"` or `null`. Manual completion
+  requires the paired retained acknowledgement and successful activation
+  evidence; historical `pending`, `failed` and `resumed` entries are preserved.
+- `current_running` and `current_stopped` are read-only process-name observations
+  for the retained consumers. They are distinct from native connection,
+  download/import and playback verification. `observation_scope` is
+  `"process_state_only"` when these observations are supplied.
+
+A completed, verified manual finish can be settled while retaining pending or
+failed history. Runtime-update policy honors that explicit decision while
+preserving staging, restart, competing-operation and database-migration guards.
+Already-completed acknowledged jobs can be recognized after a backend update;
+clients must not reopen them as unfinished recovery or rewrite their original
+consumer/configuration bindings. Clients retain conservative completion handling
+when `settled` is absent from an older response.
+
+Status observations do not modify the retained outcome. Prepared Prowlarr starts
+and ordinary update starts can omit exact generated waits for explicitly
+disabled managed Arrs from their effective wait list, while preserving custom,
+authenticated, external and ambiguous waits and the saved configuration bytes.
 
 If the controller booted with only the recovery control plane, a successful
 retry or finish can return `result.restart_required: true` with a job message
