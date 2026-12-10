@@ -2,7 +2,9 @@
 
 import unittest
 import tempfile
+import json
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from scripts import build_docs as builder
@@ -144,6 +146,49 @@ class ChannelContentTests(unittest.TestCase):
                 validate_output(external, root)
             (external / ".dumb-docs-output").touch()
             validate_output(external, root)
+
+
+class PagesSizeTests(unittest.TestCase):
+    def test_budget_counts_both_channels_and_hidden_files(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory)
+            (output / "index.html").write_bytes(b"123")
+            (output / "dev").mkdir()
+            (output / "dev/video.mp4").write_bytes(b"4567")
+            (output / ".extra").write_bytes(b"8")
+            self.assertEqual(builder.validate_site_size(output, limit=8), 8)
+            with self.assertRaisesRegex(ValueError, "8 bytes.*7-byte limit"):
+                builder.validate_site_size(output, limit=7)
+
+    def test_normal_build_checks_budget_before_reporting_success(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / "site"
+            metadata = {"release": {"version": "1.0.0"}, "dev": {"version": "1.1.0"}}
+
+            def build(channel, _metadata, _scratch, destination, _url):
+                destination.mkdir(parents=True)
+                (destination / "channel.json").write_text('{"available_pages": []}')
+                return []
+
+            with (
+                patch.object(builder, "ROOT", Path(directory)),
+                patch.object(
+                    builder.argparse.ArgumentParser,
+                    "parse_args",
+                    return_value=SimpleNamespace(
+                        output=output, site_url="https://example.com/", release_tag=None
+                    ),
+                ),
+                patch.object(builder, "documentation_identity", return_value={}),
+                patch.object(builder, "build_channel", side_effect=build),
+                patch.object(builder, "validate_site_size", side_effect=ValueError("oversized site")) as check,
+                patch("builtins.print") as report,
+            ):
+                (Path(directory) / "docs-versions.json").write_text(json.dumps(metadata))
+                with self.assertRaisesRegex(ValueError, "oversized site"):
+                    builder.main()
+                check.assert_called_once_with(output)
+                report.assert_not_called()
 
 
 class ReleaseOverrideTests(unittest.TestCase):

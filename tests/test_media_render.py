@@ -168,6 +168,78 @@ class MediaRendererTests(unittest.TestCase):
         )
         return result
 
+    def test_staging_publishes_only_selected_channel_media_and_shared_diagrams(self):
+        source_docs = self.root / "docs"
+        shared = {
+            "assets/images/guides/overview/v1/workflow.svg": b"shared diagram",
+            "assets/images/guides/frontend/v1.91.0/legacy.webp": b"legacy authored reference",
+        }
+        for filename, data in shared.items():
+            asset = source_docs / filename
+            asset.parent.mkdir(parents=True, exist_ok=True)
+            asset.write_bytes(data)
+        packages = {}
+        for channel in ("release", "dev"):
+            packages[channel] = self.media(channel)
+            for kind in ("package", "showcase"):
+                manifest = packages[channel][kind + "_path"]
+                manifest.parent.mkdir(parents=True, exist_ok=True)
+                manifest.write_text(json.dumps(packages[channel][kind]))
+                for row in packages[channel][kind]["files"]:
+                    asset = manifest.parent / row["path"]
+                    asset.parent.mkdir(parents=True, exist_ok=True)
+                    asset.write_bytes(f"{channel} {kind} {row['path']}".encode())
+                # Publication uses the verified inventory, not directory breadth.
+                (manifest.parent / "unlisted-debug.txt").write_bytes(b"not a public asset")
+                historical = manifest.parent.parent / "superseded" / "old.mp4"
+                historical.parent.mkdir()
+                historical.write_bytes(b"retained source history")
+        old_preview = source_docs / "assets/images/guides/showcase/preview/dark.webp"
+        old_preview.parent.mkdir()
+        old_preview.write_bytes(b"obsolete generated preview")
+        originals = {
+            path.relative_to(source_docs): path.read_bytes()
+            for path in source_docs.rglob("*")
+            if path.is_file()
+        }
+
+        for channel in ("release", "dev"):
+            with self.subTest(channel=channel):
+                destination = self.root / "staging" / channel / "docs"
+                frozen = destination / "assets/images/guides/showcase/channels/release/retired/old.mp4"
+                frozen.parent.mkdir(parents=True)
+                frozen.write_bytes(b"frozen snapshot media must not leak")
+                self.renderer(channel, packages[channel]).stage_guide_assets(destination)
+                expected = dict(shared)
+                for kind in ("package", "showcase"):
+                    manifest = packages[channel][kind + "_path"]
+                    for asset in (manifest, *(manifest.parent / row["path"] for row in packages[channel][kind]["files"])):
+                        expected[asset.relative_to(source_docs).as_posix()] = asset.read_bytes()
+                actual = {
+                    path.relative_to(destination).as_posix(): path.read_bytes()
+                    for path in destination.rglob("*")
+                    if path.is_file()
+                }
+                self.assertEqual(actual, expected)
+
+        self.assertEqual(
+            {
+                path.relative_to(source_docs): path.read_bytes()
+                for path in source_docs.rglob("*")
+                if path.is_file()
+            },
+            originals,
+        )
+
+    def test_staging_refuses_to_replace_original_source_assets(self):
+        source_docs = self.root / "docs"
+        diagram = source_docs / "assets/images/guides/overview/workflow.svg"
+        diagram.parent.mkdir(parents=True)
+        diagram.write_bytes(b"original diagram")
+        with self.assertRaisesRegex(ValueError, "outside the source docs"):
+            self.renderer().stage_guide_assets(source_docs)
+        self.assertEqual(diagram.read_bytes(), b"original diagram")
+
     def test_share_previews_follow_the_accepted_channel_in_both_themes(self):
         output = self.root / "site"
         for channel in ("release", "dev"):

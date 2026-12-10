@@ -156,6 +156,17 @@ def validate_output(output: Path, root: Path = ROOT) -> None:
             )
 
 
+def validate_site_size(output: Path, *, limit: int = 1_000_000_000) -> int:
+    """Reject an oversized combined Pages site before either publisher uploads it."""
+    size = sum(path.stat().st_size for path in output.rglob("*") if path.is_file())
+    if size > limit:
+        raise ValueError(
+            f"Built Pages site is {size:,} bytes, exceeding the {limit:,}-byte limit. "
+            "Exclude unused media packages before publishing."
+        )
+    return size
+
+
 def snapshot(ref: str, destination: Path) -> str:
     """Read only committed docs paths; never change the user's branch/index."""
     destination.mkdir(parents=True)
@@ -337,11 +348,12 @@ def build_channel(
             )
 
     # Shared UI fixes apply to both channels, independently of frozen prose.
-    for directory in ("assets/css", "assets/js", "assets/images/guides"):
+    for directory in ("assets/css", "assets/js"):
         target = docs / directory
         shutil.rmtree(target, ignore_errors=True)
         if (ROOT / "docs" / directory).is_dir():
             shutil.copytree(ROOT / "docs" / directory, target)
+    media_renderer.stage_guide_assets(docs)
     for image in ("logo.png", "favicon.ico", "DUMB.png", "DUMB.webp"):
         shutil.copy2(
             ROOT / "docs" / "assets/images" / image, docs / "assets/images" / image
@@ -511,8 +523,10 @@ def main() -> None:
         )
         (output / ".nojekyll").touch()
         (output / ".dumb-docs-output").touch()
+        size = validate_site_size(output)
         print(
-            f"Built release {metadata['release']['version']} and development {metadata['dev']['version']} in {output}"
+            f"Built release {metadata['release']['version']} and development {metadata['dev']['version']} in {output} "
+            f"({size:,} bytes combined)"
         )
     finally:
         shutil.rmtree(scratch, ignore_errors=True)

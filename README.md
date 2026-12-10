@@ -21,6 +21,13 @@ Open `http://localhost:8000`. The preview includes both channels and the shared
 header selector. `poetry run zensical serve` is useful for writing, but previews
 the development source alone; it does not assemble both channels.
 
+The combined Pages build includes each channel's accepted screenshot/video
+package, shared guide assets and stable README previews. Superseded capture
+packages remain unchanged in source and Git history but are not copied into the
+published site.
+The build reports its combined byte size and fails before upload if it exceeds
+1 GB, so growing media cannot silently create an oversized deployment.
+
 ## Release and development channels
 
 The public root contains the latest released DUMB documentation. `/dev/` contains

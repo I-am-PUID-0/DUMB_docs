@@ -138,6 +138,41 @@ class MediaRenderer:
         environment = Environment(loader=FileSystemLoader(root / "overrides"), undefined=StrictUndefined, autoescape=True)
         self.template = environment.get_template("partials/frontend-visuals.html").module
 
+    def stage_guide_assets(self, docs: Path) -> None:
+        """Stage shared diagrams and this channel's accepted media, not history.
+
+        Capture packages remain immutable in the source repository. They must
+        not all enter each published channel just because the docs renderer
+        copies every file in its input directory. Also replace packages from a
+        frozen prose snapshot: its media selection is not the current catalog.
+        """
+        source = self.root / "docs/assets/images/guides"
+        destination = docs / "assets/images/guides"
+        if source.resolve() == destination.resolve():
+            raise ValueError("Guide assets must be staged outside the source docs")
+
+        def exclude_capture_history(directory: str, names: list[str]) -> list[str]:
+            relative = Path(directory).relative_to(source)
+            if relative in (Path("frontend"), Path("showcase")):
+                return [
+                    name
+                    for name in names
+                    if name == "channels"
+                    or (relative == Path("showcase") and name == "preview")
+                ]
+            return []
+
+        shutil.rmtree(destination, ignore_errors=True)
+        if source.is_dir():
+            shutil.copytree(source, destination, ignore=exclude_capture_history)
+        for kind in ("package", "showcase"):
+            manifest = self.media[kind + "_path"]
+            for filename in ("manifest.json", *(row["path"] for row in self.media[kind]["files"])):
+                asset = manifest.parent / filename
+                target = docs / asset.relative_to(self.root / "docs")
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copyfile(asset, target)
+
     def write_share_previews(self, output: Path) -> None:
         """Publish stable README image URLs from this channel's accepted media."""
         destination = output / "assets/images/guides/showcase/preview"
