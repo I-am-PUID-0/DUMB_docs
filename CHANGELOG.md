@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.26.2](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.1...1.26.2) (2026-12-11)
+
+
+### 📖 Documentation
+
+* explain guarded Seerr date normalization ([87c588a](https://github.com/I-am-PUID-0/DUMB_docs/commit/87c588afe390cae8306b5a3a583f22078ed61538))
+
 ## [1.26.1](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.0...1.26.1) (2026-12-11)
 
 
