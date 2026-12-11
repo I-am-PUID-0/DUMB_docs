@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.26.0](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.70...1.26.0) (2026-12-11)
+
+
+### ✨ Features
+
+* **sabnzbd:** document manual optional downloader setup ([06e7902](https://github.com/I-am-PUID-0/DUMB_docs/commit/06e7902ac302295e1b2bdb436fa32bc8e2edea7e))
+
 ## [1.25.70](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.25.69...1.25.70) (2026-12-11)
 
 
