@@ -38,6 +38,17 @@ provider switch when an existing main SQLite database is present.
 
 Services that use PostgreSQL only, such as mediastorm, Riven Backend, Zilean, and Traefik Proxy Admin, do not have a SQLite source to migrate. Services without a confirmed PostgreSQL backend are not offered the tool.
 
+<!-- dev:start -->
+!!! note "Seerr media-added dates"
+
+    Some Seerr SQLite databases contain invalid-date markers instead of a
+    media-added date. DUMB imports the recognized markers as an empty date
+    (`NULL`) only in Seerr's optional media-added field. The migration result
+    reports how many values were converted. Valid dates, the original SQLite
+    database, and its backups are not changed.
+
+<!-- dev:end -->
+
 <details class="geek-details" markdown="1">
 <summary>Technical details: InfiniDysk 1 schema and provenance contract</summary>
 
@@ -172,6 +183,19 @@ Preflight blocks the default SQLite recovery table `lost_and_found` in the main 
 [SQLite recovery](https://www.sqlite.org/recovery.html) can alter values and types or move content between tables. Its recovery-table name can also be customized, so the default-name check does not identify every recovery result. A successful `quick_check` does not prove that application values or types are correct. Reconcile recovered data on a separate copy, let the application complete its own SQLite upgrades, and validate its important objects before repeating the PostgreSQL rehearsal.
 
 For a schema or type failure, review the persisted job's error and detailed progress. Useful diagnostic information includes the affected table and column names, SQLite `PRAGMA table_info` column types, PostgreSQL `information_schema.columns` types and schema names, and `search_path`. Share schema metadata and the error message while keeping database rows and credentials private.
+
+<!-- dev:start -->
+#### Seerr unavailable media-added dates
+
+The Seerr adapter recognizes the exact TypeORM markers
+`NaN-NaN-NaN NaN:NaN:NaN.NaN` and `0NaN-aN-aN aN:aN:aN.NaN` in
+`media.mediaAddedAt`. It substitutes `NULL` in the imported value only when the
+application-created PostgreSQL column is a timestamp and permits `NULL`.
+Existing `NULL` values remain unchanged. This is not a general invalid-date
+repair: other malformed values, required date columns, and other services do not
+receive this substitution. Keep the normal rehearsal and validation steps.
+
+<!-- dev:end -->
 </details>
 
 ### 2. Run a rehearsal
