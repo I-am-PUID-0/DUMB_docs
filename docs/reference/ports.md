@@ -36,6 +36,9 @@ Use `http://<host>:3005/api/process/processes` for REST requests. WebSocket requ
 | InfiniDysk frontend | 3000 | Web UI |
 | InfiniDysk backend | 8080 | API/WebDAV |
 | AltMount | 8088 | Web UI/API; `/live` readiness endpoint |
+<!-- dev:start -->
+| SABnzbd | 8085 | `/sabnzbd/`; optional local downloader with manual configuration |
+<!-- dev:end -->
 | Plex Media Server | 32400 | `/web` |
 | Jellyfin | 8096 | Web UI/API |
 | Emby | 8096 | Web UI/API |

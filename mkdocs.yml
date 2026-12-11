@@ -98,6 +98,7 @@ nav:
     - pgAdmin: services/optional/pgadmin.md
     - Riven Frontend: services/optional/riven-frontend.md
     - Tautulli: services/optional/tautulli.md
+    - SABnzbd: services/optional/sabnzbd.md
     - Audiobookshelf: services/optional/audiobookshelf.md
     - Bazarr: services/optional/bazarr.md
     - Pulsarr: services/optional/pulsarr.md

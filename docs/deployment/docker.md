@@ -143,6 +143,10 @@ Apply changes with `sudo docker compose up -d`. Compare bridge and host networki
 Do not publish `8000` for normal use. A mapping alone cannot expose its loopback listener; direct backend access also requires an intentional bind-address change and appropriate access controls.
 
 <!-- dev:start -->
+## Optional SABnzbd storage
+
+The normal `/data` mount preserves SABnzbd's configuration in `/data/sabnzbd`, exposed inside DUMB as `/sabnzbd`. Add explicit persistent download storage, then configure incomplete/completed folders and categories in SABnzbd itself. Keep local library roots separate from streaming mounts. DUMB does not configure Usenet credentials or Arr clients for this optional service. See [SABnzbd](../services/optional/sabnzbd.md).
+
 ## Optional Audiobookshelf storage
 
 The normal `/data` mount preserves `/data/audiobookshelf/config` and `/data/audiobookshelf/metadata`. Add separate media mounts for books and podcasts. The SQLite configuration directory must be on local storage; if `/data` is network-backed, use a separate local bind and set `audiobookshelf.config_dir` to that container path. See [Audiobookshelf](../services/optional/audiobookshelf.md).

@@ -33,6 +33,7 @@ flowchart TD
 | [Riven Frontend](../optional/riven-frontend.md) | Web-based UI for management of the [Riven Backend](../core/riven-backend.md) | Riven |
 | [Tautulli](../optional/tautulli.md) | Plex monitoring and statistics                            | Plex Media Server              |
 <!-- dev:start -->
+| [SABnzbd](sabnzbd.md) | Complete local Usenet downloads; manual server, storage and Arr setup | Explicitly chosen local-download consumers |
 | [Audiobookshelf](audiobookshelf.md) | Audiobook and podcast libraries with basic ebook reading | Standalone media libraries |
 <!-- dev:end -->
 | [Bazarr](../optional/bazarr.md) | Subtitle search and management                              | Sonarr, Radarr                 |
@@ -64,6 +65,7 @@ flowchart TD
 | Route Plex watchlist requests | [Pulsarr](pulsarr.md) |
 | Review library retention rules | [Maintainerr](maintainerr.md) |
 <!-- dev:start -->
+| Download and unpack complete Usenet files locally | [SABnzbd](sabnzbd.md); configure its connections manually |
 | Serve books and podcasts | [Audiobookshelf](audiobookshelf.md) |
 <!-- dev:end -->
 | Aggregate Stremio addons | [AIOStreams](aiostreams.md) |

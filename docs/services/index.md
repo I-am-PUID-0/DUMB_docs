@@ -33,6 +33,7 @@ flowchart TD
 | Manage movies, TV, or music | [Radarr](core/radarr.md), [Sonarr](core/sonarr.md), [Lidarr](core/lidarr.md), [Whisparr](core/whisparr.md) | [Prowlarr](core/prowlarr.md), download clients, roots, and profiles |
 | Play an existing library | [Plex](core/plex-media-server.md), [Jellyfin](core/jellyfin.md), or [Emby](core/emby.md) | Readable media paths, accounts, and hardware acceleration |
 <!-- dev:start -->
+| Download complete Usenet files locally | [SABnzbd](optional/sabnzbd.md) | Manual NNTP, download folders, categories and the intended Arr client; does not replace streaming |
 | Serve books or podcasts | [Audiobookshelf](optional/audiobookshelf.md) | Book/podcast folders and library access |
 <!-- dev:end -->
 | Take requests | [Seerr](core/seerr.md) or [Pulsarr](optional/pulsarr.md) | Exact media-server and Arr connections, approvals, and quotas |
@@ -74,6 +75,7 @@ Follow the [setup checklist](../features/setup-checklist.md) after starting your
 | [Riven Frontend](optional/riven-frontend.md) | Optional Riven interface |
 | [Tautulli](optional/tautulli.md) | Plex playback history and monitoring |
 <!-- dev:start -->
+| [SABnzbd](optional/sabnzbd.md) | Local Usenet downloader; manually configured connections and storage |
 | [Audiobookshelf](optional/audiobookshelf.md) | Books and podcasts |
 <!-- dev:end -->
 | [Bazarr](optional/bazarr.md) | Subtitles for Sonarr/Radarr libraries |
