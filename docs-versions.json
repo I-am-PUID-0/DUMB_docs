@@ -1,11 +1,11 @@
 {
   "dev": {
     "docs_hash": "18f1c63acebd97c2516fe851fe9bf47321df1d2a980e08279e6b4ebce0c62d95",
-    "docs_ref": "b64a61d37f6f29b516baf027394a7269c73f5087",
+    "docs_ref": "a57d4b3eb02adee89d401a12cc0aebef7e9d5df9",
     "frontend_source": "b773f55413fb775d1eba56c31f08fe0e15bf3ac5",
     "frontend_version": "1.93.1",
     "label": "Development",
-    "source": "9d481a27ce91658f5bed8f2e3410d18efb7a27f3",
+    "source": "3a1951794bda0b743fcf5f4db5f35b7bccac621f",
     "version": "2.26.0"
   },
   "prose_snapshots": [
@@ -176,19 +176,27 @@
       "release_eligible": false,
       "source": "9d481a27ce91658f5bed8f2e3410d18efb7a27f3",
       "version": "2.26.0"
+    },
+    {
+      "docs_hash": "18f1c63acebd97c2516fe851fe9bf47321df1d2a980e08279e6b4ebce0c62d95",
+      "docs_ref": "a57d4b3eb02adee89d401a12cc0aebef7e9d5df9",
+      "frontend_source": "b773f55413fb775d1eba56c31f08fe0e15bf3ac5",
+      "release_eligible": false,
+      "source": "3a1951794bda0b743fcf5f4db5f35b7bccac621f",
+      "version": "2.26.0"
     }
   ],
   "release": {
-    "docs_hash": "8d966d9c87e503bcc024d91887b4d0e96e4b3369a9a2030f77d4db7cdc3ac305",
-    "docs_ref": "63b7d47b36ee9acb84a884d5dc2b75de272e1e4a",
+    "docs_hash": "8e173a3aeca2ce6fe115c9bfdbcac109be0fa68f603b3bd73fb0b18679bd8ca4",
+    "docs_ref": "61b24ec8cdc38be7caa9120d8f058f7dce365a60",
     "frontend_source": "0be95fa64d3ab54f9c78f5e27bad164cbaf6600c",
     "frontend_version": "1.93.0",
     "include_development": true,
     "label": "Latest release",
-    "prose_frontend_source": "8c85ab407949f980857e4af1fb261b00f6bac1d3",
-    "prose_source": "c760fcad2ad1578962fec88c180f47488171201e",
-    "prose_version": "2.25.0",
-    "source": "c760fcad2ad1578962fec88c180f47488171201e",
-    "version": "2.25.0"
+    "prose_frontend_source": "c6b6a742979db56fdefad17d4b5806ca81c124b3",
+    "prose_source": "879f558d9603da78157ee794965d3e530af1c5d3",
+    "prose_version": "2.26.0",
+    "source": "191b3bddc87cd291deff954c7b42470f26e91fa3",
+    "version": "2.26.0"
   }
 }
