@@ -150,6 +150,12 @@ The normal `/data` mount preserves SABnzbd's configuration in `/data/sabnzbd`, e
 ## Optional Audiobookshelf storage
 
 The normal `/data` mount preserves `/data/audiobookshelf/config` and `/data/audiobookshelf/metadata`. Add separate media mounts for books and podcasts. The SQLite configuration directory must be on local storage; if `/data` is network-backed, use a separate local bind and set `audiobookshelf.config_dir` to that container path. See [Audiobookshelf](../services/optional/audiobookshelf.md).
+
+## Optional Chaptarr conversion tooling
+
+Use an image that includes the [Chaptarr MP3-to-M4B helpers](../services/optional/chaptarr.md#optional-mp3-to-m4b-conversion), then pull and recreate the container to apply those image-level dependencies. An application/controller update alone does not add PHP and helper binaries to an older container. Development containers need a rebuild too.
+
+Bundling the tools does not enable conversion profiles or change existing library/download connections. Keep Chaptarr's configuration persistent and test conversion using independent copies of a small audiobook before choosing an M4B target for the intended native quality profile.
 <!-- dev:end -->
 
 ## Update or stop

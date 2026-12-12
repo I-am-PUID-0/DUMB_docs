@@ -152,6 +152,12 @@ checks prevent controller activation. Controller rollback does not undo native
 package changes or changes to pgAdmin's separate environment.
 
 <!-- dev:start -->
+!!! note "Optional Chaptarr conversion tooling"
+
+    The matching development helper prepares Chaptarr's bundled MP3-to-M4B tools and required PHP extensions on fresh installations and updates, including when the selected controller is already current. Selecting a newer controller branch alone does not apply this helper-side dependency change. Use the matching helper revision, then follow the [Chaptarr conversion guide](../services/optional/chaptarr.md#optional-mp3-to-m4b-conversion) for deliberate profile opt-in and a small-copy test.
+
+    Installing the tools does not enable conversion profiles, rewrite native settings, or qualify an existing media library. A controller rollback does not remove newly installed operating-system packages, restore an earlier already-activated conversion bundle, or reverse media/database changes.
+
 !!! note "Development controller corrections"
 
     Updated `dev` controller source preserves the existing managed PostgreSQL port when onboarding Silo with pgAdmin, and budgets memory for Silo's web-interface build while preserving explicit `NODE_OPTIONS` heap limits. See [Silo build and startup guidance](../services/core/silo.md#version-selection-and-troubleshooting) for the memory budget.

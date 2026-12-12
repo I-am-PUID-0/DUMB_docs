@@ -100,6 +100,7 @@ nav:
     - Tautulli: services/optional/tautulli.md
     - SABnzbd: services/optional/sabnzbd.md
     - Audiobookshelf: services/optional/audiobookshelf.md
+    - Chaptarr: services/optional/chaptarr.md
     - Bazarr: services/optional/bazarr.md
     - Pulsarr: services/optional/pulsarr.md
     - Maintainerr: services/optional/maintainerr.md

@@ -35,6 +35,7 @@ flowchart TD
 <!-- dev:start -->
 | Download complete Usenet files locally | [SABnzbd](optional/sabnzbd.md) | Manual NNTP, download folders, categories and the intended Arr client; does not replace streaming |
 | Serve books or podcasts | [Audiobookshelf](optional/audiobookshelf.md) | Book/podcast folders and library access |
+| Acquire and organize books | [Chaptarr](optional/chaptarr.md) | Manual indexers, download client, profiles, roots, and optional Audiobookshelf connection |
 <!-- dev:end -->
 | Take requests | [Seerr](core/seerr.md) or [Pulsarr](optional/pulsarr.md) | Exact media-server and Arr connections, approvals, and quotas |
 | Use Stremio addons | [AIOStreams](optional/aiostreams.md) | Sources and a dedicated public HTTPS addon address |
@@ -77,6 +78,7 @@ Follow the [setup checklist](../features/setup-checklist.md) after starting your
 <!-- dev:start -->
 | [SABnzbd](optional/sabnzbd.md) | Local Usenet downloader; manually configured connections and storage |
 | [Audiobookshelf](optional/audiobookshelf.md) | Books and podcasts |
+| [Chaptarr](optional/chaptarr.md) | Audiobook and ebook acquisition and organization |
 <!-- dev:end -->
 | [Bazarr](optional/bazarr.md) | Subtitles for Sonarr/Radarr libraries |
 | [Pulsarr](optional/pulsarr.md) | Plex watchlist requests |

@@ -59,6 +59,9 @@ Native InfiniDysk 2 uses its backend listener for the native application UI as w
 | Sonarr | 8989 | TV |
 | Radarr | 7878 | Movies |
 | Lidarr | 8686 | Music |
+<!-- dev:start -->
+| Chaptarr | 8789 | Audiobook and ebook automation; `/chaptarr/` |
+<!-- dev:end -->
 | Whisparr | 6969 | Adult media |
 | Prowlarr | 9696 | Indexers |
 | NeutArr | 9705 | Search automation |

@@ -26,6 +26,8 @@ flowchart TD
 
 DUMB handles installation, updates, process control, and web access. Add existing book files through your media mounts and configure libraries in Audiobookshelf. Book acquisition and download-client integration remain separate workflows; podcast subscriptions and episode downloads are configured in Audiobookshelf.
 
+[Chaptarr](chaptarr.md) is an optional companion for finding and organizing audiobook and ebook files. Enable it separately, then deliberately share the intended library folders and configure any scan notification. Enabling either service does not configure their connection or change existing downloads and libraries.
+
 ## First-time setup
 
 1. Start Audiobookshelf and open its UI from the DUMB service page.
