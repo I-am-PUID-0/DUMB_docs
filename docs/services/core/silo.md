@@ -49,6 +49,14 @@ DUMB uses its managed **PostgreSQL 16 or newer** service and a separate Silo dat
 
 Keep Silo's private application state on positively identified local persistent storage. DUMB rejects remote or unsupported state filesystems, including NFS, SMB, FUSE, 9p and Ceph. Media library folders may still use remote or FUSE mounts. By default, `/silo` follows DUMB's service data-root mapping. It contains the encryption key, managed database connection reference, artwork, plugin state, client compatibility state and SQLite user-state files. The managed program itself lives separately under `/opt/silo`.
 
+### Private application-state permissions
+
+Silo's `config_dir`, normally reached through the managed `/silo` mapping, uses the configured service UID/GID (`PUID`/`PGID`). It is separate from the controller-owned [recovery receipts](#recovery-ownership-after-a-container-recreation) under `/config/silo-updates/`.
+
+On a clean install, a directory under a TrueNAS/ZFS dataset can inherit shared permissions or a default ACL. A controller containing the storage correction creates new Silo state directories with owner-only permissions (`0700`). It can also prepare an empty managed `<data_root>/silo` directory after verifying its ownership, local filesystem and mount/ACL checks. A basic inherited POSIX default ACL is preserved; the correction does not change the parent dataset or neighboring services.
+
+Populated directories and unsafe custom or directly mounted targets are not automatically repaired. If an existing directory is rejected, preserve its catalog, original encryption key and other state for review. Unrelated owners, unexpected links, access ACLs and NFSv4 ACLs also require review. Do not use recursive `chmod`/`chown` or broad dataset ACL changes to bypass the guard.
+
 Native Silo plugins run with the configured service user's trust and file access. Install only plugins you trust with that account and the mounted files it can read or change.
 
 !!! warning "Restore the original key with the database"
@@ -195,7 +203,7 @@ Container recreation can also remove the program under `/opt/silo` while persist
 |---|---|
 | Installation or startup fails | Silo logs, image toolchains, FFmpeg, PostgreSQL version and pgvector |
 | Existing database refuses to start | Original encryption key, exact database selection and matching private state |
-| Configuration directory is rejected | Use a dedicated local, owned directory; preserve existing state before moving it |
+| Configuration directory is rejected | Check [private application-state permissions](#private-application-state-permissions); only a recognized empty managed directory can be prepared automatically. Preserve rejected populated state for review |
 | Recovery directory must be controller-owned and private | Use a controller containing the validated legacy-ownership repair; if it still refuses the tree, preserve `/config/silo-updates/` and review the reported owner, permissions, mount and receipt format |
 | Startup is held after a failed update or restart | Review the identified recovery receipt and logs; restore matching database, key and runtime before clearing the hold |
 | Native UI works but a client fails | Correct compatibility listener, enabled native settings, published port and client protocol support |
