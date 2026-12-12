@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.26.4](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.3...1.26.4) (2026-12-12)
+
+
+### 📖 Documentation
+
+* **silo:** clarify private state permissions on shared storage ([bb111ee](https://github.com/I-am-PUID-0/DUMB_docs/commit/bb111eedbe621110c84427abb4732da67f756089))
+
 ## [1.26.3](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.2...1.26.3) (2026-12-11)
 
 
