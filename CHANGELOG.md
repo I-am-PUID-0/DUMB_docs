@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.26.11](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.10...1.26.11) (2026-12-12)
+
+
+### 📖 Documentation
+
+* **chaptarr:** explain PostgreSQL scope and guarded migration ([fe36ecf](https://github.com/I-am-PUID-0/DUMB_docs/commit/fe36ecf5f01fbfe50bb6783592d1bd85f57cb8bd))
+
 ## [1.26.10](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.9...1.26.10) (2026-12-12)
 
 
