@@ -30,6 +30,9 @@ provider switch when an existing main SQLite database is present.
 | Lidarr | `lidarr.db`, optional `logs.db` | Per-instance main/log databases | Requires Lidarr 1.1.2.2890 or newer; upstream guide is community/unsupported |
 | Prowlarr | `prowlarr.db`, optional `logs.db` | Per-instance main/log databases | Upstream guide calls migration unsupported |
 | Whisparr | `whisparr.db`, optional `logs.db` | Per-instance main/log databases | Follow the same guarded rehearsal and validation rules |
+<!-- dev:start -->
+| Chaptarr | Active `chaptarr.db`/`readarr.db`/`audioarr.db`, required existing `cache.db`, optional `logs.db` | Separate main/log/cache databases | Explicit backend support required; `staging.db` stays local SQLite and its cold state is retained for rollback |
+<!-- dev:end -->
 | Bazarr | `/bazarr/data/db/bazarr.db` | `bazarr` by default | The SQLite database must have been upgraded by Bazarr 1.1.5 or newer; timestamp columns require type conversion |
 | Pulsarr | `/pulsarr/data/db/pulsarr.db` | `pulsarr` by default | DUMB runs Pulsarr's migration script in staging; migration metadata tables are recreated and are not copied |
 | Seerr | `/seerr/config/db/db.sqlite3` | Per-instance database | Migration metadata is recreated by Seerr and is not copied |
@@ -106,6 +109,22 @@ Services that use PostgreSQL only, such as mediastorm, Riven Backend, Zilean, an
     blocks every namespace mode once PostgreSQL is selected: the full path
     rewrites the SQLite main store, while an identity rename would disconnect
     guarded rollback job lookup.
+
+<!-- dev:start -->
+## Chaptarr main, cache, and local staging
+
+Chaptarr's supported adapter is separate from the Servarr assistance disclaimer. It is offered only when the backend explicitly includes `chaptarr` in its migration service list and returns the required cache-migration/rehearsal contract. Older generic PostgreSQL capabilities do not opt it in.
+
+Review **three** native PostgreSQL targets: main, logs, and cache. Main and existing cache data migrate together; cache is not an optional discard. The existing **Migrate the service log database too** checkbox controls only old diagnostic log entries. Without it, the PostgreSQL log target starts fresh. A positively absent cache file is distinct from unknown/unreadable source state; the native PostgreSQL cache target is still initialized.
+
+The panel also identifies the local SQLite stores retained after cutover. Chaptarr always keeps `staging.db` local, and its first PostgreSQL startup can move cache state out of that store. The migration therefore preserves its cold state with the configuration backup for guarded rollback; it does not claim that every live SQLite file remains untouched. Keep a verified independent backup of the complete Chaptarr native directory.
+
+Rehearsal must validate the exact runtime, SQLite schema set, and all three PostgreSQL target names before cutover. Changing those inputs requires a fresh rehearsal, not reuse of an older green result. All three final targets must be absent: Chaptarr refuses existing databases, including empty ones, and creates new owned targets instead of resetting or dropping existing databases. The Chaptarr acknowledgement authorizes creation; the existing typed confirmation and backup acknowledgement remain required. There is no cache-opt-out request flag.
+
+After cutover, check books, files, profiles, queues/conversions, acquisition connections, and Audiobookshelf handoff. Continue backing up local staging/configuration as well as PostgreSQL. A failure before final PostgreSQL application launch may restore SQLite automatically. Once launch has been attempted, DUMB holds the service stopped with PostgreSQL copies and cold recovery proof for explicit typed rollback or manual review, rather than silently dropping possible new writes through automatic fallback. Guarded rollback restores cold local state but does not merge later PostgreSQL or local queue/staging writes; it does not undo media-file operations.
+
+See [Chaptarr's provider and migration guide](../services/optional/chaptarr.md#postgresql-and-guarded-sqlite-migration) for fresh-install settings and the step-by-step review.
+<!-- dev:end -->
 
 ## What DUMB automates
 
@@ -223,6 +242,10 @@ When validation succeeds, the panel displays **Rehearsal passed — ready for Po
 
 Cutover stops the service, creates a fresh cold backup, resets the named PostgreSQL target databases, imports and validates the snapshot, switches the application configuration, and starts the service when it was running before the job. InfiniDysk cutover is stricter: the SQLite service must already be running with healthy `/health` and `/ready` responses, and DUMB requires the PostgreSQL service to remain healthy after restart before declaring success.
 
+<!-- dev:start -->
+Chaptarr is an exception to target reset: its three final PostgreSQL databases must not already exist. Cutover creates new owned targets from the verified schema templates; it never resets or drops an existing target, even one that is empty.
+<!-- dev:end -->
+
 Downtime depends mainly on SQLite size and storage speed.
 
 ### 4. Validate the application
@@ -244,6 +267,10 @@ The five Arr services have a separate `logs.db`. Leave **Migrate the service log
 
 The option is hidden for Bazarr, Pulsarr, Seerr, AltMount, and InfiniDysk because they have one migrated main SQLite database.
 
+<!-- dev:start -->
+Chaptarr also offers optional migration of old diagnostic logs, but its cache store is separate and always included when present. Leaving log migration disabled does not authorize dropping Chaptarr cache data. Its local staging store remains SQLite.
+<!-- dev:end -->
+
 ## If an import reports an identity-column error
 
 Radarr can report `SQLSTATE 428C9` or `cannot insert a non-DEFAULT value into
@@ -260,7 +287,7 @@ definitions to bypass the failure.
 
 ## Rollback behavior
 
-For a completed cutover, the panel can restore the preserved application configuration, set `postgres_enabled: false`, and restart against the untouched SQLite database.
+For a completed cutover, the panel can restore the preserved application configuration, set `postgres_enabled: false`, and restart against the preserved SQLite state.
 
 For InfiniDysk, rollback restores only the preserved main `db.sqlite` state;
 the three auxiliary SQLite stores never move. DUMB blocks directly toggling

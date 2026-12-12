@@ -118,6 +118,51 @@ Chaptarr writes conversion output into a separate workspace and validates it bef
 
 Leave conversion targets unset until the application can find the required tools and the small-copy test passes. The bundled helpers do not configure acquisition, conversion profiles, or library mappings automatically.
 
+## PostgreSQL and guarded SQLite migration
+
+SQLite remains the default. PostgreSQL selection for a **fresh installation** and migration of **existing SQLite data** are separate operations. A PostgreSQL checkbox does not copy an existing book library database.
+
+### Fresh managed PostgreSQL installations
+
+Before the first start of an installation without existing SQLite data, select `chaptarr.postgres_enabled: true` to use DUMB-managed PostgreSQL. The optional database-name overrides are:
+
+| DUMB setting | Default when empty |
+|---|---|
+| `postgres_main_db` | `chaptarr-main` |
+| `postgres_log_db` | `chaptarr-log` |
+| `postgres_cache_db` | `chaptarr-cache` |
+
+Use separate names for Chaptarr's three stores and do not point them at another application's databases. Review the managed [PostgreSQL configuration](../dependent/postgres.md) and retain its connection credentials privately.
+
+Existing explicit native PostgreSQL environment/XML choices remain operator-owned. DUMB does not silently replace those connections, provision an external cluster, or treat external databases as its managed migration targets. A conflicting managed selection is refused; review the exact existing provider before changing it.
+
+PostgreSQL does **not** remove Chaptarr's local-storage requirement: `staging.db` remains SQLite in `config_dir`, alongside native configuration and other state. Keep that directory on persistent local storage even when the main provider is PostgreSQL.
+
+### Migrate an existing SQLite installation
+
+Use **Tools → Database Migration** only when the backend explicitly advertises Chaptarr migration and complete-scope review support. An older backend's generic PostgreSQL capability does not establish Chaptarr support. Missing required-cache metadata, target names, or retained staging path blocks the new panel rather than presenting a partial two-database plan. Older dashboard clients that cannot review that full scope cannot start the Chaptarr migration.
+
+| Store | SQLite source | After cutover |
+|---|---|---|
+| Main | The active `chaptarr.db`, or existing `readarr.db`/`audioarr.db` selected by Chaptarr | Main PostgreSQL database |
+| Cache | `cache.db` | Cache PostgreSQL database; existing cache is required migration data, not an optional discard |
+| Logs | `logs.db` | Separate PostgreSQL log database; old diagnostic entries migrate only when selected |
+| Local staging | `staging.db` | Remains local SQLite; DUMB preserves its cold recovery copy |
+
+Follow the [guarded migration workflow](../../features/arr-postgres-migration.md#chaptarr-main-cache-and-local-staging):
+
+1. Keep an independent backup of Chaptarr's **complete native configuration directory**, plus the media backup. Plan downtime and finish active imports or conversions first.
+2. While still using SQLite, choose **unused** main/log/cache PostgreSQL target names. All three final target databases must be absent; even an empty existing database is refused. Do not turn on PostgreSQL to attempt a migration.
+3. Open **Database Migration**, run preflight, and review the detected SQLite source and **all three PostgreSQL targets**. Chaptarr creates new owned targets; it does not reset, drop, or reuse existing databases. Cache size/state that is unknown or unreadable is not proof that it is empty. A file positively reported absent is a different condition; native PostgreSQL still needs its cache target.
+4. Choose whether to migrate old log entries. Cache migration is always included; there is no cache-discard checkbox. Complete the existing acknowledgements and displayed `MIGRATE` confirmation, then run a rehearsal.
+5. Wait for a validated rehearsal using the **same runtime, SQLite schemas, and target names**. If those choices change, refresh the review and rehearse again. Rehearsal does not switch the live provider.
+6. Review the plan again, type the confirmation again, and explicitly start guarded cutover. Wait for the backend's completed, validated result; opening or refreshing the panel never starts the move.
+7. Verify books/files, roots, profiles, import and conversion state, indexer/downloader connections, and Audiobookshelf handoff. Test logical PostgreSQL backups for the managed stores and continue backing up the local native directory.
+
+The first PostgreSQL start can move cache state out of local staging. Therefore, do not assume that every SQLite file still has its pre-cutover contents. A failure before final PostgreSQL application launch may restore SQLite automatically. After a launch attempt, DUMB holds the service stopped and retains PostgreSQL copies/cold recovery proof for review; it does not silently discard possible new writes by falling back to SQLite. Use the job's explicit typed rollback when offered, or follow its manual-review instructions. Do not manually toggle providers or copy only the main database over a partially changed staging store.
+
+Rollback is not reverse migration: PostgreSQL writes and local queue/staging writes made since the launch attempt are not merged back into the cold SQLite state. Media imports, renames, tag changes, and other file operations are not undone. Review those effects before confirming rollback. Keep the job and backups until application checks and backup/restore testing succeed. See [rollback and recovery guidance](../../features/arr-postgres-migration.md#rollback-behavior).
+
 ## Versions and runtime
 
 Upstream currently supports its own Docker image and does not publish native release archives. DUMB's managed integration builds the official source rather than using incomplete historical native packages or running a nested Docker container. Linux amd64 and arm64 builds use a private .NET 10 SDK, Node.js 24, pinned private Yarn 1.22.22, and FFmpeg/ffprobe. The installed application includes its private .NET runtime; an ordinary restart does not need Node.js or the SDK. Update the DUMB image or maintained native installation if required system tools are missing.
@@ -130,7 +175,7 @@ The candidate server and web client are staged and validated before activation. 
 
 Use DUMB's update controls. Native Chaptarr self-updates are disabled so an application update cannot bypass the managed source selection and replacement process.
 
-SQLite is the default. Upstream also has PostgreSQL support, but DUMB does not provide a qualified Chaptarr SQLite-to-PostgreSQL migration or automatically create/connect its databases. Do not use another Arr application's migration tool for Chaptarr.
+SQLite is the default. For PostgreSQL, distinguish [fresh managed selection from guarded SQLite migration](#postgresql-and-guarded-sqlite-migration); never substitute another Arr application's migration procedure for Chaptarr's three-store plan and retained local staging state.
 
 ## Backups and troubleshooting
 

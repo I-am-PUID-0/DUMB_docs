@@ -85,6 +85,32 @@ Queues a persisted rehearsal or cutover job.
 
 `mode` must be `rehearsal` or `cutover`. The backend requires every acknowledgement and exact confirmation text. Jobs and detailed stage events persist under `/config/arr-postgres-migration/jobs`.
 
+<!-- dev:start -->
+### Chaptarr provider scope
+
+Clients must require `postgres_migration: true`, `chaptarr_postgres_migration_scope_review: true`, and an explicit `chaptarr` entry in `postgres_migration_service_keys`; do not add it to the older fallback list. Chaptarr preflight returns:
+
+| Field | Contract |
+|---|---|
+| `supports_cache_migration` | `true` for the supported adapter |
+| `cache_migration_required` | `true`; existing cache data is not an optional discard |
+| `rehearsal_required` | `true`; runtime, SQLite schema set, and target identities must match |
+| `postgres.main_database`, `postgres.log_database`, `postgres.cache_database` | All three native target names |
+| `sqlite.main`, `sqlite.log`, `sqlite.cache`, `sqlite.staging` | Source entries including `path`, `exists`, `bytes`, and `display_size` |
+| `preserved_sqlite_stores` | Array of local path strings, including the local `staging.db` path |
+| `migration_notice` | Backend-provided scope/recovery explanation for display as text |
+
+Treat missing required-cache flags or target names as an incompatible preflight, not authorization for a two-database migration. Unknown sizes must remain unknown; `exists: false` explicitly reports an absent file and is not interchangeable with unavailable observations.
+
+Chaptarr start requests additionally require `acknowledge_chaptarr_scope: true`. This protocol acknowledgement is sent only after the client has displayed a complete cache/three-target/local-staging review; it is not a cache opt-out or another checkbox. An older client that submits only the two-database review is rejected before queueing. Omit this field entirely for other services so their existing strict request models and payloads remain compatible.
+
+The legacy `acknowledge_target_reset: true` field authorizes Chaptarr's creation of new owned targets, not resetting existing databases: all three final targets must be absent, including empty databases. The Chaptarr adapter uses schema-template creation and never drops or resets an existing target. `include_logs` controls old diagnostic log entries; there is no cache-discard flag. Main and existing cache data are included, all three native PostgreSQL targets are initialized, and `staging.db` remains local SQLite. The manager preserves its cold recovery state because first PostgreSQL startup may move staging cache data.
+
+A failure before the final PostgreSQL launch may restore SQLite automatically. After launch is attempted, a failed job retains PostgreSQL copies/cold proof and keeps the service stopped; clients must show its failed/recovery state and existing guarded rollback action rather than claim automatic fallback. Explicit typed rollback restores saved configuration/cold local state, but does not merge later PostgreSQL or local staging/queue writes and does not undo media-file operations.
+
+See [Chaptarr operator guidance](../services/optional/chaptarr.md#postgresql-and-guarded-sqlite-migration). This contract does not make another application's adapter valid for Chaptarr or qualify arbitrary future native schemas.
+<!-- dev:end -->
+
 ### `GET /process/postgres-migration/status`
 
 Query parameter: `job_id`.
