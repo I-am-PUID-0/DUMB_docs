@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.26.8](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.7...1.26.8) (2026-12-12)
+
+
+### 📖 Documentation
+
+* **chaptarr:** guide book automation and bundled M4B conversion ([1b439a7](https://github.com/I-am-PUID-0/DUMB_docs/commit/1b439a77d06b6c182372eca63b8e6995e2ce4635))
+
 ## [1.26.7](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.6...1.26.7) (2026-12-12)
 
 
