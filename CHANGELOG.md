@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.26.9](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.8...1.26.9) (2026-12-12)
+
+
+### 📖 Documentation
+
+* sync DUMB changelog ([#270](https://github.com/I-am-PUID-0/DUMB_docs/issues/270)) ([702bfe9](https://github.com/I-am-PUID-0/DUMB_docs/commit/702bfe91e55c62d92df68ca8e8e3bc911006fcf3))
+
 ## [1.26.8](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.7...1.26.8) (2026-12-12)
 
 
