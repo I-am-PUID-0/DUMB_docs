@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.26.15](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.14...1.26.15) (2026-12-13)
+
+
+### 📖 Documentation
+
+* explain automatic orphan handling during migration ([bc58d09](https://github.com/I-am-PUID-0/DUMB_docs/commit/bc58d09286a52c8ab5367f76a2843fa010da0dcb))
+
 ## [1.26.14](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.13...1.26.14) (2026-12-13)
 
 
