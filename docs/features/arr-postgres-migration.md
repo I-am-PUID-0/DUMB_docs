@@ -148,6 +148,39 @@ Jobs and backups remain in the original compatibility location:
 
 Existing Sonarr/Radarr job history and rollback backups therefore remain visible after upgrading. DUMB never deletes the source SQLite database.
 
+<!-- dev:start -->
+### Automatic handling of orphaned records
+
+SQLite can retain a record after another record it refers to has been deleted.
+PostgreSQL may reject that relationship because its foreign-key constraints are
+stricter. DUMB handles these orphaned records as part of migration; users do not
+need to edit the production SQLite database first.
+
+DUMB inspects the application's PostgreSQL foreign keys across the imported
+tables, rather than applying a service-specific or narrator-link exception. It
+keeps the complete original snapshot for recovery and prepares a separate import
+copy. Orphaned records are excluded from that copy, along with any records that
+would become orphaned as a result, until the remaining relationships are valid.
+The live SQLite source and original snapshot are not changed by this step. The
+original snapshot retains every excluded record; DUMB does not invent missing
+parent records or weaken PostgreSQL constraints to make the import pass.
+
+The rehearsal and cutover results report affected tables and how many records
+were quarantined from the import. Review those counts before confirming cutover:
+the excluded records remain recoverable in the complete SQLite backup but are
+not part of the application's active PostgreSQL data. A passed rehearsal does
+not switch the provider or authorize cutover automatically.
+
+DUMB validates the retained import and accounts for every quarantined row. For
+an import with quarantined records, it compares the remaining counts and full
+contents, record keys, foreign keys, and sequences. This is not a general repair
+for arbitrary database corruption. An incompatible schema, missing table or
+column, or foreign-key comparison that DUMB cannot safely reproduce stops the
+job with its recovery evidence intact rather than guessing or requesting manual
+production SQL edits.
+
+<!-- dev:end -->
+
 !!! warning "Keep an independent backup"
 
     DUMB's job-specific recovery bundle is not a substitute for a verified
@@ -237,6 +270,14 @@ Closing the migration popup does not cancel an active job. dmbdb asks for confir
 When a guarded cutover finishes, the panel displays **Migration completed successfully — PostgreSQL cutover is complete**. If it finishes while the popup is closed, the service page replaces the running indicator with a dismissible completion notice. This confirms that DUMB imported and validated the snapshot and switched the database configuration; still verify service health, application data, and integrations afterward.
 
 When validation succeeds, the panel displays **Rehearsal passed — ready for PostgreSQL cutover** and automatically selects **Cut over to PostgreSQL**. The service is still using SQLite at this point. Review the safeguards, enter the confirmation text again, and click **Start guarded cutover** to perform the actual switch.
+
+<!-- dev:start -->
+If the result reports quarantined orphaned records, review the affected-table
+counts as part of that decision. DUMB has preserved those records in the original
+SQLite snapshot and handled their exclusion from the import copy automatically;
+do not delete them from the live database to repeat the migration. Cutover takes
+a fresh snapshot and repeats the same checks and handling.
+<!-- dev:end -->
 
 ### 3. Run guarded cutover
 
