@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.26.13](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.12...1.26.13) (2026-12-13)
+
+
+### 📖 Documentation
+
+* **silo:** explain managed Intel transcoding and native setup ([e33fb44](https://github.com/I-am-PUID-0/DUMB_docs/commit/e33fb446da379c9b0533a41485db63eb0570bee2))
+
 ## [1.26.12](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.11...1.26.12) (2026-12-12)
 
 
