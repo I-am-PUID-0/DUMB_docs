@@ -143,6 +143,18 @@ Apply changes with `sudo docker compose up -d`. Compare bridge and host networki
 Do not publish `8000` for normal use. A mapping alone cannot expose its loopback listener; direct backend access also requires an intentional bind-address change and appropriate access controls.
 
 <!-- dev:start -->
+## Intel GPU transcoding
+
+AMD64 images containing the Silo Intel correction include the Jellyfin FFmpeg bundle at `/usr/lib/jellyfin-ffmpeg`, including its iHD media driver, without installing the Jellyfin server or web service. The distribution's `/usr/bin/ffmpeg` and `ffprobe` remain in place for other uses. ARM64 skips this Intel bundle. Use an image containing the correction; updating a managed app alone does not add these image dependencies.
+
+Pass `/dev/dri` into DUMB and include the render/video devices' **numeric GIDs** in Compose `group_add`. Check the host devices with `ls -ln /dev/dri/renderD* /dev/dri/card*`; those device groups are separate from the application `PUID`/`PGID`. DUMB retains explicit `group_add` grants when launching managed services. Verify the actual Silo or Jellyfin process's groups, not only an interactive root shell, and keep device permissions restricted.
+
+The media driver and OpenCL compute runtime serve different parts of the pipeline. Existing AMD64 current/legacy OpenCL runtime packaging is unchanged; configure the intended app and test a real transcode, including HDR-to-SDR when required. See [Silo hardware acceleration](../services/core/silo.md#hardware-acceleration) or [Jellyfin hardware acceleration](../services/core/jellyfin.md#hardware-acceleration).
+
+Keep working host-bundle mounts and FFmpeg/driver overrides while validating a replacement. A mount can hide the new image's bundle; test the new image separately before changing the working container's configuration.
+<!-- dev:end -->
+
+<!-- dev:start -->
 ## Optional SABnzbd storage
 
 The normal `/data` mount preserves SABnzbd's configuration in `/data/sabnzbd`, exposed inside DUMB as `/sabnzbd`. Add explicit persistent download storage, then configure incomplete/completed folders and categories in SABnzbd itself. Keep local library roots separate from streaming mounts. DUMB does not configure Usenet credentials or Arr clients for this optional service. See [SABnzbd](../services/optional/sabnzbd.md).

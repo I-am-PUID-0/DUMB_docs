@@ -161,7 +161,28 @@ Changing native library roots can itself queue a scan. Do not change roots durin
 
 ## Hardware acceleration
 
-Provide the intended GPU device to the DUMB container, then configure hardware acceleration in Silo. DUMB supplies the installed FFmpeg executable, preferring the packaged Jellyfin FFmpeg when present. Device access, codec support, the selected acceleration method and a successful real transcode are separate checks. A native health response does not verify GPU playback.
+For supported Intel hardware, use a DUMB image or native helper containing the FFmpeg bundle correction. AMD64 images include Jellyfin's FFmpeg bundle and its Intel iHD media driver even when the Jellyfin service is disabled. OpenCL HDR-to-SDR tone mapping also needs a compatible compute runtime; the existing current/legacy Intel OpenCL packages remain separate from the media driver. ARM64 keeps the system or custom FFmpeg fallback and does not receive this Intel bundle.
+
+1. Prepare [Docker GPU access](../../deployment/docker.md#intel-gpu-transcoding) or [native Proxmox GPU access](../../deployment/proxmox.md#silo-and-its-ffmpeg-bundle). The actual Silo service account must be able to use the selected `/dev/dri/renderD*` device through its primary or supplementary groups. A successful root-only test does not establish that access.
+2. In Silo, review **Admin → Settings → Playback** (`/admin/settings/playback`), including hardware acceleration, render device and tone-mapping choices. DUMB supplies the FFmpeg path; it does not force Silo's GPU or playback policy. Restart Silo when idle after changing its launch environment.
+3. Force a short transcode by choosing a lower resolution or bitrate, then inspect Silo's logs for the selected binary, hardware decoder/encoder and errors. Test HDR-to-SDR separately if you need tone mapping. Direct play, a listed encoder/filter, or a healthy service does not prove this path works.
+
+Check hardware-generation and codec support in [Jellyfin's Intel guide](https://jellyfin.org/docs/general/post-install/transcoding/hardware-acceleration/intel/). Its driver and device requirements apply to the shared FFmpeg tools; configure playback in Silo itself.
+
+### FFmpeg selection and existing overrides
+
+DUMB chooses the launch path in this order; a nonempty override always wins:
+
+1. A nonempty `silo.env.SILO_FFMPEG_PATH` in DUMB Config.
+2. A nonempty `SILO_FFMPEG_PATH` inherited from the Docker or native controller environment.
+3. The executable `/usr/lib/jellyfin-ffmpeg/ffmpeg`.
+4. `ffmpeg` found on `PATH`.
+
+Use an absolute path **inside DUMB** for a custom override, and keep the matching `ffprobe` beside a normally named `ffmpeg` binary. The qualified Silo source derives that probe path from FFmpeg. An explicit path is preserved even if it is missing; it is not silently replaced with a different build. Explicit `LIBVA_DRIVER_NAME` and `LIBVA_DRIVERS_PATH` overrides are preserved too.
+
+Older controllers may have saved an automatically selected `/usr/bin/ffmpeg` into `silo.env`. DUMB cannot distinguish that value from an intentional override, so it remains selected. After verifying the replacement bundle and service-account GPU access, clear only the obsolete `SILO_FFMPEG_PATH` value, and any inherited override you no longer want, to resume automatic selection. New automatic or inherited selections are supplied at launch without being saved as per-service overrides.
+
+Keep a working FFmpeg bind mount, host package and environment overrides until the replacement is verified. A bind mount over `/usr/lib/jellyfin-ffmpeg` hides the image's bundle at that path; validate the new image separately before changing the working deployment. Updating Silo's source alone does not install missing image packages.
 
 ## Version selection and troubleshooting
 

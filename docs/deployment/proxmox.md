@@ -241,6 +241,25 @@ the selected binary, QSV/VA-API codec, and successful device initialization.
 Testing only as root can conceal service-user permission failures. See the
 [Jellyfin service guide](../services/core/jellyfin.md#hardware-acceleration).
 
+<!-- dev:start -->
+### Silo and its FFmpeg bundle
+
+An updated native helper prepares Jellyfin's FFmpeg bundle for Silo on **amd64**, without installing the Jellyfin server or web service. It reuses a healthy matching FFmpeg/FFprobe 7 or 8 bundle with its iHD driver, repairs the installed family when needed, and chooses version 8 when no bundle is installed. ARM64 skips this package step and keeps the existing system/custom fallback. Global FFmpeg commands and explicit overrides are preserved.
+
+Both fresh installation and the native `update` path perform this preparation, including an update already on its selected controller revision. Use a helper revision containing the correction: selecting a newer DUMB Python controller alone does not add the helper's package preparation. Native package changes are separate from controller-candidate rollback.
+
+Silo uses DUMB's configured service UID/GID and supplementary GPU groups. Inspect its actual process and the device GIDs:
+
+```bash
+pgrep -a -f '/opt/silo/silo'
+ls -ln /dev/dri/renderD*
+# Replace <PID> with the Silo PID shown above.
+grep -E '^(Uid|Gid|Groups):' /proc/<PID>/status
+```
+
+Keep a working custom FFmpeg bundle, bind mount and `LIBVA_*` overrides until the replacement is verified with that account and GPU. Review [Silo's FFmpeg selection](../services/core/silo.md#ffmpeg-selection-and-existing-overrides), then test an actual transcode. QSV/VA-API success and OpenCL HDR-to-SDR tone mapping are separate checks.
+<!-- dev:end -->
+
 ### Intel OpenCL tone mapping
 
 QSV/VA-API video acceleration and OpenCL tone mapping use separate Intel
@@ -269,7 +288,7 @@ dpkg-query -W 'intel-opencl*' 'intel-igc*'
 ls -l /etc/OpenCL/vendors/
 ```
 
-Then check OpenCL as the account running DUMB's Jellyfin process, using the PID
+Then check OpenCL as the account running DUMB's media-server process, using the PID
 from the earlier process check:
 
 ```bash
@@ -279,14 +298,14 @@ runuser -u <service-user> -- clinfo -l
 ```
 
 The output should list an Intel GPU platform and device. This checks runtime
-loading and device access; it does not prove that Jellyfin's FFmpeg can use
+loading and device access; it does not prove that the selected FFmpeg can use
 OpenCL with QSV. After applying the corrected native helper, force an HDR-to-SDR
-transcode with tone mapping enabled and inspect its FFmpeg log. A listed
+transcode with tone mapping enabled and inspect the media server's FFmpeg log. A listed
 `tonemap_opencl` filter or `opencl` hardware-acceleration type only describes
 FFmpeg's compiled features.
 
 If playback still fails, include the package versions, `clinfo` output and
-Jellyfin FFmpeg error in the report.
+Silo or Jellyfin FFmpeg error in the report.
 
 ## Manage and update DUMB
 
