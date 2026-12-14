@@ -11,8 +11,83 @@ service artifacts under `/config/.cache/dumb`. The cache accelerates container
 startup, updates, and exact-source reinstalls without treating a cached file as
 trusted merely because it already exists.
 
-Service configuration, databases, media, symlinks, credentials, and active
+Service configuration, databases, media, persistent-data aliases, credentials, and active
 runtime directories are not cache entries.
+
+## Container recreation and accepted install targets
+
+Restarting an existing container keeps its installed program files. Recreating
+the container replaces its writable layer, so a program installed there may
+need to be installed again even though persistent configuration and databases
+remain available.
+
+Supporting controller builds offer service-specific reuse:
+
+| Service | Reused payload | Work that still runs |
+| --- | --- | --- |
+| [Audiobookshelf](../services/optional/audiobookshelf.md#program-reuse-after-container-recreation) | Verified server, web client and production native modules | Matching Node/native ABI, copied-payload integrity and native SQLite checks, followed by normal startup/readiness |
+| Arr programs: Sonarr, Radarr, Lidarr, Prowlarr, Whisparr and legacy Readarr | Exact accepted native program bundle | Candidate verification before stopping the prior process; existing instance, database-family and readiness checks |
+| [Bazarr](../services/optional/bazarr.md) | Verified program and image/path-bound Python environment | Python/native compatibility and program checks; the writable `bin` helper directory stays in place and outside artifacts |
+| [Chaptarr](../services/optional/chaptarr.md#program-reuse-after-container-recreation) | Verified program, web client and private .NET runtime | Copied-payload integrity, native runtime/application checks and normal startup/readiness |
+| Source overrides for [DUMB Frontend](../services/dumb/dumb-frontend.md), [CLI Debrid / Clyde](../services/core/cli-debrid.md) and [Zilean](../services/optional/zilean.md) | Controller-qualified program closure for an accepted exact source | Image/source identity and runtime compatibility checks; defaults still use the new image's bundled program |
+| [Emby](../services/core/emby.md) | Exact accepted `.deb` and complete bundled runtime | Verified extraction and bundle/native checks, preserving Emby's existing non-dpkg-registered layout |
+| InfiniDysk 2 | Official native release archive bound by its existing verified release digest | Existing release provenance, API, migration, recovery and readiness checks; no second migration authority is created |
+| [Jellyfin](../services/core/jellyfin.md) | Authenticated exact-version server, web, FFmpeg and required dependency packages | Local package registration in dependency order and full package/native checks; newer shared dependencies are not downgraded |
+| [Plex](../services/core/plex-media-server.md#program-reuse-after-container-recreation) | Verified exact-version `.deb` package | Normal package installation, installed native-version verification and application readiness |
+| Phalanx DB and Riven Frontend | Verified source-selected program, built frontend where applicable, and Node dependencies | Exact Node/native/build compatibility, copied-payload and native checks, followed by normal startup/connection readiness |
+| [Riven Backend](../services/core/riven-backend.md) | Verified source and image/path-bound Python environment | Exact Python/native compatibility and dependency/import checks; normal configuration supplies private environment files afterward |
+| [SABnzbd](../services/optional/sabnzbd.md) | Verified source, translations and image/path-bound Python environment | Native SABCTools/version and image prerequisites, followed by normal service readiness |
+| [Silo](../services/core/silo.md#program-reuse-after-container-recreation) | Compatible verified compiled program and web client | Candidate integrity, compatibility and native smoke checks, followed by normal startup/readiness |
+| Standalone release executables: Authelia, AltMount, cloudflared, Traefik, Decypharr and Zurg | The accepted executable only | Private-copy integrity/native checks; containing configuration, credentials and application state are never cached or replaced |
+
+Other services retain their own documented installation behavior; do not assume
+this support applies to every managed service. Reuse requires a qualified payload
+already in the cache. An existing installation may first need an exact-source
+build or package download before that reusable payload is available.
+An older service-owned installation is not silently promoted into trusted cache
+authority. It can continue using its existing program. If that program is already
+missing and no trusted accepted target exists, the configured first-install pin
+or moving selector still applies; DUMB cannot recover an unknown version from
+application data. A controlled install records the target for later recreation.
+
+Services whose program already lives in a persistent directory keep that layout;
+they do not need another program-volume migration. The executable-only adapters
+also cover lost-file repair without moving the surrounding state. Custom source
+builds and credential-bearing download overrides retain their own explicit
+behavior rather than caching private inputs.
+
+For these three image-bundled services, program reuse applies to a managed source
+override, not to keeping an old default over a newer image. On supporting images,
+a new bundled program wins when it matches the configured repository and source
+selector. A custom selection that does not match is rebuilt for the new image
+from its already accepted exact source, without advancing a moving branch or
+using the prior image's incompatible artifact. The first override still needs
+source qualification and its normal runtime checks. Images or native installs
+without bundled-source identity retain their existing installation behavior.
+
+These override artifacts exclude frontend environment files, caches and logs;
+CLI data aliases, poster previews and private environment inputs; and Zilean
+application data, environment inputs and build SDKs. Program rollback leaves
+those private and mutable paths in place. A reusable program is not an account,
+settings or database backup.
+
+Direct bind-mounted files or data nested inside a replaceable program directory
+are refused before builds or cleanup, preserving the existing data; use the
+supported external persistent-data layout and its service-managed symlink aliases
+instead.
+
+Accepted-target records live under `/config/runtime-installations`, separately
+from the rebuildable cache. InfiniDysk 2 retains its existing native release and
+recovery authority instead. These records identify the selected source/package, not a
+healthy installation or a database backup. Pruning cached bytes does not erase
+that target or authorize moving to a newer version. Missing or corrupt bytes
+must be reacquired for the same accepted target and verified again; compiled
+programs may need rebuilding. If that cannot be done, the installation stops
+without replacing application data. A changed platform or build recipe can also
+require a same-source rebuild rather than accepting an incompatible artifact.
+Compiled cache identity includes the qualified payload's actual digest as well
+as its source/build profile; rebuilding the same source need not produce
+byte-identical output.
 
 <details class="geek-details" markdown="1">
 <summary>Technical details: persistent-path exclusions during updates</summary>

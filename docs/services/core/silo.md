@@ -196,6 +196,10 @@ If installation reports a missing Go or Node.js toolchain, update or rebuild the
 
     Updated `dev` controller source gives Silo's web-interface build a Node.js heap limit of half the memory currently available, capped at **4096 MiB**. It preserves any explicit heap limit in `NODE_OPTIONS` and applies only to the web build.
 
+    Supporting memory estimates discount kernel-reported reclaimable inactive
+    file cache when evaluating the container's working set. This affects the RAM
+    budget, not disk cleanup or application-data persistence.
+
     It also preserves the existing managed PostgreSQL port when starting Silo and pgAdmin together, recognizing the database process that DUMB has already started.
 
     Use a controller build containing these corrections. Stable installations need a release that includes them.
@@ -218,7 +222,38 @@ If that validation rejects an unrelated owner, a link, a separate mount or a mal
 
 Correcting ownership does not clear a `starting` or `recovery_required` hold. Those states still require the database, original key and program-revision review described above.
 
-Container recreation can also remove the program under `/opt/silo` while persistent configuration, PostgreSQL and the original key remain. If that runtime is absent, DUMB may rebuild Silo from source on the next start before its listener appears. A receipt ownership repair does not reinstall that program; keep the persistent state intact while installation runs.
+Container recreation can also remove the program under `/opt/silo` while
+persistent configuration, PostgreSQL and the original key remain. A receipt
+ownership repair does not reinstall that program; keep the persistent state
+intact while installation or [program reuse](#program-reuse-after-container-recreation)
+runs.
+
+### Program reuse after container recreation
+
+On supporting controller builds, DUMB retains Silo's exact accepted source
+revision separately from its replaceable program directory. If that directory
+is missing, a compatible verified compiled program and web client can be restored
+from the persistent install cache without repeating their source builds.
+
+DUMB checks the copied candidate against its retained digest, build/platform
+identity and native smoke test before activation. It then performs normal
+startup and readiness checks. A cache miss, corrupt payload or incompatible
+image/build environment triggers a rebuild of the same accepted revision, not
+an implicit move to a newer branch head. If the required source cannot be
+retrieved and verified, installation stops with existing data preserved.
+
+An older installed runtime can remain usable without being eligible for this
+compiled cache. Its exact source is retained, but the first recreation may
+still require a source build. DUMB does not recursively change that historical
+tree's permissions merely to make it cacheable; a later fresh candidate is
+prepared separately.
+
+Keep `/config` and the normal Silo data/PostgreSQL mounts. The controller-owned
+accepted-target records under `/config/runtime-installations` are separate from
+the recovery receipts under `/config/silo-updates` and from pruneable cache
+bytes. Neither cache reuse nor an accepted-target record clears a recovery hold,
+restores a database or proves client playback. See
+[install-cache behavior](../../features/install-cache.md#container-recreation-and-accepted-install-targets).
 
 | Symptom | Check |
 |---|---|

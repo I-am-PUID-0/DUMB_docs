@@ -35,6 +35,16 @@ flowchart TD
 6. Configure remote access, sharing and hardware acceleration after local playback works. Host GPU access and the application's transcoding settings are separate setup steps.
 
 <!-- dev:start -->
+## Package reuse after container recreation
+
+Supporting controller builds can reuse the exact verified Emby release package
+and validate its complete bundled program, web client and helpers. This preserves
+DUMB's existing package-extraction layout; it does not newly register Emby with
+dpkg or persist a package database. Installed program evidence, not a writable
+application-data version marker, determines whether the bundle can be reused.
+Libraries, account state and configuration stay separate. See
+[install-cache behavior](../../features/install-cache.md#container-recreation-and-accepted-install-targets).
+
 ## Setup checklist and remaining work
 
 Complete first administrator setup where required and supply authorized credentials for supported library actions. Existing initialized servers and paths are preserved. Supported new-library forms offer an optional initial scan, off by default; this choice does not rescan an existing library. Configure Library Protection separately where required; review remote access, GPU mapping and actual playback.

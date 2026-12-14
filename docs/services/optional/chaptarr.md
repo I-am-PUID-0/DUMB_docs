@@ -177,6 +177,27 @@ Use DUMB's update controls. Native Chaptarr self-updates are disabled so an appl
 
 SQLite is the default. For PostgreSQL, distinguish [fresh managed selection from guarded SQLite migration](#postgresql-and-guarded-sqlite-migration); never substitute another Arr application's migration procedure for Chaptarr's three-store plan and retained local staging state.
 
+### Program reuse after container recreation
+
+Supporting controller builds can restore a compatible verified Chaptarr program,
+web client and private .NET runtime from the persistent install cache. The copied
+candidate must match the retained payload digest before DUMB executes its private
+runtime and native checks. A compatible cache hit does not repeat the Node/Yarn
+or .NET SDK source build.
+
+The exact accepted source revision is retained separately from cached bytes.
+Missing, corrupt or incompatible payloads require rebuilding that same revision
+with the normal build prerequisites, not silently advancing a branch. The
+runtime's license, corresponding source and build notices stay with the cached
+program.
+
+Configuration, SQLite/PostgreSQL state, staging, downloads and libraries remain
+outside this program cache. Reuse does not reset those paths, reverse database
+migrations, enable conversion or change quality profiles. The separate
+conversion-tool bundle retains its own installation checks. See
+[install-cache behavior](../../features/install-cache.md#container-recreation-and-accepted-install-targets)
+for accepted-target records and cache maintenance.
+
 ## Backups and troubleshooting
 
 Stop Chaptarr before copying its native SQLite directory, or use a SQLite-consistent backup method. Back up native configuration/state, DUMB configuration, and media separately. Native backups and settings contain credentials; keep them private. Restore matching native data when reverting an application version that cannot read a newer database schema.

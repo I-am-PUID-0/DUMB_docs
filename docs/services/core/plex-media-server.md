@@ -136,6 +136,31 @@ Requires the backend setup-arrangement capability. See [Setup checklist and auto
 
 ## Setup & Behavior
 
+### Program reuse after container recreation
+
+Plex's installed program and its server data are separate. With DUMB's default
+layout, the program is installed under `/usr/lib/plexmediaserver`; server
+preferences, libraries and account state are under `/plex`, mapped to persistent
+`/data/plex`. Keep the normal configuration and data mounts when recreating
+the container.
+
+On supporting controller builds, DUMB records the exact accepted Plex package
+version and architecture. If the program is missing, it reinstalls that target
+through the normal package manager, using verified cached `.deb` bytes when
+available. It checks the package identity and installed native version; it does
+not restore a saved `/usr/lib` tree or persist the package-manager database.
+
+An existing installation may not yet have a cached package. A cache miss or
+cleared download cache can therefore require downloading the same exact version
+once; it does not silently select a newer release. Offline recreation requires
+that the matching package and normal system prerequisites are available.
+
+Cache reuse does not claim a new Plex server, reset its data or prove playback.
+After the service becomes ready, verify access and an ordinary playback task.
+An accepted package record is not proof that a failed installation or an
+application-owned database migration completed. See
+[install-cache behavior](../../features/install-cache.md#container-recreation-and-accepted-install-targets).
+
 ### Media Library Protection
 
 The Plex service page includes **Library Protection**. Review the configured mount scope and policy. When enabled, DUMB uses its existing Plex token to check sessions, inhibit scans before rclone/InfiniDysk/Decypharr/Zurg/AltMount/Clyde maintenance, and restore Plex after the dependency stabilizes. The same panel exposes live Plex library preferences, including **Empty trash automatically after every scan**; keep that option off for remote or virtual libraries.

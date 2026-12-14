@@ -122,6 +122,24 @@ Adjust the host paths to your folders. Inside Audiobookshelf, select the contain
 
 The managed service uses DUMB's configured `puid` and `pgid`. It needs read access to book folders and write access to a podcast folder when downloading episodes. The read-only book examples support scanning and playback; tools that modify source files need a writable mount.
 
+### Program reuse after container recreation
+
+Recreation can remove `/opt/audiobookshelf` without removing the separately
+persisted configuration and metadata. Supporting controller builds retain the
+exact accepted source revision and can restore a compatible verified server,
+web client and production native modules from the persistent install cache.
+
+DUMB verifies the copied program against its retained digest and checks the
+Node.js/native-module ABI before loading its native SQLite module. Normal
+application startup and readiness still follow. An incompatible image, missing
+payload or corrupt cache can require rebuilding the same accepted revision;
+it does not silently advance a selected branch or reset the server.
+
+Keep the normal configuration, metadata and media mounts. Runtime reuse does
+not create accounts, alter libraries or verify scanning and listening. See
+[install-cache behavior](../../features/install-cache.md#container-recreation-and-accepted-install-targets)
+for prerequisites, cache maintenance and accepted-target records.
+
 ## Organize books and podcasts
 
 For books made of multiple files, keep each book in its own folder. A simple layout is:

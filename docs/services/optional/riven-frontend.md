@@ -120,6 +120,21 @@ The `ORIGIN` key must match the public-facing URL used to access the frontend. I
 
 Choose a full `commit_sha`, a release selector, or an enabled branch in this service's DUMB settings. A commit pin takes precedence over the other selectors and disables automatic updates until you clear it. Review [source selection and update modes](../../features/auto-update.md) before changing a running service.
 
+## Program reuse after container recreation
+
+Supporting controller builds can restore the verified frontend build and Node
+dependencies for the accepted source when the Node/native environment matches.
+DUMB verifies the copied program before activation; normal frontend startup and
+backend connection checks still run.
+
+Private `.env` files and the generated `config/server.json` connection settings
+are not program-cache contents. DUMB keeps the existing connection handoff under
+`/config/server.json` separate from reusable program files. Keep `/config` and the
+backend's persistent data mounted; a cached frontend is not a settings backup.
+Existing untracked programs continue unchanged and uncached until a controlled
+installation establishes an accepted target. See
+[install cache and accepted targets](../../features/install-cache.md#container-recreation-and-accepted-install-targets).
+
 ## Access
 
 Open the service from DUMB's **Embedded UI** tab when available. The native URLs below require the corresponding Docker host port to be published; use the port saved in your running configuration.

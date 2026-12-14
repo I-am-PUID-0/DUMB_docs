@@ -44,6 +44,16 @@ If your Arr instances use non-default ports, use the actual ports shown on their
 DUMB treats `bazarr.port` as authoritative. If DUMB assigns a different port to avoid a conflict, Bazarr's persisted **Settings -> General -> Port** value is synchronized to the same port during setup. Restart Bazarr after manually changing `bazarr.port` so both the managed launch command and Bazarr's saved setting are updated.
 
 <!-- dev:start -->
+## Program reuse after container recreation
+
+Supporting controller builds can restore the accepted Bazarr program and its
+image/path-bound Python dependencies from a verified cache. The writable `bin`
+helper directory stays in place and outside artifacts, including during a
+program-only update or rollback. Native configuration, subtitle history and
+database-provider settings remain application state, not cache entries.
+Compatibility and native checks still precede activation. See
+[install-cache behavior](../../features/install-cache.md#container-recreation-and-accepted-install-targets).
+
 ## Setup checklist and remaining work
 
 Compatible checklists populate selected Sonarr/Radarr connections, guide discovered languages/profiles, and expose supported subtitle-provider credential fields. Preview the exact settings, then explicitly approve saving credentials or activating a provider. Existing providers remain preserved. Configuration readback does not verify a third-party provider login or subtitle search; test those with your account in Bazarr. Activating integrations can activate existing schedules: enable them deliberately after review. Manual instructions below remain useful for older backends or unsupported interfaces.

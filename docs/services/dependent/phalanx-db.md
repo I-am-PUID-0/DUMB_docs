@@ -128,6 +128,22 @@ When Phalanx DB starts, DUMB:
 
     Runtime data is stored under `/phalanx_db/data` and symlinked into `/phalanx_db` so upgrades can preserve data.
 
+## Program reuse after container recreation
+
+Supporting controller builds can restore Phalanx's verified program and Node
+dependencies for the accepted source without downloading or rebuilding them.
+The copied payload must match its recorded identity and the current Node/native
+environment before DUMB accepts it. Normal startup and consumer connection checks
+still run.
+
+The program artifact excludes `.env` files, databases, logs and the persistent
+storage aliases, including `db_data`, `p2p-db-storage` and
+`autobase_storage_v4`. It does not restore or reset distributed metadata.
+Existing untracked programs continue unchanged and uncached; a controlled
+installation establishes the accepted target for later recreation. See
+[install cache and accepted targets](../../features/install-cache.md#container-recreation-and-accepted-install-targets)
+for the first-install boundary and cache maintenance.
+
 ---
 
 ## Commit / Branch / Version Targeting

@@ -35,6 +35,17 @@ flowchart TD
 6. Configure remote access, sharing and hardware acceleration after local playback works. Host GPU access and the application's transcoding settings are separate setup steps.
 
 <!-- dev:start -->
+## Package reuse after container recreation
+
+Supporting controller builds retain the exact accepted server/web package set
+and required FFmpeg/dependency packages using authenticated APT metadata. Cached
+packages are privately copied, hash-checked and installed in dependency order;
+normal package registration and native checks still run. Newer shared system
+dependencies are not downgraded. Offline reconstruction needs a previously
+qualified complete package set and a compatible base image, not just a saved
+server executable. Existing libraries, accounts and configuration are not package
+cache entries. See [install-cache behavior](../../features/install-cache.md#container-recreation-and-accepted-install-targets).
+
 ## Setup checklist and remaining work
 
 The checklist guides supported fresh-administrator setup and explicit library creation/reuse. Existing initialized servers are not reinitialized. Supported new-library forms offer an optional initial scan, off by default; review the paths before enabling it. Existing libraries are not rescanned by this creation choice. Choose sharing, remote access, hardware acceleration and playback policy, then test real library access/playback.

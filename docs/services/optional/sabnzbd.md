@@ -67,6 +67,17 @@ Disabling or resetting the service is not a request to delete downloaded media. 
 
 If you change SABnzbd's native log directory, update the advanced DUMB `sabnzbd.log_file` setting to the same native log file. DUMB does not move an existing native log directory for you.
 
+## Program reuse after container recreation
+
+Supporting controller builds retain the accepted SABnzbd source and can restore
+its verified program, translations and Python dependencies from the install
+cache. Reuse is bound to the image's Python/native ABI and the final install
+path; DUMB does not treat an arbitrary copied virtual environment as portable.
+Native SABCTools/version checks still run before activation. Configuration,
+queue/history and downloads remain outside the program artifact. A missing or
+incompatible cache can require rebuilding the same accepted source. See
+[install-cache behavior](../../features/install-cache.md#container-recreation-and-accepted-install-targets).
+
 ## Connect an Arr manually
 
 In the **intended** Sonarr, Radarr, Lidarr, or Whisparr instance, add a **SABnzbd** download client:

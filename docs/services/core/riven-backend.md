@@ -192,6 +192,25 @@ flowchart TD
 
 Review update settings on **DUMB Config**, then **Save to File**. Read the [update guide](../../features/auto-update.md) before changing a working installation's source or enabling automatic installation.
 
+## Program reuse after container recreation
+
+Supporting controller builds can restore Riven's verified program and private
+Python environment for the accepted source. Reuse is bound to the image's exact
+Python/native compatibility and the configured runtime path; it is not a portable
+copy of an arbitrary virtual environment. Copied-payload, dependency and native
+import checks still run before normal service startup.
+
+Riven's data, settings and `.env` inputs remain outside the program artifact.
+DUMB applies the configured environment-file copy during normal configuration,
+after program preparation. Cached files never replace PostgreSQL data, library
+symlinks or account settings.
+
+Existing untracked programs continue unchanged and uncached. Rebuilding still
+requires the interpreter and native prerequisites for the selected source; using
+a different branch or commit does not install a missing Python version. See
+[install cache and accepted targets](../../features/install-cache.md#container-recreation-and-accepted-install-targets)
+for the one-time controlled-install boundary.
+
 <details class="geek-details" markdown="1">
 <summary>Geek details: alternative release, branch and exact-commit targets</summary>
 
