@@ -28,7 +28,7 @@ flowchart TD
 1. Open the dashboard and read the startup banner. DUMB can show the dashboard while larger services are still installing or starting.
 2. Wait while work is progressing. If a service needs attention, open its page, read its health reason, and open **Service Logs**.
 3. Use **Tools → Dependencies** to see whether that service is waiting for storage, a database, or another application. Correct the reported problem before retrying **Start**.
-4. When startup reaches **Ready**, open the applications you use and test an ordinary import/playback task. **Degraded** means DUMB is still available but at least one enabled service needs attention.
+4. When startup reaches **Ready**, open the applications you use and test an ordinary import/playback task. **Degraded** records that at least one enabled service missed its startup check; review current readiness to see whether it still needs attention.
 
 A green running indicator confirms that a process started. Its application and storage may still be preparing; use the readiness result and a real task to check usability.
 
@@ -99,6 +99,23 @@ If the deadline expires, DUMB enters `degraded` instead of shutting down the
 API/frontend. The dashboard identifies services that missed readiness, and one
 consolidated degraded-startup notification can be routed to operators.
 
+### Services recover after degraded startup
+
+An application can fail its initial start, then become ready after a manual
+retry or later recovery. Supporting dashboards keep refreshing current readiness
+and distinguish **recovered startup failures** from services that still need
+attention. The original degraded boot result and failure details remain as
+history; recovery does not erase the earlier error or rerun the whole startup.
+
+If every expected service now reports ready, review any retained failure as a
+past startup event and test the application normally. If a readiness check is
+still pending, inspect that service's health reason, logs and dependencies.
+A green process tile alone is not proof that its listeners, database, storage
+or real tasks work. Neither a later green result nor an old startup banner
+identifies the original launch failure's cause; use logs from that attempt.
+Installation or migration **recovery required** is a separate hold and is not
+cleared merely because application readiness checks turn green.
+
 ## Startup-safe monitoring
 
 Until startup reaches `ready` or `degraded`:
@@ -132,6 +149,22 @@ while different service keys can still preinstall in parallel.
 A failed preinstall is retried through normal service startup. Startup is
 reported as degraded only if the service still misses the final readiness
 deadline.
+
+### Restarting versus recreating the container
+
+A restart retains the container's installed program files. Recreation starts
+from a new writable layer while the configured persistent mounts remain.
+Consequently, a service can need program preparation again without having lost
+its database or settings.
+
+Supporting source-built, Arr, standalone-executable and media-server package
+installers can reuse compatible verified payloads from the persistent install
+cache. Program artifacts restore only program files; package-based services still
+perform their normal extraction or package registration. Missing, incompatible
+or cleared cache entries can require rebuilding or downloading the same accepted
+target. This does not authorize a newer version or skip readiness, recovery or
+database checks. See [program reuse](install-cache.md#container-recreation-and-accepted-install-targets)
+for the supported services and limitations.
 
 ## Ownership and network storage
 

@@ -151,7 +151,12 @@ When an update affects storage used by Plex, Jellyfin, or Emby, [Media Library P
 
 The global **DUMB Updates** banner and **Settings → About** share the backend's retained API/frontend update result. Open either to inspect versions, messages, and release/source links. A later failed recheck does not silently erase a known available result.
 
-- **Dismiss** hides only that browser's banner; About can show it again.
+- **Dismiss** hides that reported update's banner, not the backend's update
+  result. Supporting builds save the choice for your signed-in account across
+  browsers; authentication-disabled access uses a shared profile. Older
+  unsupported backends label their choices as browser-only. About retains the
+  result, and [In-app notices](../frontend/settings.md#in-app-notices) restores
+  hidden notices without installing or changing an update policy.
 - Released versions can show a releases-behind count when GitHub history includes the installed tag.
 - Development builds show **Dev build** rather than an invented release count.
 - API checks run at startup and daily in check-only mode. Apply an API update through your Docker image/stack; these checks never replace the container automatically.

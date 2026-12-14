@@ -130,6 +130,11 @@ already accepted by DUMB. Choose **Resume guided setup** from the dashboard or a
 matching service page to continue the saved run. Skipping this optional guide
 does not complete required connection tasks.
 
+On supporting builds, your walkthrough position follows your signed-in DUMB
+account on this installation. Authentication-disabled access uses a shared
+profile; older unsupported backends label browser-only persistence explicitly.
+This saves where to resume, not proof that the current task succeeded.
+
 Supported Jellyfin and Emby library forms offer **Scan this new library after creation**, off by default. Review the paths before enabling it. The choice authorizes the initial scan only when DUMB creates that library; it does not rescan an existing library. An empty newly created library may need this initialization before native file-change notifications can discover its first item.
 
 **No media server** and **External server** are different guided decisions. DUMB carries the chosen default into the advertised connection fields for selected request and maintenance services; you can review or change each connection. External URLs must be reachable from DUMB; a hostname or path that works in your browser or on the Docker host may not work inside the container. Keep TLS certificate verification enabled unless you have reviewed the specific connection. An external private network address also requires explicit endpoint authorization.
@@ -151,17 +156,21 @@ separate manual confirmations. Select **Setup checklist** or **Show** to expand
 the panel. Errors and
 backup/recovery holds remain visible while it is collapsed.
 
-Choose **Don't show again on this browser** to hide the automatic dashboard and
-service-page panels for the current saved setup. The choice has no expiry in
-this browser. A new setup may appear; another browser or site address has its own
-choice, and clearing this site's browser data resets it. Active operations,
-recovery holds and loading errors remain visible, and status refreshes continue.
-Hiding the checklist does not complete or defer tasks, abandon the saved setup,
-or cancel accepted work.
+Use **Don't show this checklist again** to dismiss its automatic dashboard and
+service-page panels for the current saved setup, or **Remind me tomorrow** to
+snooze them for one day. Dismissal lasts until restored. On supporting
+builds, these choices follow your DUMB account across browsers and site
+addresses. Authentication-disabled access uses a shared profile; older
+unsupported backends clearly label browser-only choices. A new setup may appear
+normally. Active operations, errors, recovery, required cleanup and required
+restarts override hiding, and status refreshes continue. Hiding the checklist
+does not complete or defer tasks, abandon the saved setup, or cancel accepted work.
 
 Use **Settings → Onboarding → Open setup checklist** to return to the saved tasks
 without restarting the wizard. **Show checklist on dashboard again** restores
-the automatic panels for this saved setup in this browser. Deliberately opened
+the automatic panels for this saved setup and notice-preference profile. The
+central [In-app notices](../frontend/settings.md#in-app-notices) controls also
+restore hidden reminders. Deliberately opened
 onboarding, walkthrough and full-checklist pages remain accessible while the
 automatic panels are hidden.
 
@@ -195,9 +204,11 @@ collapsed.
 | **Pause walkthrough** | Saves the walkthrough position and closes it without cancelling accepted work. |
 | **Do this later** | Retains the walkthrough task as unfinished. |
 | **Show full checklist** | Opens the retained checklist directly, grouped by app and focused on unfinished work. |
-| **Don't show again on this browser** | Hides automatic panels for this saved setup in this browser; unfinished tasks remain recorded. |
+| **Don't show this checklist again** | Hides automatic panels for this saved setup and current profile; unfinished tasks remain recorded. |
+| **Remind me tomorrow** | Hides the same automatic panels for one day on supporting backends. |
+| **Don't show again on this browser** | Legacy browser-only dismissal when the backend does not support shared preferences. |
 | **Open setup checklist** | Opens the saved checklist from Settings without restarting onboarding. |
-| **Show checklist on dashboard again** | Restores automatic panels for the current saved setup in this browser. |
+| **Show checklist on dashboard again** | Restores automatic panels for the current saved setup and current profile. |
 | **Task status** | Switches between **Needs attention**, **All tasks**, and **Checked or confirmed**. |
 | **App** | Focuses one app and opens its task group; **All apps** offers all groups. |
 | **Configure this step** | Opens the advertised guided inputs. |
@@ -299,12 +310,17 @@ These are unweighted action counts for the plan version. They do not measure tim
 
 ## InfiniDysk generation and mount choices
 
-InfiniDysk 1 remains the default and uses rclone. With the advertised setup
-runtime capability, selecting InfiniDysk 2 offers historical rclone or native
-FUSE and a required handoff to the existing guarded native wizard. Setup cannot
+**InfiniDysk 1 (legacy)** remains the default and uses rclone. With the advertised
+setup runtime capability, **InfiniDysk 2** is available directly in Installation
+choices for a new empty installation; installing 1.x first is not required.
+It offers historical rclone or native FUSE and a required handoff to the guarded
+native wizard. Stable 2.x does not imply full 1.x feature parity; review
+[Choosing 1.x or 2.x](infinidysk-v2-migration.md#choosing-1x-or-2x).
+Setup cannot
 start while that transition is pending. Complete the wizard's preview and
 acknowledgements, then refresh the plan. Existing v1 data still requires its
-major migration; changing a setup field does not authorize it.
+major migration with the separately pinned importer; changing a setup field
+does not authorize it.
 
 An existing generation 2 installation retains its actual mount choice and
 consumer-visible path. A FUSE plan excludes the associated rclone dependency;
@@ -385,14 +401,18 @@ Existing applications are not fresh merely because you selected them. Accounts, 
 
 For supported existing connections, choose **Preview changes** to inspect current and proposed field values. The table identifies DUMB-managed fields and settings needing your approval; credentials are hidden. Approve the specific proposal before applying an adoption. Changing a choice invalidates that approval. If the native configuration changes after inspection, refresh the preview and review the new proposal. Approval does not authorize unrelated fields, target instances or policy changes.
 
+Hidden saved credentials do not force a rewrite of a verified DUMB-managed Arr connection; planned credential changes still apply. Matching older ownership can be carried forward, but visible external edits and ownership DUMB cannot verify remain untouched for review.
+
 Setup is not a database migration. Use separate [SQLite-to-PostgreSQL migration](arr-postgres-migration.md), namespace migration or [reset/removal](service-reset.md) tools where required.
 
 Setup previews can send entered credentials to protected backend inputs before
 you choose **Start services**. Setup records and protected inputs live under
 `/config/.dumb-setup`; include them in private configuration backups and protect
-them as credential-bearing data. Browser persistence retains only the run
-identifier and walkthrough position/preferences, not passwords or unfinished
-credential drafts.
+them as credential-bearing data. Supporting builds keep walkthrough position
+and display preferences in protected server-side notice state, separate from
+credential drafts. Browser recovery references contain only opaque run/job
+identities; older unsupported backends also keep explicitly labeled browser-only
+display state. Neither form stores passwords or unfinished credential drafts.
 
 ## Related pages
 

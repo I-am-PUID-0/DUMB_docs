@@ -254,7 +254,11 @@ startup operation to continue.
 
 ## Compatibility
 
-The frontend checks the backend `notifications` capability. When connected to an older DUMB backend, the Notifications section is hidden and other Settings functions continue to work.
+Outbound notification controls require the backend `notifications` capability.
+The separate [In-app notices](../frontend/settings.md#in-app-notices) controls
+manage reminder visibility when their preference API is supported; hiding a
+banner does not change outbound routing or delivery. Other Settings functions
+continue to work when either feature is unsupported.
 
 ## Troubleshooting
 

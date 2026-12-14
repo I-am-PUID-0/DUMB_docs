@@ -25,7 +25,7 @@ Sections start collapsed until you choose otherwise. Each browser remembers expl
 | About | Review installed API/frontend versions and retained update notices |
 | Onboarding | Reopen saved setup tasks or launch the setup wizard again |
 | Embedded UIs | Enable proxied service interfaces |
-| Notifications | Destinations, event routing, tests, and delivery history |
+| Notifications | In-app notice choices, outbound destinations, event routing, tests, and delivery history |
 | Tokens | Plex and GitHub credentials |
 | Log Timestamp Format | Date order, 12/24-hour clock, and zero padding |
 | Advanced | Geek Mode |
@@ -48,7 +48,9 @@ Choose **System Default** to follow your operating system, or select a light/dar
 
 The About section shows the installed API, frontend, and service versions. Select an **Update available** badge to open the **DUMB Updates** dialog. Where GitHub history includes the installed release, it also shows how many releases the component is behind. Moving development builds show **Dev build** instead of an invented release count.
 
-Dismissing a banner hides it only in that browser. The About section retains the backend's update result and can show the banner again.
+Dismissing a banner does not remove the backend's update result from About.
+Supporting builds save the visibility choice in your account's
+[in-app notice preferences](#in-app-notices), rather than only in that browser.
 
 <!-- dev:start -->
 Ordinary stable notices are suppressed when the installed version is equal to or newer than that release. Explicit branch, commit, and release selections remain available for review.
@@ -66,7 +68,7 @@ Existing application data is retained, but the wizard can apply new settings ove
 Choose **Open setup checklist** to return to saved tasks without restarting
 onboarding. If you dismissed the current setup's automatic panels, **Show
 checklist on dashboard again** restores them on the dashboard and matching
-service pages for this browser. Hiding or reopening the checklist does not
+service pages for the current notice-preference profile. Hiding or reopening the checklist does not
 complete unfinished tasks. See [Setup checklist and automation](../features/setup-checklist.md#follow-progress-and-finish-later).
 <!-- dev:end -->
 
@@ -82,7 +84,41 @@ See [Embedded service UIs](../features/embedded-ui.md) for routing, application 
 
 ## Notifications
 
-This section requires the backend's `notifications` capability. It configures outbound delivery that continues without an open browser.
+In-app reminder visibility and outbound event delivery have independent controls.
+
+### In-app notices
+
+On supporting backend and dashboard builds, **Settings → Notifications → In-app
+notices** manages saved dismissals and reminders for DUMB updates, InfiniDysk
+upgrade invitations and completed jobs, and the saved setup checklist. The same
+backend preferences retain the walkthrough's display position.
+
+Preferences belong to your authenticated DUMB account on this installation and
+follow that account across browsers and site addresses. When authentication is
+disabled, everyone uses one shared profile. Old origin-wide browser choices are
+not automatically assigned to an account, so you may need to dismiss a reminder
+once again after moving to account preferences.
+
+Each category shows its hidden or snoozed notices. Choose **Show again** for
+that category, or **Refresh saved choices** to reload the latest preferences.
+Restoring notice visibility does not change your saved walkthrough position.
+You can always open saved tasks through
+**Settings → Onboarding → Open setup checklist**.
+Hiding or snoozing a notice does not complete, resolve, cancel or reset its work.
+Active operations, errors, recovery, required cleanup and required restarts
+override suppression. A different update target or setup/job identity can show
+a new notice.
+
+Older unsupported backends keep clearly labeled **browser-only** choices. If a
+supporting preference API is temporarily unavailable, the dashboard reports the
+problem instead of silently saving a different browser-only choice. Restore the
+connection and retry; clearing browser data is not an account-preference reset.
+
+### Outbound delivery
+
+Outbound controls require the backend's `notifications` capability. Delivery
+continues without an open browser and is not disabled by dismissing an in-app
+notice.
 
 1. Enable notifications and add an Apprise or generic webhook destination.
 2. Choose minimum severity, event types, and intended enabled services.

@@ -87,10 +87,23 @@ Each service card provides action buttons:
 | :material-stop: | Stop | Stop a running service |
 | :material-restart: | Restart | Restart a running service |
 | :material-download: | Update | Install the version already reported as available |
+| :material-open-in-new: | Open in New Tab | Open an eligible application's local interface in a separate browser tab |
 
 The per-service Update button appears only after DUMB has recorded an ordinary
 available update. It restarts that service as part of the install. Saved release,
 branch, commit, and pinned-version choices are never overridden by this shortcut.
+
+On supporting dashboard builds, **Open in New Tab** is a local-access shortcut.
+It appears when you open the dashboard through a local/LAN address, service UIs
+are enabled in Settings, and DUMB confirms a matching enabled application UI.
+The button is omitted for remote access, unsupported services, older or
+unconfirmed backends, and while UI-link information is loading or unavailable.
+
+The shortcut opens the same local address as the service page's **Open in New
+Tab** action. It does not open the embedded tab or start, stop or restart the
+application; its own sign-in still applies. Configured public/SSO portal links
+remain on the service page rather than becoming card shortcuts. Selecting the
+rest of the card still opens its DUMB service page.
 
 !!! tip "Tooltips"
 

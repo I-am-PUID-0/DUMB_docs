@@ -111,7 +111,7 @@ InfiniDysk 1's `postgres_enabled` and `postgres_database` options are for a fres
 <!-- dev:start -->
 For InfiniDysk 2, review the separate runtime and mount choices. Generation 1 retains historical rclone; generation 2 can use rclone-over-WebDAV or native FUSE. FUSE needs a visible device, permissions, and the same mount in every consumer namespace.
 
-Choosing generation 2 opens its guarded installation/migration tool without accepting its acknowledgements or starting a job. Finish the tool, then refresh the setup plan. Existing 1.x data needs major migration; selecting an option does not convert it. Native FUSE omits the associated rclone dependency. See [InfiniDysk 2 installation and upgrade](../features/infinidysk-v2-migration.md).
+Choosing **InfiniDysk 2** opens its guarded installation/migration tool without accepting its acknowledgements or starting a job. An eligible empty installation uses the selected official 2.x release directly: **you do not need to install 1.x first**. Existing 1.x data still needs explicit major migration; selecting an option does not convert it. Finish the tool, then refresh the setup plan. Native FUSE omits the associated rclone dependency. Stable 2.x has different feature coverage; review [Choosing 1.x or 2.x](../features/infinidysk-v2-migration.md#choosing-1x-or-2x).
 
 ### Installation choices
 
@@ -121,15 +121,22 @@ Review the choices needed to install the selected apps, such as the InfiniDysk
 runtime and mount mode. App connections, quality profiles and libraries can be
 finished after the apps start, when their actual settings are available.
 
+InfiniDysk offers **InfiniDysk 1 (legacy)** and **InfiniDysk 2** here. Generation
+1 remains the default. Choosing 2 opens the guarded fresh-install or migration
+workflow; it is not a source-field edit or an automatic upgrade of an existing
+library. Review the selected release and feature differences before accepting
+its confirmations.
+
 Experienced users can open **Show connection settings before startup**. The full
 form keeps each app's section collapsed until opened. Unavailable menus explain
 what is missing; leaving a choice for later retains its setup task. It does not
 bypass confirmed installation blockers or complete an untested connection.
 
 Preparing a setup preview can send entered credentials to DUMB's protected setup
-inputs before you choose **Start services**. Browser storage remembers the setup
-run identifier and walkthrough position/preferences, not passwords or unfinished
-credential drafts.
+inputs before you choose **Start services**. Supporting builds save walkthrough
+position and display preferences for your signed-in DUMB account; older
+unsupported backends use clearly labeled browser-only choices. These preferences
+never contain passwords or unfinished credential drafts.
 <!-- dev:end -->
 
 <!-- docs:visual scenario=onboarding-options type=image -->
@@ -164,8 +171,10 @@ detailed output, or choose **Show full checklist** to inspect the saved tasks.
 Correct the relevant input, then apply, retry, or recheck that action.
 **Continue to dashboard** leaves the wizard without discarding unfinished work.
 Its compact checklist also appears on the dashboard and matching service pages
-unless you hid this saved setup in this browser. You can always reopen it through
-**Settings → Onboarding → Open setup checklist**.
+unless you dismissed or snoozed this saved setup's automatic panels. Supporting
+builds share those choices through your DUMB account. You can always reopen the
+saved tasks through **Settings → Onboarding → Open setup checklist**; hiding a
+panel does not complete them.
 
 Manual completion records your confirmation separately from an independently passed check. Closing the browser does not complete remaining tasks. External provider/account setup and unsupported connections remain visible as manual work.
 

@@ -9,8 +9,12 @@ icon: lucide/cloud
 **InfiniDysk** connects your Usenet accounts to Sonarr, Radarr and your media server. Use its web interface to manage providers and watch requests progress; DUMB installs it and connects the Arr applications you select.
 
 <!-- dev:start -->
-DUMB keeps InfiniDysk 1.x as the default. DUMB API 2.24.0 or newer can offer the
-separate [InfiniDysk 2 installation and upgrade wizard](../../features/infinidysk-v2-migration.md).
+DUMB keeps **InfiniDysk 1 (legacy)** as the default. DUMB API 2.24.0 or newer can
+offer **InfiniDysk 2**, including direct guarded installation on an eligible
+empty target without installing 1.x first. Stable 2.x is available, but its
+feature coverage differs: review
+[Choosing 1.x or 2.x](../../features/infinidysk-v2-migration.md#choosing-1x-or-2x)
+before using the separate installation or migration wizard.
 The workflow below describes the default 1.x integration unless a section says otherwise.
 <!-- dev:end -->
 
@@ -191,7 +195,8 @@ InfiniDysk also exposes a **Usenet download client** path in Arr by emulating a 
     DUMB API 2.24.0 or newer plus the advertised protocol 1 capabilities.
     Existing 1.x data uses the verified `v2.0.0-beta.6` importer. An eligible
     fresh v2 installation uses the saved official 2.x release selection,
-    defaulting to latest, including v2 beta releases. Neither path falls back
+    defaulting to latest, without a 1.x prerequisite. Stable 2.x is not full v1
+    parity; an explicitly selected prerelease remains a prerelease. Neither path falls back
     to a source build or silently replaces 1.x.
     Existing data requires a guarded major migration; changing the generation
     field does not convert a database. See the
