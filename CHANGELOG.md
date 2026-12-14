@@ -1,6 +1,14 @@
 # Changelog
 
 
+## [1.26.19](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.18...1.26.19) (2026-12-14)
+
+
+### 📖 Documentation
+
+* clarify setup notices and InfiniDysk 2 choices ([b1b4144](https://github.com/I-am-PUID-0/DUMB_docs/commit/b1b41443df02ff91a405b1d93a33cdb8be14522e))
+* explain durable runtime reuse and recreation safeguards ([6f3439a](https://github.com/I-am-PUID-0/DUMB_docs/commit/6f3439a70f3bf097463bc9ccd2a418f591b3d926))
+
 ## [1.26.18](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.17...1.26.18) (2026-12-14)
 
 
