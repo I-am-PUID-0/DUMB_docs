@@ -191,6 +191,72 @@ Updates are validated against DUMB's schema. Service updates can be kept in memo
 
 When native application settings are regenerated during service setup, DUMB-owned fields may be reconciled again. Use the application's own UI for fields its service guide leaves operator-managed.
 
+<!-- dev:start -->
+## Service policy API
+
+Supporting backends advertise `service_policies: true` and
+`service_policies_protocol: 1`. Use this scoped API for the
+[central policy editor](../frontend/settings.md#service-policies), rather than
+round-tripping a full configuration snapshot through `POST /config`.
+Paths below are backend-native; the dashboard gateway adds `/api`.
+
+### `GET /config/service-policies`
+
+Returns protocol `1`, an opaque `context_id`, global restart `defaults`, and a
+`services` list. Each row identifies the exact `process_name`, service key and
+instance, its enabled state, known policy values, supported fields, constraints
+and an opaque `revision`. It does not return credentials, environment variables
+or arbitrary application configuration. Responses are private and not cacheable.
+
+### `PATCH /config/service-policies`
+
+Fetch first and replace the example revision with the selected row's current
+`revision`. Send only edited fields and explicit `persist: true`:
+
+```json
+{
+  "process_name": "Sonarr",
+  "expected_revision": "COPY_THE_SELECTED_ROW_REVISION_FROM_GET",
+  "changes": {
+    "auto_update": {
+      "enabled": true,
+      "mode": "check_only",
+      "interval_hours": 24,
+      "start_time": "04:00"
+    }
+  },
+  "persist": true
+}
+```
+
+Supported groups are `auto_update`, `auto_restart` and `logging`, according to
+that row's support flags. Update mode is `check_only` or `install`; start time is
+controller-local `HH:MM`. Restart `enabled` selects that service independently
+of the global master switch. `auto_restart.overrides` is a per-field delta:
+`null` removes one explicit override, omitted fields are preserved, and `{}`
+does not clear the other overrides. Logging accepts only the fields supported
+for that service.
+
+Global restart defaults use a separate request with
+`expected_defaults_revision`, a `defaults` object containing only changed
+default fields, and `persist: true`; do not combine it with a service edit.
+
+A successful PATCH returns the full current snapshot plus `effects` and any
+`warnings`. A saved policy can require a scheduling retry; this is not an
+installation failure or permission to install immediately. A revision-bound
+no-op update delta can retry applying that saved schedule. Policy saves do not
+start, stop, enable or install services, reset source pins, or persist unrelated
+temporary configuration. Disabled-service update policies wait for a later start;
+logging changes may require a separate restart.
+
+Stale revisions, ambiguous case-insensitive service names and migration holds
+return `409`. Reload and review before retrying, including after a controller
+restart or replacement. Invalid or unsupported policy fields are rejected;
+request bodies are bounded to 32 KiB. A `503` persistence error may mean disk
+commit could not be confirmed: reload saved state rather than blindly replaying
+the previous request. No legacy full-config write is an automatic fallback.
+<!-- dev:end -->
+
 ## Related Pages
 - [Services Overview](../services/index.md)
 - [Logs](logs.md)

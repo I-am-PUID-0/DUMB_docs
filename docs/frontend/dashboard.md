@@ -170,6 +170,37 @@ marked **Review source** has a saved release, branch, commit, or version choice;
 open that service page to decide whether to install its configured target or use
 the explicit **Override + latest** action. The bulk workflow never overrides it.
 
+<!-- dev:start -->
+### Review protection before a dashboard update
+
+In **Dashboard → Updates**, a supported row's **Review protection** shows
+downstream media-server activity and its active incident count. This is a
+read-only review; opening it does not install an update or approve an interruption.
+
+After **Install selected**, protected rows show the existing **Media library
+protection** dialog before their install begins:
+
+- **Protect & install update** is available only when activity is known to be
+  safe. DUMB protects scanning and restores the affected server after storage is ready.
+- **Keep server running** leaves the media server running while protecting scans.
+  Playback can still fail if it needs storage interrupted by the update.
+- **Stop now & install update** permits stopping the affected server immediately,
+  including interruption of active playback.
+- **Cancel** or **Defer operation** leaves this update pending and continues to
+  the next selected service.
+
+Each choice covers only that row and that attempt, not the rest of the queue.
+Busy or unknown activity does not offer the safe choice. A failed protection
+check does not authorize installation, and a later backend hold is not reported
+as a completed update. Review each row's pending, held, progress or error result.
+If authentication, the saved source, or the available target changes, review the
+new state rather than reusing an earlier confirmation.
+
+See [Media Library Protection](../features/media-library-protection.md) for
+the protection and playback tradeoffs. After any completed install, verify the
+application's health and an ordinary task; the dialog alone is not that proof.
+<!-- dev:end -->
+
 Checking never restarts a service. Installing does. DUMB Frontend and DUMB API
 updates are ordered last so the loaded dashboard can report as much progress as
 possible.

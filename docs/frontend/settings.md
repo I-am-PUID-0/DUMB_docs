@@ -34,6 +34,8 @@ Sections start collapsed until you choose otherwise. Each browser remembers expl
 
 <!-- dev:start -->
 The **Advanced** section also includes service utilities. **Backups and restore** appears after Authentication when supported by the backend.
+On supporting builds, **Service Policies** appears before Advanced and provides
+one overview of update, automatic-restart and logging policies for services and instances.
 <!-- dev:end -->
 
 ## Appearance
@@ -151,6 +153,47 @@ A GitHub token should grant only the read access required by the selected source
 
 
 <!-- docs:visual scenario=settings-log-timestamps type=image -->
+
+<!-- dev:start -->
+## Service Policies
+
+Use **Settings → Service Policies** to review configured and effective policies
+without opening each service page. The list includes disabled services and
+individual instances; saving a disabled service's policy does not enable or start it.
+
+1. Search for a service or instance and select its name.
+2. Under **Automatic updates**, choose **Notify only** or **Install updates**,
+   the check interval, and the daily start time where supported. The time uses
+   the controller's timezone, not the browser's timezone.
+3. Under **Automatic restart**, opt in that service. Leave restart overrides
+   unchecked to inherit defaults, or use **Use global defaults for this service**
+   to remove its explicit restart overrides.
+4. Change supported **Logging** fields if needed, then select
+   **Save selected service policies**. Check the result and any follow-up note.
+
+Saving applies only the edited policy fields. It does not install an update,
+enable a service, start or stop a process, change a source pin, or save unrelated
+temporary configuration edits. Logging changes may need a separate normal
+service restart. Pins and source-specific update restrictions remain in force.
+
+**Global auto-restart defaults** has a separate **Save global restart defaults**
+button. Its master switch and defaults apply only to opted-in services, without
+changing their selection or explicit overrides. An empty selection monitors
+nothing, even with the master switch on. These are not global auto-update defaults
+and do not automatically opt in future services or instances.
+
+If settings changed elsewhere, reload the current policies and review your
+draft again; a stale save is not applied automatically. If a policy was saved but
+rescheduling failed, use **Retry applying saved update schedule** after restoring
+the connection. That retry applies the saved schedule, not an immediate update.
+
+Older unsupported backends link to existing service-page controls. If support
+cannot be confirmed, retry loading instead of assuming a policy was saved.
+For individual operations, use [Auto-update](../features/auto-update.md) and
+[Auto-restart](../features/auto-restart.md).
+
+<!-- docs:visual scenario=settings-service-policies type=image -->
+<!-- dev:end -->
 
 ## Advanced
 

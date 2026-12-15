@@ -29,6 +29,14 @@ The frontend can reconnect while its own update runs. Wait for the final result 
 
 ## Set an update policy
 
+<!-- dev:start -->
+For a single overview across services and instances, use
+[Settings → Service Policies](../frontend/settings.md#service-policies).
+**Notify only** reports available updates; **Install updates** permits future
+scheduled installation. Saving a policy does not install anything immediately
+or enable a disabled service. The individual service controls below remain available.
+<!-- dev:end -->
+
 1. In **Tools → Updates**, enable **Scheduled update checks**.
 2. Under **When available**, choose **Show on dashboard** to review updates yourself, or **Install automatically** to allow scheduled installation and restarts.
 3. Choose **Start time** and **Interval (hours)**. Use a time when interruptions are acceptable.
@@ -532,6 +540,15 @@ Different services have specialized update handling:
 ### Dashboard update center
 
 Open **Updates** on the dashboard to check enabled services, select ordinary available updates, and follow sequential installs. A saved source target is marked **Review source** and needs its own service-page review.
+
+<!-- dev:start -->
+Use a row's **Review protection** to inspect downstream playback and retained
+incidents without starting an install. Installing selected updates still asks
+for any required protection choice separately for each service and attempt;
+deferring one leaves it pending and continues the remaining selection. See
+[dashboard protection review](../frontend/dashboard.md#review-protection-before-a-dashboard-update)
+for the available choices and limits.
+<!-- dev:end -->
 
 The panel retains in-app progress when closed. Frontend updates can briefly interrupt the loaded page during activation; reconnect and inspect the retained result. After any install, verify the service's health and logs.
 

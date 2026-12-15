@@ -8,6 +8,16 @@ icon: lucide/refresh-cw
 
 Auto-restart monitors explicitly selected services and retries a restart after repeated health failures. It is disabled by default. Use it for recoverable application failures; investigate repeated failures rather than raising the retry limit.
 
+<!-- dev:start -->
+Supporting builds also provide
+[Settings → Service Policies](../frontend/settings.md#service-policies), with all
+services and instances in one overview. Select a service, choose **Allow automatic
+restart for this service**, and use **Save selected service policies**. The
+separate global master switch must also be enabled. Saving global defaults does
+not opt in any service or erase its explicit overrides. Saving a policy does not
+restart a process; a disabled service's selection applies when it is started.
+<!-- dev:end -->
+
 ## Enable it for a service
 
 1. Open the service page and select **Tools → Auto-restart**.
