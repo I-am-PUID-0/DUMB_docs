@@ -1,11 +1,11 @@
 {
   "dev": {
-    "docs_hash": "c68591fa5baf57fe16e1d80db3694842cd7b0e717b6382a9c9a63dbc0ea2865d",
-    "docs_ref": "a55c232faecb3d33e389141cb6618bd11d027cb6",
-    "frontend_source": "a67115858adfc779675166a461a0209e843d062c",
+    "docs_hash": "bcbc70cfe8ce233b858cface6f6e527bb4e933114603b981f37941505127ba2b",
+    "docs_ref": "1c87377f96854cacc0b927ba7123dbf6dffa98a6",
+    "frontend_source": "e8fbe1d143e0a231da3d25ed2d2061434f3190a9",
     "frontend_version": "1.94.0",
     "label": "Development",
-    "source": "d6bbc4bb500f4f3b5402cd7c3638b26232acc77e",
+    "source": "0c0099af1503ecb1ce54a4232287dee1e0bd2f0a",
     "version": "2.27.0"
   },
   "prose_snapshots": [
@@ -239,6 +239,14 @@
       "frontend_source": "a67115858adfc779675166a461a0209e843d062c",
       "release_eligible": false,
       "source": "d6bbc4bb500f4f3b5402cd7c3638b26232acc77e",
+      "version": "2.27.0"
+    },
+    {
+      "docs_hash": "bcbc70cfe8ce233b858cface6f6e527bb4e933114603b981f37941505127ba2b",
+      "docs_ref": "1c87377f96854cacc0b927ba7123dbf6dffa98a6",
+      "frontend_source": "e8fbe1d143e0a231da3d25ed2d2061434f3190a9",
+      "release_eligible": false,
+      "source": "0c0099af1503ecb1ce54a4232287dee1e0bd2f0a",
       "version": "2.27.0"
     }
   ],
