@@ -11,13 +11,13 @@
       "catalog_sha256": "1f46fa01b678b3cfc0381b1b360d5d62f71c04fd1ff172038c1021d1a47ac62a",
       "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
       "frontend": {
-        "commit": "6346c9014797b3e42a1aca60b94cc752c68a8e2c",
+        "commit": "44acb78a3ff5492cf0580560e11036a4727df644",
         "ref": "dev",
         "repository": "https://github.com/nicocapalbo/dmbdb",
         "tag": null,
         "version": "1.94.0"
       },
-      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/1c1abea20d45-6346c9014797-f6f04444b076/manifest.json",
+      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/1c1abea20d45-44acb78a3ff5-9a5e9389d2cf/manifest.json",
       "plan": {
         "backend": {
           "commit": "1c1abea20d455d027f55781a155d1cfe1185840c",
@@ -249,7 +249,7 @@
         "channel": "dev",
         "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
         "frontend": {
-          "commit": "6346c9014797b3e42a1aca60b94cc752c68a8e2c",
+          "commit": "44acb78a3ff5492cf0580560e11036a4727df644",
           "ref": "dev",
           "repository": "https://github.com/nicocapalbo/dmbdb",
           "tag": null,
@@ -280,7 +280,7 @@
                 "dashboard",
                 "disabled-services"
               ],
-              "sha256": "ccb18aed0c2d9f7863b6c38cfb07bf4b5e7a07ffaf28c2d67d58cc28bcc7743c"
+              "sha256": "c8526024867519b7f0e4e97bd446b3f6be6ef9532788629e6a9b68f75eed7666"
             },
             {
               "path": "pages/login.vue",
@@ -480,7 +480,7 @@
             "version": "4.0.20.3014"
           }
         },
-        "plan_sha256": "fa5ac1ac925dc5535099f899f2d22a20e4d4098aa8604585d8f230511ba1f56c",
+        "plan_sha256": "6aafdaf02717a72df8aaffb6ca4e03acb1312e759964e9c55682538059a83a4c",
         "required_scenarios": [
           "dashboard",
           "service-controls",
@@ -599,8 +599,8 @@
           "installation_backup_zstd"
         ]
       },
-      "plan_sha256": "fa5ac1ac925dc5535099f899f2d22a20e4d4098aa8604585d8f230511ba1f56c",
-      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/1c1abea20d45-6346c9014797-f6f04444b076/manifest.json",
+      "plan_sha256": "6aafdaf02717a72df8aaffb6ca4e03acb1312e759964e9c55682538059a83a4c",
+      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/1c1abea20d45-44acb78a3ff5-9a5e9389d2cf/manifest.json",
       "tooling_sha256": "2e5956e520f7687896d2b0488e909919c31d87173db485411d7369e73445da5d"
     },
     "release": {
