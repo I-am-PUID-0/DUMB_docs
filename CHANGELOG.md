@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.26.25](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.24...1.26.25) (2026-12-15)
+
+
+### 📖 Documentation
+
+* **zilean:** explain SDK staging and override integrity ([3aaf4d4](https://github.com/I-am-PUID-0/DUMB_docs/commit/3aaf4d4300a9e770c4ec03c40f38d0f1d1982df0))
+
 ## [1.26.24](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.23...1.26.24) (2026-12-15)
 
 
