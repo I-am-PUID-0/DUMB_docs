@@ -121,6 +121,8 @@ Run focused transport/provenance regressions before an expensive capture:
 
 ```bash
 node --test "$runner_dir/capture.test.mjs"
+DUMB_DOCS_FRONTEND_ROOT="$capture_root/frontend" \
+  node --test "$runner_dir/utility-scenarios.browser.test.mjs"
 ```
 
 ## Package approved captures

@@ -4,7 +4,7 @@ import http from 'node:http'
 import { once } from 'node:events'
 import { test } from 'node:test'
 import { canonicalPlanHash, catalogHash, datasetHash, validatePlan, unavailableReason } from './capture-catalog.mjs'
-import { createFixture } from './fixture.mjs'
+import { createFixture, FIXED_TIME } from './fixture.mjs'
 import { utilityScenarios } from './utility-scenarios.mjs'
 
 const identity = version => ({ repository: 'https://github.com/example/project', ref: 'dev', version, commit: 'a'.repeat(40) })
@@ -26,6 +26,54 @@ const open = async (t, extra = {}) => {
 }
 const post = (fixture, pathname, body) => fetch(fixture.origin + pathname, {
   method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+})
+
+test('notice preference reads expose empty caller-scoped state through both proxy paths without accepting writes', async t => {
+  const fixture = await open(t, { plan: planFor({ capabilities: {
+    notice_preferences: true, notice_preferences_protocol: 1,
+  } }) })
+  const paths = ['/api/preferences/notices', '/preferences/notices']
+  for (const profile of ['standard', 'authenticated', ...utilityScenarios.map(row => row.profile)]) {
+    fixture.resetScenario(profile)
+    for (const pathname of paths) {
+      const response = await fetch(fixture.origin + pathname)
+      assert.equal(response.status, 200, profile + ': ' + pathname)
+      assert.equal(response.headers.get('cache-control'), 'no-store')
+      const snapshot = await response.json()
+      assert.deepEqual(snapshot, {
+        schema_version: 1, installation_id: null, principal_scope: profile === 'authenticated' ? 'account' : 'shared',
+        principal_id: '0'.repeat(64), server_time: Date.parse(FIXED_TIME) / 1000, revision: 0, records: [],
+      })
+    }
+  }
+  assert.deepEqual(fixture.state.unexpected, [])
+  assert.deepEqual(fixture.state.exampleOperations, [])
+  for (const pathname of paths) {
+    for (const method of ['PATCH', 'POST', 'PUT', 'DELETE']) {
+      const response = await fetch(fixture.origin + pathname, { method, headers: { 'content-type': 'application/json' }, body: '{}' })
+      assert.equal(response.status, 405, method + ': ' + pathname)
+      await response.arrayBuffer()
+    }
+    const unknown = await fetch(fixture.origin + pathname + '/unknown')
+    assert.equal(unknown.status, 405)
+    await unknown.arrayBuffer()
+  }
+  assert.equal(fixture.state.unexpected.length, 10)
+  assert.deepEqual(fixture.state.exampleOperations, [])
+})
+
+test('notice preference reads require the explicit supported source capability and protocol', async t => {
+  for (const capabilities of [{}, { notice_preferences: false, notice_preferences_protocol: 1 },
+    { notice_preferences: true }, { notice_preferences: true, notice_preferences_protocol: 2 }]) {
+    const fixture = await open(t, { plan: planFor({ capabilities }) })
+    for (const pathname of ['/api/preferences/notices', '/preferences/notices']) {
+      const response = await fetch(fixture.origin + pathname)
+      assert.equal(response.status, 405)
+      await response.arrayBuffer()
+    }
+    assert.equal(fixture.state.unexpected.length, 2)
+    assert.deepEqual(fixture.state.exampleOperations, [])
+  }
 })
 
 test('shared service polls stay read-only and valid across specialist panels', async t => {

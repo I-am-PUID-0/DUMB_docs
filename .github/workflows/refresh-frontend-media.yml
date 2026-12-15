@@ -147,7 +147,9 @@ jobs:
       - name: Install media encoders
         run: sudo apt-get update && sudo apt-get install --yes imagemagick ffmpeg
       - name: Test source-plan, fixture and measurement contracts
-        run: node --test scripts/frontend-visuals/capture.test.mjs
+        run: |
+          node --test scripts/frontend-visuals/capture.test.mjs
+          DUMB_DOCS_FRONTEND_ROOT=sources/frontend node --test scripts/frontend-visuals/utility-scenarios.browser.test.mjs
       - name: Capture real frontend screens with isolated example responses
         run: |
           set -euo pipefail

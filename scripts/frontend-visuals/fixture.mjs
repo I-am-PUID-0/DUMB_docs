@@ -248,7 +248,7 @@ export async function createFixture({ WebSocketServer, WebSocket, plan, metricsT
         response.end(method === 'HEAD' ? undefined : Buffer.from(await result.arrayBuffer()))
         return
       }
-      const prefix = /^\/(auth|process|config|logs|metrics|health|notifications|ai|integrations)(?:\/|$)/
+      const prefix = /^\/(auth|process|config|logs|metrics|health|notifications|preferences|ai|integrations)(?:\/|$)/
       path = prefix.test(url.pathname) ? '/api' + url.pathname : url.pathname
       const call = { method, path }
       state.calls.push(call)
@@ -286,6 +286,12 @@ export async function createFixture({ WebSocketServer, WebSocket, plan, metricsT
       if (get && path === '/api/auth/users') return send({ users: [{ username: 'example', disabled: false }] })
       if (get && path === '/api/auth/provider') return send({ mode: 'local', oidc: { enabled: false } })
       if (get && path === '/api/process/capabilities') return send(capabilities)
+      // An uninitialized, caller-scoped notice snapshot is a read-only GET.
+      // No installation ID, persisted choice or write operation is invented.
+      if (get && path === '/api/preferences/notices' && capabilities.notice_preferences === true
+        && capabilities.notice_preferences_protocol === 1) return send({ schema_version: 1,
+        installation_id: null, principal_scope: profile === 'authenticated' ? 'account' : 'shared',
+        principal_id: '0'.repeat(64), server_time: Math.floor(Date.parse(FIXED_TIME) / 1000), revision: 0, records: [] })
       // Source-shaped idle poll responses. No migration, backup or repair job
       // has run in this example; unknown routes and every operational write
       // outside the scoped in-memory onboarding simulation still fail closed.

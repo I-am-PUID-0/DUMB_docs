@@ -55,11 +55,15 @@ export async function runUtilityScenario({ page, scenario, ui }) {
       await page.getByRole('heading', { name: /InfiniDysk rclone streaming optimizer/ }).waitFor()
       await page.getByPlaceholder('Filter available media paths', { exact: true }).waitFor()
       return
-    case 'infinidysk-v2-install':
+    case 'infinidysk-v2-install': {
       await ui.serviceTool(page, 'InfiniDysk 2 migration')
-      await page.getByRole('dialog', { name: 'InfiniDysk 2 migration', exact: true }).waitFor()
-      await page.getByText('Fresh installation:', { exact: false }).first().waitFor()
+      // Older frontends share the migration title; newer ones name fresh mode
+      // explicitly. Both must show the fresh-install evidence inside the panel.
+      const panel = page.getByRole('dialog', { name: /^InfiniDysk 2 (?:installation|migration)$/ })
+      await panel.waitFor()
+      await panel.getByText('Fresh installation:', { exact: false }).first().waitFor()
       return
+    }
     case 'infinidysk-namespace-migration': {
       const review = page.getByRole('button', { name: 'Review migration', exact: true })
       const manual = page.getByRole('button', { name: 'InfiniDysk namespace migration', exact: true })
