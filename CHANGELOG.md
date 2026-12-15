@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.26.29](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.28...1.26.29) (2026-12-15)
+
+
+### 📖 Documentation
+
+* document managed Cleanuparr and guarded migrations ([35b6919](https://github.com/I-am-PUID-0/DUMB_docs/commit/35b6919f48a825bfe64e00117db78b11d96aef54))
+
 ## [1.26.28](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.27...1.26.28) (2026-12-15)
 
 
