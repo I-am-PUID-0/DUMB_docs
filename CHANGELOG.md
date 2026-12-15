@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.26.31](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.30...1.26.31) (2026-12-15)
+
+
+### 📖 Documentation
+
+* align startup readiness with dashboard controls ([7963cc8](https://github.com/I-am-PUID-0/DUMB_docs/commit/7963cc8838cab91cb18eeb1f8f049f868a201e99))
+
 ## [1.26.30](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.29...1.26.30) (2026-12-15)
 
 
