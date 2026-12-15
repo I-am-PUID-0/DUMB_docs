@@ -114,14 +114,14 @@ a new notice.
 <!-- dev:start -->
 **Recovered startup history** has a separate server-saved choice in this same
 section. After all expected services have a fresh, confirmed ready result, use
-**Dismiss recovered notice** in the startup banner to collapse its historical
-failure details. Choose **Show recovered startup history again** here to restore
-them. This follows your account, or the shared profile when authentication is
+**Dismiss recovered notice** to hide the entire recovered startup banner.
+Choose **Show recovered startup history again** here to restore the banner.
+This follows your account, or the shared profile when authentication is
 disabled; it never deletes boot failures, changes container health or hides
 active, recovery-required, stale or unconfirmed readiness. See
 [Startup lifecycle](../features/startup-lifecycle.md#recheck-readiness-without-restarting-services)
-for the non-restarting **Recheck readiness** action. These startup-history controls
-have no browser-only fallback on older backends.
+for the non-restarting **Recheck readiness** action in the dashboard toolbar.
+These startup-history controls have no browser-only fallback on older backends.
 <!-- dev:end -->
 
 Older unsupported backends keep clearly labeled **browser-only** choices. If a

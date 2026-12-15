@@ -119,8 +119,9 @@ cleared merely because application readiness checks turn green.
 <!-- dev:start -->
 ### Recheck readiness without restarting services
 
+After a clean, successful startup, the progress banner disappears automatically.
 On supporting builds, sign in if authentication is enabled and choose
-**Recheck readiness** in the startup banner. DUMB checks current readiness in
+**Recheck readiness** in the dashboard toolbar. DUMB checks current readiness in
 the background and reports the result without blocking the dashboard. This
 does **not** start, restart or install services, rerun startup, or erase the
 original boot failures. Correct a service's reported problem separately before
@@ -134,15 +135,15 @@ indicator. A recovery hold or an active readiness failure still needs attention.
 ### Dismiss recovered startup history
 
 When every expected service has a fresh, confirmed ready result, **Dismiss
-recovered notice** can collapse that recovered boot event's details. The choice
+recovered notice** hides the entire recovered startup banner. The choice
 is saved on the server for your DUMB account across browsers; with authentication
 disabled, it belongs to the shared operator profile. It does not delete failure
 history, resolve recovery or change container health.
 
-Choose **Show startup history** in the banner, or open **Settings → Notifications
-→ In-app notices → Recovered startup history**, to show it again. Active errors,
-installation or migration recovery, and stale or unconfirmed readiness cannot
-be hidden by a saved dismissal. A different boot event needs its own review.
+Open **Settings → Notifications → In-app notices → Recovered startup history**
+and choose **Show recovered startup history again** to restore the banner.
+Active errors, installation or migration recovery, and stale or unconfirmed
+readiness cannot be hidden by a saved dismissal. A different boot event needs its own review.
 Older builds without these capabilities retain their existing startup display.
 <!-- dev:end -->
 
