@@ -310,13 +310,16 @@ test('capture readiness uses each requesting document clock across long recordin
         wallStart = Date.now() / 1000
         const response = await fetch(fixture.origin + '/api/process/startup-status')
         original = await response.json()
-        return { status: () => response.status, json: async () => original }
+        return { status: () => response.status, json: async () => original,
+          headers: () => ({ ...Object.fromEntries(response.headers), 'content-length': '99999', 'content-encoding': 'gzip', 'transfer-encoding': 'chunked' }) }
       },
       fulfill: async options => { fulfilled = options },
     }
     assert.equal(await fulfillCaptureStartupReadiness(route, { origin: fixture.origin, capabilities }), true)
     assert.equal(fulfilled.json.current_readiness.checked_at, now / 1000, 'Proof matches ExampleDate even after 30 seconds or a document-clock reset')
     assert.deepEqual(fulfilled.json, { ...original, current_readiness: { ...original.current_readiness, checked_at: now / 1000 } })
+    for (const header of ['content-length', 'content-encoding', 'transfer-encoding']) assert.equal(Object.hasOwn(fulfilled.headers, header), false, 'Rewritten JSON must not inherit stale body framing')
+    assert.equal(fulfilled.headers['cache-control'], 'no-store')
     assert.ok(original.current_readiness.checked_at >= wallStart && original.current_readiness.checked_at <= Date.now() / 1000, 'The ordinary API fixture still uses its own wall clock')
     assert.equal(fulfilled.json.startup_history_dismissible, true)
   }

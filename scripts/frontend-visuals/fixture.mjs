@@ -32,7 +32,9 @@ export async function fulfillCaptureStartupReadiness(route, { origin, capabiliti
   }
   const now = await request.frame().evaluate(() => Date.now())
   if (!Number.isSafeInteger(now) || now <= 0) throw new Error('The capture document clock is unavailable.')
-  await route.fulfill({ response, json: { ...snapshot, current_readiness: { ...snapshot.current_readiness, checked_at: now / 1000 } } })
+  const headers = Object.fromEntries(Object.entries(response.headers())
+    .filter(([name]) => !['content-length', 'content-encoding', 'transfer-encoding'].includes(name.toLowerCase())))
+  await route.fulfill({ response, headers, json: { ...snapshot, current_readiness: { ...snapshot.current_readiness, checked_at: now / 1000 } } })
   return true
 }
 
