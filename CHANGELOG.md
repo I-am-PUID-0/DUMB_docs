@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.26.33](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.32...1.26.33) (2026-12-15)
+
+
+### 📖 Documentation
+
+* clarify direct Cleanuparr migration and visibility controls ([192da46](https://github.com/I-am-PUID-0/DUMB_docs/commit/192da464c0977faf1b5531ee1bc5ce47c18a686f))
+
 ## [1.26.32](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.31...1.26.32) (2026-12-15)
 
 
