@@ -152,6 +152,14 @@ checks prevent controller activation. Controller rollback does not undo native
 package changes or changes to pgAdmin's separate environment.
 
 <!-- dev:start -->
+!!! note "Native Cleanuparr"
+
+    Cleanuparr runs as a native DUMB-managed process, without Docker inside the LXC. Official release installations are self-contained. Branch and commit selections build immutable source using private Node.js and .NET build tools; they do not replace the Node.js runtime used by the DUMB dashboard. Allow additional download time and disk space for source builds.
+
+    Each instance keeps its program under `/opt/cleanuparr/<instance>` and its persistent state under `/cleanuparr/<instance>`. Existing NeutArr instances are retained until an explicit reviewed migration. See the [Cleanuparr guide](../services/core/cleanuparr.md) for setup, native sign-in and PostgreSQL migration.
+
+    The existing fresh-install and updater prerequisites cover this integration; no additional native-helper package step is required. Native ARM64 process and source-build checks are separate from full LXC fresh-install, update and restore qualification.
+
 !!! note "Optional Chaptarr conversion tooling"
 
     The matching development helper prepares Chaptarr's bundled MP3-to-M4B tools and required PHP extensions on fresh installations and updates, including when the selected controller is already current. Selecting a newer controller branch alone does not apply this helper-side dependency change. Use the matching helper revision, then follow the [Chaptarr conversion guide](../services/optional/chaptarr.md#optional-mp3-to-m4b-conversion) for deliberate profile opt-in and a small-copy test.

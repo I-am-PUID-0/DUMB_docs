@@ -65,6 +65,9 @@ Follow the [setup checklist](../features/setup-checklist.md) after starting your
 <!-- dev:end -->
 | [Sonarr](core/sonarr.md), [Radarr](core/radarr.md), [Lidarr](core/lidarr.md), [Whisparr](core/whisparr.md) | TV, movies, music, and adult media automation |
 | [Prowlarr](core/prowlarr.md) | Indexer management and Arr synchronization |
+<!-- dev:start -->
+| [Cleanuparr](core/cleanuparr.md) | Selected Arr searches, download cleanup and opt-in NeutArr transition |
+<!-- dev:end -->
 | [NeutArr](core/neutarr.md) | Scheduled backlog and upgrade searches |
 | [Profilarr](core/profilarr.md) | Sonarr/Radarr profiles and custom formats |
 | [Seerr](core/seerr.md) | Requests and discovery |

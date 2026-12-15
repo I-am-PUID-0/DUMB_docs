@@ -45,6 +45,9 @@ Several core services can run together. Check shared paths, provider connection 
 | [Lidarr](lidarr.md)                 | Music automation and organization                     |                                   | Prowlarr, Decypharr, InfiniDysk, AltMount  |
 | [Prowlarr](prowlarr.md)             | Indexer manager for Arrs                              |                                   | Sonarr, Radarr, Lidarr, Whisparr |
 | [Whisparr](whisparr.md)             | Adult content automation and organization             |                                   | Prowlarr, Decypharr, InfiniDysk, AltMount  |
+<!-- dev:start -->
+| [Cleanuparr](cleanuparr.md) | Missing/upgrade searches and download cleanup with optional NeutArr migration | Selected Arrs and supported clients | Sonarr, Radarr, Lidarr, Chaptarr, Whisparr |
+<!-- dev:end -->
 | [NeutArr](neutarr.md)               | Continuous backlog searches for Arr instances         |                                   | Sonarr, Radarr, Lidarr, Whisparr |
 | [Profilarr](profilarr.md)           | Profiles and formats manager for Sonarr/Radarr         |                                   | Sonarr, Radarr |
 

@@ -84,6 +84,7 @@ nav:
     - Lidarr: services/core/lidarr.md
     - Prowlarr: services/core/prowlarr.md
     - Whisparr: services/core/whisparr.md
+    - Cleanuparr: services/core/cleanuparr.md
     - NeutArr: services/core/neutarr.md
     - Profilarr: services/core/profilarr.md
   - Dependent:

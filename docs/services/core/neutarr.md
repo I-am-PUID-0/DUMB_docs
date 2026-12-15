@@ -6,6 +6,10 @@ icon: lucide/radar
 
 # NeutArr
 
+<!-- dev:start -->
+New onboarding offers [Cleanuparr](cleanuparr.md) instead. Existing NeutArr instances remain supported and unchanged. To move one deliberately, use **Move this NeutArr instance to Cleanuparr** on its service page; preview, preparation and cutover are separate, and the original configuration/history are retained. See [the migration steps](cleanuparr.md#move-an-existing-neutarr-instance).
+<!-- dev:end -->
+
 NeutArr schedules missing-content and upgrade searches in selected Radarr, Sonarr, Lidarr, and Whisparr instances. It is disabled by default. Review targets, schedules, and limits before enabling searches against your indexers.
 
 <!-- visual:service-flow -->
@@ -27,7 +31,7 @@ flowchart TD
 
 ## First start
 
-1. Select **NeutArr** during onboarding and opt in only the Arr instances you want it to search. For an existing Arr instance, open its **DUMB Config**, enable `use_neutarr` and **Save to File**.
+1. On backends that offer NeutArr, select **NeutArr** during onboarding and opt in only the Arr instances you want it to search. For an existing Arr instance, open its **DUMB Config**, enable `use_neutarr` and **Save to File**.
 2. Open the NeutArr service card. On **DUMB Config**, use **Start** if stopped, then select **Embedded UI**.
 3. Review the discovered Arr connections and quality profiles in NeutArr. Do not activate a schedule until the intended applications are connected and unexpected targets are excluded.
 4. Choose conservative search intervals and limits. These searches use your indexers and provider allowances; a running service does not mean you need to enable every search type.

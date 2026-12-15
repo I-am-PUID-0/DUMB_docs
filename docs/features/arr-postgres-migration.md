@@ -31,6 +31,7 @@ provider switch when an existing main SQLite database is present.
 | Prowlarr | `prowlarr.db`, optional `logs.db` | Per-instance main/log databases | Upstream guide calls migration unsupported |
 | Whisparr | `whisparr.db`, optional `logs.db` | Per-instance main/log databases | Follow the same guarded rehearsal and validation rules |
 <!-- dev:start -->
+| Cleanuparr | Required `cleanuparr.db`, `events.db` and `users.db` | One per-instance database with `data`, `events` and `users` schemas | Mandatory all-store rehearsal; native migration runs on copies; an existing target is never reset |
 | Chaptarr | Active `chaptarr.db`/`readarr.db`/`audioarr.db`, required existing `cache.db`, optional `logs.db` | Separate main/log/cache databases | Explicit backend support required; `staging.db` stays local SQLite and its cold state is retained for rollback |
 <!-- dev:end -->
 | Bazarr | `/bazarr/data/db/bazarr.db` | `bazarr` by default | The SQLite database must have been upgraded by Bazarr 1.1.5 or newer; timestamp columns require type conversion |
@@ -383,3 +384,11 @@ and other local state are protected alongside the PostgreSQL logical backup.
 - [Seerr database configuration and migration](https://docs.seerr.dev/extending-seerr/database-config/)
 - [InfiniDysk PostgreSQL guide](https://github.com/infinidysk/infinidysk/blob/main/docs/operations/postgresql.md)
 - [InfiniDysk native migration tracking issue #1012](https://github.com/infinidysk/infinidysk/issues/1012)
+
+<!-- dev:start -->
+## Cleanuparr three-store scope
+
+Cleanuparr moves application settings (`cleanuparr.db`), event history (`events.db`) and authentication (`users.db`) together into one PostgreSQL database with `data`, `events` and `users` schemas. Preflight must identify all three stores and the exact target. Rehearse first; changing the runtime, source or target requires another rehearsal. The guarded adapter runs the native migrator on copies and refuses an existing destination instead of resetting it.
+
+The dashboard requires an explicit backend scope capability before offering this operation. There is no option to discard events or user accounts. For a fresh installation only, `postgres_enabled` can select PostgreSQL directly; existing SQLite state requires the migration workflow. See [the Cleanuparr service guide](../services/core/cleanuparr.md#postgresql).
+<!-- dev:end -->

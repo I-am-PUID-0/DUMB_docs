@@ -72,6 +72,9 @@ This listener has its own exposure and authentication requirements. Enabling DUM
 | Clyde | `/service/ui/cli_debrid` | 5000 |
 | CLI Battery (legacy standalone layouts only) | `/service/ui/cli_battery` | 5001 |
 | InfiniDysk | `/service/ui/infinidysk` | 3000 |
+<!-- dev:start -->
+| Cleanuparr (instance) | `/service/ui/cleanuparr_<instance>` | 11011 |
+<!-- dev:end -->
 | NeutArr (instance) | `/service/ui/neutarr_<instance>` | 9705 |
 | Authelia | `/service/ui/authelia` | 9091 |
 | Traefik Dashboard | `/service/ui/traefik` | 18081 |

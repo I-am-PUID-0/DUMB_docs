@@ -278,3 +278,11 @@ installed program files.
 <!-- dev:end -->
 
 <!-- docs:visual scenario=onboarding-error type=image -->
+
+<!-- dev:start -->
+## Cleanuparr and existing NeutArr installations
+
+Current supported backends offer [Cleanuparr](../services/core/cleanuparr.md) for new backlog/upgrade automation and download cleanup. Guided recommendations set `use_cleanuparr` only for their selected Arr targets and can keep Debrid and Usenet automation instances separate. Review search and cleanup policy after connections are prepared; selecting a service does not authorize every removal rule.
+
+Existing NeutArr instances are not replaced automatically. Use their service-page migration preview, prepare a paused target, then explicitly review and switch. A newer dashboard connected to an older backend keeps its advertised NeutArr onboarding contract rather than submitting unsupported Cleanuparr settings.
+<!-- dev:end -->
