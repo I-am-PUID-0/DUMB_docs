@@ -49,15 +49,24 @@ Failed-import handling uses strikes and the check interval, not an exact file-ag
 
 ## Move an existing NeutArr instance
 
-Open the existing NeutArr service page and expand **Move this NeutArr instance to Cleanuparr**. The option appears only when the backend supports the guarded transition.
+Open the existing NeutArr service page, select **Open Cleanuparr migration**, and expand **Move this NeutArr instance to Cleanuparr**. The option appears only when the backend supports the guarded transition.
 
-1. Choose the exact source and target instances and select **Preview migration**. Preview is read-only.
-2. Review selected Arr mappings and unmatched settings. Independent search intervals, custom schedules, processed/search history and Swaparr strike history are not assumed to have identical Cleanuparr meanings.
-3. Select **Prepare paused Cleanuparr instance**. NeutArr keeps running; the target's jobs remain paused and its cleanup is not activated.
-4. Compare the displayed source and proposed Seeker settings, and use **Open prepared Cleanuparr in a new tab** to review its native account and policy. Explicitly confirm and select **Switch to Cleanuparr**. DUMB verifies the target before stopping only the selected NeutArr instance and switching its selected automation links. Reviewed Seeker searching can then run; **cleanup jobs stay disabled** until you enable them deliberately in Cleanuparr.
-5. Inspect the target and retain the source data. Reopening the section resumes its saved transition; **Resume saved migration** can retrieve it explicitly without repeating preparation. **Restore NeutArr automation** uses the saved transition to restore the original selection and pause replacement automation without deleting either application's state.
+**You do not need to enable Cleanuparr or complete onboarding first.** The source dropdown defaults to the NeutArr instance whose service page you opened. You can select another existing source if needed. The replacement defaults to the **same instance name**. Expand the optional choices to change its name before preview, or deliberately review reuse of an existing paused Cleanuparr instance.
+
+1. Check the selected source and proposed Cleanuparr name, then select **Preview migration**. Preview is read-only: it shows the proposed replacement without creating or starting it.
+2. Review the selected Arr mappings and unmatched settings. The proposed new replacement inherits the source's core-service assignments, including separate Debrid or Usenet associations. NeutArr history, processed IDs and Swaparr strikes remain with NeutArr. Search counts, independent missing/upgrade intervals and custom schedules are **not** copied as if they had identical Cleanuparr meanings.
+3. Select **Create and prepare paused Cleanuparr**. DUMB creates and prepares the named replacement with its own runtime, state directory and port; a separate onboarding step is not required. Existing unrelated instances and storage are not overwritten. **The selected NeutArr keeps running**, while the prepared target's jobs remain paused and its cleanup is not activated. Preparation continues in the backend if you close the panel or return later.
+4. Compare the displayed source and proposed Seeker settings, and use **Open prepared Cleanuparr in a new tab** to review its native account and policy. Preparing the target does not switch your automation.
+5. Explicitly confirm and select **Switch to Cleanuparr**. DUMB verifies the target before stopping only the selected NeutArr instance and switching its selected automation links. Reviewed Seeker searching can then run; **cleanup jobs stay disabled** until you enable them deliberately in Cleanuparr.
+6. Inspect the target and retain the source data. Reopening the migration tool retrieves its saved transition; use **Refresh saved migration status** if needed instead of starting another preparation. **Restore NeutArr automation** uses the saved transition to restore the original selection and pause replacement automation without deleting either application's state.
 
 If settings change after preview, obtain a fresh preview instead of applying a stale plan. Do not run both applications' searches or cleanup rules against the same targets unintentionally. Rollback restores automation configuration; it cannot undo downloads, removals or other actions already performed by external applications.
+
+### Hide the offer without losing the migration
+
+Use **Hide migration tool** to select a temporary duration or permanent dismissal for that NeutArr instance. The saved choice follows your account across browsers. **Dismissal is not cancellation:** it does not stop either service, remove a prepared target or discard a saved transition.
+
+**Open Cleanuparr migration** remains available on the NeutArr service page after either dismissal. Active or interrupted work instead offers **Open migration progress / recovery**. A paused preparation or a transition needing recovery remains accessible so you can resume or restore NeutArr automation; hiding the offer is not a substitute for either action. Use **Show this invitation again**, or **Settings → Notifications → In-app notices**, to restore automatic offers.
 
 ## PostgreSQL
 
