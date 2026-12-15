@@ -2,7 +2,7 @@
   "channels": {
     "dev": {
       "backend": {
-        "commit": "98a2ffcb0056855c682429518da8c18c8207103f",
+        "commit": "11aa6c432be4d6bf6014819f5481fb9d0a2e3981",
         "ref": "dev",
         "repository": "https://github.com/I-am-PUID-0/DUMB",
         "tag": null,
@@ -17,10 +17,10 @@
         "tag": null,
         "version": "1.94.0"
       },
-      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/98a2ffcb0056-12fd1bdaf08d-289b9dc226bb/manifest.json",
+      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/11aa6c432be4-12fd1bdaf08d-6f8fdadb1774/manifest.json",
       "plan": {
         "backend": {
-          "commit": "98a2ffcb0056855c682429518da8c18c8207103f",
+          "commit": "11aa6c432be4d6bf6014819f5481fb9d0a2e3981",
           "ref": "dev",
           "repository": "https://github.com/I-am-PUID-0/DUMB",
           "tag": null,
@@ -467,7 +467,7 @@
             "version": "4.0.20.3014"
           }
         },
-        "plan_sha256": "d1d4b116f984ff2a0b586aadd7fc03e50f983b26a4881d6002bb7ff555926e3d",
+        "plan_sha256": "7e8da8ce23634cef36474f7c2a5b0743ed30636df65c422badb0ede389cfbaaa",
         "required_scenarios": [
           "dashboard",
           "service-controls",
@@ -586,8 +586,8 @@
           "installation_backup_zstd"
         ]
       },
-      "plan_sha256": "d1d4b116f984ff2a0b586aadd7fc03e50f983b26a4881d6002bb7ff555926e3d",
-      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/98a2ffcb0056-12fd1bdaf08d-289b9dc226bb/manifest.json",
+      "plan_sha256": "7e8da8ce23634cef36474f7c2a5b0743ed30636df65c422badb0ede389cfbaaa",
+      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/11aa6c432be4-12fd1bdaf08d-6f8fdadb1774/manifest.json",
       "tooling_sha256": "a1abac0dd6859742f42f73f5ae7be09621d337daa7b22db4b58815058d30866d"
     },
     "release": {
