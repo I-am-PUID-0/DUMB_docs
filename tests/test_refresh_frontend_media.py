@@ -408,6 +408,69 @@ class MediaRefreshTests(unittest.TestCase):
         with self.assertRaisesRegex(media.SyncError, "gained content"):
             media.frontend_inventory(frontend, catalog)
 
+    def service_policy_plan(self, *, frontend_new, capabilities, protocol_expression=None):
+        backend = self.root / "policy-backend"
+        (backend / "api/routers").mkdir(parents=True, exist_ok=True)
+        source = repr(capabilities)
+        if protocol_expression is not None:
+            source = '{"service_policies": True, "service_policies_protocol": ' + protocol_expression + '}'
+        (backend / "api/routers/process.py").write_text("async def get_capabilities():\n    return " + source + "\n")
+        frontend = self.root / "policy-frontend"
+        (frontend / "pages").mkdir(parents=True, exist_ok=True)
+        files = ["components/ServicePoliciesPanel.vue", "helper/servicePolicies.js", "services/servicePolicies.js"]
+        for filename in files:
+            path = frontend / filename
+            path.parent.mkdir(parents=True, exist_ok=True)
+            if frontend_new:
+                path.write_text("// Synthetic source-presence fixture")
+            else:
+                path.unlink(missing_ok=True)
+        (frontend / "pages/settings.vue").write_text(
+            '<SettingsSection section-id="service-policies" />' if frontend_new else '<template>Existing settings</template>'
+        )
+        scenario = {"id": "settings-service-policies", "route": "/settings#service-policies",
+                    "settings_section": "service-policies", "settings_source": "pages/settings.vue",
+                    "required_frontend_files": files, "required_capabilities": ["service_policies"],
+                    "required_protocols": {"service_policies_protocol": 1}, "kinds": ["image"]}
+        media.dump(self.tools / "capture-catalog.json", {"schema_version": 1, "scenarios": [scenario]})
+        pair = {**media.fingerprints(self.root),
+                "frontend": {"commit": FRONT, "version": "1.100.0", "ref": "dev", "repository": "https://github.com/example/frontend"},
+                "backend": {"commit": SHA, "version": "2.28.0", "ref": "dev", "repository": "https://github.com/example/backend"}}
+        with patch.object(media, "check_tree"):
+            return media.make_plan(self.root, {"channels": {"dev": pair}}, "dev", backend, frontend)
+
+    def test_service_policy_plan_covers_old_and_new_source_combinations(self):
+        for frontend_new in (False, True):
+            for backend_new in (False, True):
+                with self.subTest(frontend_new=frontend_new, backend_new=backend_new):
+                    capabilities = {"service_policies": True, "service_policies_protocol": 1} if backend_new else {}
+                    plan = self.service_policy_plan(frontend_new=frontend_new, capabilities=capabilities)
+                    self.assertEqual(frontend_new and backend_new, "settings-service-policies" in plan["required_scenarios"])
+                    self.assertEqual(not frontend_new, "settings-service-policies" in plan["frontend_unavailable_scenarios"])
+                    if frontend_new:
+                        self.assertEqual(["settings-service-policies"], plan["frontend_inventory"]["settings_sections"][0]["scenarios"])
+
+    def test_service_policy_plan_requires_exact_protocol_and_unresolved_is_not_absence(self):
+        for value in (None, False, True, "1", 2):
+            with self.subTest(protocol=value):
+                plan = self.service_policy_plan(frontend_new=True, capabilities={"service_policies": True, "service_policies_protocol": value})
+                self.assertNotIn("settings-service-policies", plan["required_scenarios"])
+        for frontend_new in (False, True):
+            with self.subTest(frontend_new=frontend_new):
+                with self.assertRaisesRegex(media.SyncError, "unresolved"):
+                    self.service_policy_plan(frontend_new=frontend_new, capabilities={}, protocol_expression="runtime_only()")
+
+    def test_service_policy_literal_section_needs_catalog_even_before_backend_support(self):
+        frontend = self.root / "new-settings-source"
+        (frontend / "pages").mkdir(parents=True)
+        for quote in ('"', "'"):
+            (frontend / "pages/settings.vue").write_text(f"<SettingsSection section-id={quote}service-policies{quote} />")
+            catalog = {"scenarios": [{"id": "settings-overview", "route": "/settings"}]}
+            with self.assertRaisesRegex(media.SyncError, "uncatalogued Settings section"):
+                media.frontend_inventory(frontend, catalog)
+            catalog["scenarios"].append({"id": "settings-service-policies", "route": "/settings#service-policies", "settings_section": "service-policies"})
+            self.assertEqual("service-policies", media.frontend_inventory(frontend, catalog)["settings_sections"][0]["id"])
+
     def test_dynamic_service_route_and_component_settings_are_inventoried(self):
         frontend = self.root / "frontend-source"
         (frontend / "pages/services/[serviceId]").mkdir(parents=True)

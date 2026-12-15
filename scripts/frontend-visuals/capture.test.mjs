@@ -3,8 +3,8 @@ import { EventEmitter } from 'node:events'
 import http from 'node:http'
 import { once } from 'node:events'
 import { test } from 'node:test'
-import { canonicalPlanHash, catalogHash, datasetHash, validatePlan, unavailableReason } from './capture-catalog.mjs'
-import { createFixture, FIXED_TIME } from './fixture.mjs'
+import { canonicalPlanHash, catalogHash, datasetHash, validatePlan, unavailableReason, settingsSourceHasSection, scenarioById } from './capture-catalog.mjs'
+import { createFixture, FIXED_TIME, servicePolicyExampleSnapshot } from './fixture.mjs'
 import { utilityScenarios } from './utility-scenarios.mjs'
 
 const identity = version => ({ repository: 'https://github.com/example/project', ref: 'dev', version, commit: 'a'.repeat(40) })
@@ -26,6 +26,81 @@ const open = async (t, extra = {}) => {
 }
 const post = (fixture, pathname, body) => fetch(fixture.origin + pathname, {
   method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+})
+
+test('service policy capture is source and exact protocol gated with literal section coverage', () => {
+  const scenario = scenarioById.get('settings-service-policies')
+  assert.equal(scenario.route, '/settings#service-policies')
+  assert.equal(scenario.settings_section, 'service-policies')
+  assert.deepEqual(scenario.required_capabilities, ['service_policies'])
+  assert.deepEqual(scenario.required_protocols, { service_policies_protocol: 1 })
+  assert.ok(scenario.required_frontend_files.includes('components/ServicePoliciesPanel.vue'))
+  assert.ok(scenario.required_frontend_files.includes('helper/servicePolicies.js'))
+  assert.ok(scenario.required_frontend_files.includes('services/servicePolicies.js'))
+  for (const source of [`<SettingsSection section-id="service-policies" />`, `<SettingsSection section-id='service-policies' />`]) {
+    assert.equal(settingsSourceHasSection(source, 'service-policies'), true)
+  }
+  assert.equal(settingsSourceHasSection('<SettingsSection section-id="advanced" />', 'service-policies'), false)
+  assert.equal(settingsSourceHasSection('<SettingsSection :section-id="service-policies" />', 'service-policies'), false)
+  assert.equal(unavailableReason(scenario, planFor({ capabilities: { service_policies: true, service_policies_protocol: 1 } })), null)
+  for (const capabilities of [{}, { service_policies: false, service_policies_protocol: 1 }, { service_policies: true },
+    { service_policies: true, service_policies_protocol: true }, { service_policies: true, service_policies_protocol: '1' },
+    { service_policies: true, service_policies_protocol: 2 }]) {
+    assert.ok(unavailableReason(scenario, planFor({ capabilities })))
+  }
+})
+
+test('policy snapshot contains all forty public service projections without arbitrary configuration', () => {
+  const snapshot = servicePolicyExampleSnapshot(planFor({ private_configuration: 'DO-NOT-RETURN-THIS' }))
+  assert.equal(snapshot.protocol, 1)
+  assert.match(snapshot.context_id, /^[a-f0-9]{64}$/)
+  assert.equal(snapshot.services.length, 40)
+  assert.equal(new Set(snapshot.services.map(row => row.process_name)).size, 40)
+  assert.equal(snapshot.services.filter(row => row.support.auto_update).length, 34)
+  assert.equal(snapshot.services.filter(row => row.instance_name !== null).length, 10)
+  assert.equal(snapshot.services.find(row => row.config_key === 'dumb_api_service').support.auto_restart, false)
+  assert.equal(snapshot.services.find(row => row.config_key === 'sonarr').instance_name, 'Default')
+  assert.ok(snapshot.services.some(row => row.enabled) && snapshot.services.some(row => !row.enabled))
+  assert.equal(snapshot.defaults.values.enabled, false)
+  for (const row of snapshot.services) {
+    assert.match(row.revision, /^[a-f0-9]{64}$/)
+    assert.deepEqual(Object.keys(row).sort(), ['config_key', 'constraints', 'enabled', 'instance_name', 'label', 'policies', 'process_name', 'revision', 'support'])
+    assert.ok(!Object.hasOwn(row, 'config') && !Object.hasOwn(row, 'env') && !Object.hasOwn(row, 'command'))
+    assert.equal(row.policies.auto_restart.effective.enabled, false)
+  }
+  assert.ok(!JSON.stringify(snapshot).includes('DO-NOT-RETURN-THIS'))
+  snapshot.services[0].label = 'mutated caller copy'
+  assert.equal(servicePolicyExampleSnapshot(planFor()).services[0].label, 'DUMB API')
+})
+
+test('policy fixture is read-only through both proxy aliases and requires source protocol support', async t => {
+  const supported = { service_policies: true, service_policies_protocol: 1 }
+  const fixture = await open(t, { plan: planFor({ capabilities: supported }) })
+  for (const path of ['/api/config/service-policies', '/config/service-policies']) {
+    const response = await fetch(fixture.origin + path)
+    assert.equal(response.status, 200)
+    assert.equal(response.headers.get('cache-control'), 'no-store')
+    assert.equal((await response.json()).services.length, 40)
+    for (const method of ['PATCH', 'POST', 'PUT', 'DELETE']) {
+      const refused = await fetch(fixture.origin + path, { method, headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ process_name: 'Sonarr', persist: true, changes: { auto_update: { enabled: true } } }) })
+      assert.equal(refused.status, 405)
+      await refused.arrayBuffer()
+    }
+  }
+  assert.deepEqual(fixture.state.exampleOperations, [])
+  assert.equal(fixture.state.unexpected.length, 8)
+  for (const capabilities of [{}, { service_policies: false, service_policies_protocol: 1 },
+    { service_policies: true }, { service_policies: true, service_policies_protocol: 2 },
+    { service_policies: true, service_policies_protocol: true }, { service_policies: true, service_policies_protocol: '1' }]) {
+    const unsupported = await open(t, { plan: planFor({ capabilities }) })
+    for (const path of ['/api/config/service-policies', '/config/service-policies']) {
+      const response = await fetch(unsupported.origin + path)
+      assert.equal(response.status, 405)
+      await response.arrayBuffer()
+    }
+    assert.deepEqual(unsupported.state.exampleOperations, [])
+  }
 })
 
 test('notice preference reads expose empty caller-scoped state through both proxy paths without accepting writes', async t => {

@@ -56,6 +56,11 @@ export async function readPlan(filename) {
   return { plan, planHash: plan.plan_sha256 }
 }
 
+export function settingsSourceHasSection(source, sectionId) {
+  const escaped = String(sectionId).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(String.raw`(?:^|\s)section-id\s*=\s*(['"])${escaped}\1`).test(source)
+}
+
 export function unavailableReason(scenario, plan) {
   const unavailable = (scenario.required_capabilities || []).filter(key => plan.capabilities[key] !== true)
   for (const [key, expected] of Object.entries(scenario.required_protocols || {})) {

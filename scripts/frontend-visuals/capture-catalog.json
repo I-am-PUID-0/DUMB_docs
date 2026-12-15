@@ -333,6 +333,32 @@
       "title": "Backups and restore"
     },
     {
+      "id": "settings-service-policies",
+      "route": "/settings#service-policies",
+      "profile": "service-policies",
+      "features": [
+        "frontend/settings"
+      ],
+      "required_capabilities": [
+        "service_policies"
+      ],
+      "required_protocols": {
+        "service_policies_protocol": 1
+      },
+      "required_frontend_files": [
+        "components/ServicePoliciesPanel.vue",
+        "helper/servicePolicies.js",
+        "services/servicePolicies.js"
+      ],
+      "kinds": [
+        "image"
+      ],
+      "description": "Review the service and instance policy overview without saving settings or starting operations.",
+      "settings_section": "service-policies",
+      "settings_source": "pages/settings.vue",
+      "title": "Service policies"
+    },
+    {
       "id": "settings-advanced",
       "route": "/settings#advanced",
       "profile": "standard",

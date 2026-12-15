@@ -8,7 +8,7 @@ import { once } from 'node:events'
 import http from 'node:http'
 import { setTimeout as delay } from 'node:timers/promises'
 import { createFixture, FIXED_TIME, EXAMPLE_SONARR_KEY } from './fixture.mjs'
-import { readPlan, scenarioById, unavailableReason, sha256 } from './capture-catalog.mjs'
+import { readPlan, scenarioById, unavailableReason, settingsSourceHasSection, sha256 } from './capture-catalog.mjs'
 import { runScenario, settingsSectionId, CaptureBlocked } from './scenarios.mjs'
 import { createMetricsTrace } from './metrics-trace.mjs'
 
@@ -285,7 +285,7 @@ async function sourceUnavailable(scenario) {
   if (sectionId) {
     const text = scenario.settings_source && scenario.settings_source !== 'pages/settings.vue'
       ? await fs.readFile(path.join(frontendRoot, scenario.settings_source), 'utf8').catch(() => '') : settingsSource
-    if (!text.includes('section-id="' + sectionId + '"')) return 'The immutable frontend source has no Settings section: ' + sectionId
+    if (!settingsSourceHasSection(text, sectionId)) return 'The immutable frontend source has no Settings section: ' + sectionId
   }
   return null
 }

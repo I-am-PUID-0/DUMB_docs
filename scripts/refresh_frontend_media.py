@@ -485,7 +485,8 @@ def make_plan(
             )
         applicable = all(snapshot["capabilities"].get(key) is True for key in gates)
         for key, value in row.get("required_protocols", {}).items():
-            applicable = applicable and snapshot["capabilities"].get(key) == value
+            observed = snapshot["capabilities"].get(key)
+            applicable = applicable and type(observed) is type(value) and observed == value
         missing = frontend_absence(frontend_root, row)
         if missing:
             unavailable[row["id"]] = missing
@@ -844,7 +845,8 @@ def verify_package(root: Path, plan: dict, directory: Path, showcase=False) -> d
                 unavailable = (
                     unavailable
                     or any(
-                        plan["capabilities"].get(key) != value
+                        type(plan["capabilities"].get(key)) is not type(value)
+                        or plan["capabilities"].get(key) != value
                         for key, value in scenario.get("required_protocols", {}).items()
                     )
                     or scenario["id"] in plan.get("frontend_unavailable_scenarios", {})

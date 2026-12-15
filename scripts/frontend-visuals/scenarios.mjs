@@ -15,6 +15,7 @@ const settings = {
   'settings-auth-provider': ['Authentication', 'authentication'],
   'settings-notifications': ['Notifications', 'notifications'],
   'settings-backups': ['Backups and restore', 'backups'],
+  'settings-service-policies': ['Service Policies', 'service-policies'],
   'settings-advanced': ['Advanced', 'advanced'],
   'settings-support': ['Support', 'support'],
   'settings-onboarding': ['Onboarding', 'onboarding'],
@@ -152,6 +153,23 @@ export async function runScenario({ page, scenario, theme, ui, fixture, prerequi
       await provider.evaluate(element => element.scrollIntoView({ block: 'start', inline: 'nearest' }))
     } else if (id === 'settings-appearance') {
       await ui.hoverClick(page, section.getByRole('button', { name: theme === 'light' ? /^Light(?:\s+check)?$/ : /^Dark(?:\s+check)?$/ }))
+    } else if (id === 'settings-service-policies') {
+      const panel = section.locator('[data-testid="service-policies"]')
+      await panel.locator('[aria-label="Service policy overview"]').waitFor()
+      const rows = panel.locator('[data-policy-process]')
+      await rows.first().waitFor()
+      if (await rows.count() !== 40) throw new CaptureBlocked('The complete public service-policy example did not load')
+      if (!fixture.state.calls.some(call => call.method === 'GET' && call.path === '/api/config/service-policies')) {
+        throw new CaptureBlocked('The real service-policy panel did not load its read-only API')
+      }
+      ui.chapter(page, 'Review the Sonarr instance policy without saving changes')
+      await ui.hoverClick(page, panel.getByRole('button', { name: 'Edit policies for Sonarr', exact: true }))
+      const editor = panel.locator('[data-testid="service-policy-editor"]')
+      await editor.getByRole('heading', { name: 'Policies for Sonarr', exact: true }).waitFor()
+      if (await editor.getByRole('button', { name: 'Save selected service policies', exact: true }).isEnabled()) {
+        throw new CaptureBlocked('An unedited policy review unexpectedly has unsaved changes')
+      }
+      await editor.evaluate(element => element.scrollIntoView({ block: 'start', inline: 'nearest' }))
     }
     return
   }

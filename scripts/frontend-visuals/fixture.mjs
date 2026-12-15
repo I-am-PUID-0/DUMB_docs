@@ -1,6 +1,6 @@
 import http from 'node:http'
 import { once } from 'node:events'
-import { dataset } from './capture-catalog.mjs'
+import { dataset, sha256 } from './capture-catalog.mjs'
 import { utilityFixtureReply, utilityFixtureProfile } from './utility-scenarios.mjs'
 
 export const FIXED_TIME = '2026-11-19T12:00:00.000Z'
@@ -12,6 +12,81 @@ export const FRONTEND = Object.freeze({
   commit: '66c90b93ea35abe546c07cbf643dc00a184bbd7f',
   repository: 'https://github.com/nicocapalbo/dmbdb',
 })
+
+// Closed public default/schema projection: identities and supported policy fields
+// only. Never derive these examples from a running controller or arbitrary config.
+const servicePolicyDefinitions = [
+  {"name":"DUMB API","key":"dumb_api_service","enabled":true,"updates":false,"restart":false,"suppress":null},
+  {"name":"DUMB Frontend","key":"dumb_frontend","enabled":true},
+  {"name":"Traefik","key":"traefik","updates":false},
+  {"name":"Traefik Proxy Admin","key":"traefik_proxy_admin"},
+  {"name":"Authelia","key":"authelia"},
+  {"name":"Cloudflared","key":"cloudflared","pin":"pinned_version"},
+  {"name":"CLI Debrid","key":"cli_debrid"},
+  {"name":"CLI Battery","key":"cli_battery","updates":false},
+  {"name":"Decypharr","key":"decypharr"},
+  {"name":"InfiniDysk","key":"infinidysk"},
+  {"name":"Emby Media Server","key":"emby"},
+  {"name":"Jellyfin Media Server","key":"jellyfin","level":null},
+  {"name":"Lidarr","key":"lidarr","instance":"Default","level":null},
+  {"name":"Phalanx DB","key":"phalanx_db"},
+  {"name":"Plex Media Server","key":"plex"},
+  {"name":"Tautulli","key":"tautulli"},
+  {"name":"Bazarr","key":"bazarr"},
+  {"name":"Pulsarr","key":"pulsarr"},
+  {"name":"Maintainerr","key":"maintainerr"},
+  {"name":"AIOStreams","key":"aiostreams"},
+  {"name":"mediastorm","key":"mediastorm"},
+  {"name":"AltMount","key":"altmount","pin":"pinned_version"},
+  {"name":"NeutArr","key":"neutarr","instance":"Default"},
+  {"name":"Profilarr","key":"profilarr","instance":"Default"},
+  {"name":"Seerr","key":"seerr","instance":"Default"},
+  {"name":"PostgreSQL","key":"postgres","updates":false},
+  {"name":"pgAdmin4","key":"pgadmin","updates":false,"level":null,"suppress":null},
+  {"name":"Prowlarr","key":"prowlarr","instance":"Default","level":null},
+  {"name":"rclone w/ RealDebrid","key":"rclone","instance":"RealDebrid","updates":false},
+  {"name":"Riven Backend","key":"riven_backend"},
+  {"name":"Riven Frontend","key":"riven_frontend"},
+  {"name":"Radarr","key":"radarr","instance":"Default","level":null},
+  {"name":"Sonarr","key":"sonarr","instance":"Default","level":null},
+  {"name":"Whisparr","key":"whisparr","instance":"Default","level":null},
+  {"name":"Zilean","key":"zilean"},
+  {"name":"Zurg w/ RealDebrid","key":"zurg","instance":"RealDebrid"},
+  {"name":"Audiobookshelf","key":"audiobookshelf"},
+  {"name":"Chaptarr","key":"chaptarr"},
+  {"name":"Silo Server","key":"silo","pin":"commit","grace":600},
+  {"name":"SABnzbd","key":"sabnzbd"},
+]
+
+export function servicePolicyExampleSnapshot(plan = {}) {
+  const context = sha256('documentation-policy-example:' + (plan.backend?.commit || 'unreleased-example'))
+  const values = { enabled: false, restart_on_unhealthy: true, healthcheck_interval: 30,
+    unhealthy_threshold: 3, max_restarts: 3, window_seconds: 300,
+    backoff_seconds: [5, 15, 45, 120], grace_period_seconds: 30 }
+  const defaults = { values, revision: sha256(context + JSON.stringify(values)), support: { auto_restart: true } }
+  const services = servicePolicyDefinitions.map(definition => {
+    const updates = definition.updates !== false
+    const restart = definition.restart !== false
+    const logging = { log_level: definition.level !== null, suppress_logging: definition.suppress !== null }
+    const policies = { auto_restart: { enabled: false, configured: false, overrides: {},
+      effective: { ...structuredClone(values), ...(definition.grace ? { grace_period_seconds: definition.grace } : {}) } } }
+    if (updates) policies.auto_update = { enabled: false, mode: 'install', interval_hours: 24, start_time: '04:00' }
+    if (logging.log_level || logging.suppress_logging) policies.logging = {
+      ...(logging.log_level ? { log_level: 'INFO' } : {}),
+      ...(logging.suppress_logging ? { suppress_logging: false } : {}),
+    }
+    return { process_name: definition.name, config_key: definition.key,
+      instance_name: definition.instance || null, label: definition.name, enabled: definition.enabled === true,
+      revision: sha256(context + definition.key + (definition.instance || '') + JSON.stringify(policies)), policies,
+      support: { auto_update: updates, auto_update_mode: updates, auto_update_start_time: updates, auto_restart: restart, logging },
+      constraints: { update_blocked: Boolean(definition.pin), update_block_reason: definition.pin || null,
+        update_effect: definition.enabled ? 'reschedule' : 'future_start',
+        auto_restart_effect: restart ? 'live' : 'unsupported', logging_effect: 'service_restart',
+        ambiguous_identity: false, saved_identity_matches: true },
+    }
+  })
+  return { protocol: 1, context_id: context, defaults, services }
+}
 
 // Every response is example data. Nothing is read from a DUMB installation.
 export async function createFixture({ WebSocketServer, WebSocket, plan, metricsTrace, sonarrOrigin }) {
@@ -286,6 +361,8 @@ export async function createFixture({ WebSocketServer, WebSocket, plan, metricsT
       if (get && path === '/api/auth/users') return send({ users: [{ username: 'example', disabled: false }] })
       if (get && path === '/api/auth/provider') return send({ mode: 'local', oidc: { enabled: false } })
       if (get && path === '/api/process/capabilities') return send(capabilities)
+      if (get && path === '/api/config/service-policies' && capabilities.service_policies === true
+        && capabilities.service_policies_protocol === 1) return send(servicePolicyExampleSnapshot(plan))
       // An uninitialized, caller-scoped notice snapshot is a read-only GET.
       // No installation ID, persisted choice or write operation is invented.
       if (get && path === '/api/preferences/notices' && capabilities.notice_preferences === true
