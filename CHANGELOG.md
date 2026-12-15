@@ -1,6 +1,20 @@
 # Changelog
 
 
+## [1.26.21](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.20...1.26.21) (2026-12-15)
+
+
+### 🐛 Bug Fixes
+
+* **docs:** capture central service policy settings ([f4e3127](https://github.com/I-am-PUID-0/DUMB_docs/commit/f4e312795441adf5de188ad2a57bbe582dbfdcd2))
+* **docs:** describe service policy capture in the gallery ([1c87377](https://github.com/I-am-PUID-0/DUMB_docs/commit/1c87377f96854cacc0b927ba7123dbf6dffa98a6))
+
+
+### 📖 Documentation
+
+* explain central policies and protected dashboard updates ([58e9fc1](https://github.com/I-am-PUID-0/DUMB_docs/commit/58e9fc136de7898b2d53af57dd7178c00c29cf56))
+* refresh source-pinned frontend visuals ([#292](https://github.com/I-am-PUID-0/DUMB_docs/issues/292)) ([cca2ca3](https://github.com/I-am-PUID-0/DUMB_docs/commit/cca2ca39b2a5f35e970423242e6431f6f55b8b03))
+
 ## [1.26.20](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.19...1.26.20) (2026-12-15)
 
 
