@@ -7,7 +7,7 @@ import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import http from 'node:http'
 import { setTimeout as delay } from 'node:timers/promises'
-import { createFixture, FIXED_TIME, EXAMPLE_SONARR_KEY } from './fixture.mjs'
+import { createFixture, FIXED_TIME, EXAMPLE_SONARR_KEY, fulfillCaptureStartupReadiness } from './fixture.mjs'
 import { readPlan, scenarioById, unavailableReason, settingsSourceHasSection, sha256 } from './capture-catalog.mjs'
 import { runScenario, settingsSectionId, CaptureBlocked } from './scenarios.mjs'
 import { createMetricsTrace } from './metrics-trace.mjs'
@@ -155,9 +155,17 @@ async function contextFor(origin, video = false, theme = 'dark', authenticated =
     html_url: 'https://example.com/contributors/example-contributor',
     avatar_url: new URL('/images/dumb-logo.png', origin).href,
   }]
-  await context.route('**/*', route => {
+  await context.route('**/*', async route => {
     const url = route.request().url()
-    if (new URL(url).origin === origin) return route.continue()
+    if (new URL(url).origin === origin) {
+      try {
+        if (await fulfillCaptureStartupReadiness(route, { origin, capabilities: plan.capabilities })) return
+      } catch {
+        manifest.errors.push({ scenario: 'startup-readiness-clock', message: 'Could not align the example readiness proof with its capture document.' })
+        return route.abort()
+      }
+      return route.continue()
+    }
     if (contributorUrls.has(url)) return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(exampleContributors) })
     manifest.blocked_requests.push({ transport: 'HTTP', url: new URL(url).origin })
     return route.abort()

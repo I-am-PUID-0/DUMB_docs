@@ -13,6 +13,29 @@ export const FRONTEND = Object.freeze({
   repository: 'https://github.com/nicocapalbo/dmbdb',
 })
 
+// The packaged frontend runs on ExampleDate, not the fixture server's clock.
+// Align only an already-fresh synthetic proof with its requesting document;
+// never turn an error, stale proof or unsupported response into readiness.
+export async function fulfillCaptureStartupReadiness(route, { origin, capabilities = {} }) {
+  const request = route.request(), url = new URL(request.url())
+  if (url.origin !== origin || request.method() !== 'GET'
+    || !['/api/process/startup-status', '/process/startup-status'].includes(url.pathname)
+    || capabilities.startup_readiness_recheck !== true || capabilities.startup_readiness_recheck_protocol !== 1) return false
+  const response = await route.fetch({ maxRedirects: 0, timeout: 15000 })
+  let snapshot
+  if (response.status() === 200) {
+    try { snapshot = await response.json() } catch { /* Preserve the original invalid response. */ }
+  }
+  if (snapshot?.current_readiness?.protocol !== 1 || snapshot.current_readiness.fresh !== true) {
+    await route.fulfill({ response })
+    return true
+  }
+  const now = await request.frame().evaluate(() => Date.now())
+  if (!Number.isSafeInteger(now) || now <= 0) throw new Error('The capture document clock is unavailable.')
+  await route.fulfill({ response, json: { ...snapshot, current_readiness: { ...snapshot.current_readiness, checked_at: now / 1000 } } })
+  return true
+}
+
 // Closed public default/schema projection: identities and supported policy fields
 // only. Never derive these examples from a running controller or arbitrary config.
 const servicePolicyDefinitions = [
@@ -206,6 +229,32 @@ export async function createFixture({ WebSocketServer, WebSocket, plan, metricsT
     },
   }
   let profile = 'standard'
+  const startupStatus = () => {
+    const legacy = { phase: 'ready', terminal: true, expected_services: definitions.map(row => row[0]), services: {} }
+    if (capabilities.startup_readiness_recheck !== true || capabilities.startup_readiness_recheck_protocol !== 1) return legacy
+    const recovered = profile === 'startup-recovered'
+    const phase = recovered ? 'degraded' : 'ready'
+    const expected = definitions.filter(row => row[4] !== false).map(row => row[0]).sort()
+    const failures = recovered ? { Sonarr: 'Documentation example: initial readiness failed; the service is now ready.' } : {}
+    const history = sha256(JSON.stringify(failures))
+    const startupId = sha256('documentation-startup-example:' + (plan?.backend?.commit || 'unreleased-example') + ':' + phase)
+    const historySupported = capabilities.startup_history_preferences === true && capabilities.startup_history_preferences_protocol === 1
+    return {
+      phase, terminal: true, startup_id: startupId, maintenance_kind: null,
+      started_at: timestamp - 90, completed_at: timestamp - 60, expected_services: expected, failures,
+      services: Object.fromEntries(expected.map(name => [name, { state: 'ready', reason: 'Example application is reachable.' }])),
+      current_readiness: {
+        protocol: 1, startup_id: startupId, phase, checked_at: Date.now() / 1000,
+        expected_services: expected, history_sha256: history, fresh: true, state: 'ready',
+        services: Object.fromEntries(expected.map((name, index) => [name, {
+          state: 'ready', pid: 10000 + index, process_created_at: timestamp - 120,
+        }])),
+      },
+      startup_history_subject: recovered && historySupported ? sha256(JSON.stringify(['startup-history-v1', startupId, 0, 0, history])) : null,
+      startup_history_dismissible: recovered && historySupported,
+      recheck: { id: null, state: 'idle', started_at: null, completed_at: null, error: null },
+    }
+  }
   let setupStarted = false
   const nativeSuffix = requestPath => {
     const raw = requestPath.replace(/^\/service\/ui\/sonarr/, '') || '/'
@@ -363,10 +412,13 @@ export async function createFixture({ WebSocketServer, WebSocket, plan, metricsT
       if (get && path === '/api/process/capabilities') return send(capabilities)
       if (get && path === '/api/config/service-policies' && capabilities.service_policies === true
         && capabilities.service_policies_protocol === 1) return send(servicePolicyExampleSnapshot(plan))
-      // An uninitialized, caller-scoped notice snapshot is a read-only GET.
+      // Uninitialized, caller-scoped preference snapshots are read-only GETs.
       // No installation ID, persisted choice or write operation is invented.
-      if (get && path === '/api/preferences/notices' && capabilities.notice_preferences === true
-        && capabilities.notice_preferences_protocol === 1) return send({ schema_version: 1,
+      const preferenceRead = (path === '/api/preferences/notices' && capabilities.notice_preferences === true
+        && capabilities.notice_preferences_protocol === 1)
+        || (path === '/api/preferences/startup-history' && capabilities.startup_history_preferences === true
+          && capabilities.startup_history_preferences_protocol === 1)
+      if (get && preferenceRead) return send({ schema_version: 1,
         installation_id: null, principal_scope: profile === 'authenticated' ? 'account' : 'shared',
         principal_id: '0'.repeat(64), server_time: Math.floor(Date.parse(FIXED_TIME) / 1000), revision: 0, records: [] })
       // Source-shaped idle poll responses. No migration, backup or repair job
@@ -451,7 +503,7 @@ export async function createFixture({ WebSocketServer, WebSocket, plan, metricsT
         return send(service || { detail: 'Unknown example service' }, service ? 200 : 404)
       }
       if (get && path === '/api/process/service-status') return send(status(url.searchParams.get('process_name') || 'Sonarr'))
-      if (get && path === '/api/process/startup-status') return send({ phase: 'ready', terminal: true, expected_services: definitions.map(row => row[0]), services: {} })
+      if (get && path === '/api/process/startup-status') return send(startupStatus())
       if (get && path === '/api/process/update-notices') return send({ available: [], notices: [] })
       if (get && path === '/api/process/update-status') return send({ update_status: update(url.searchParams.get('process_name') || 'Sonarr') })
       if (get && path === '/api/process/symlink-manifest-files') return send({ files: [], count: 0, directory: '/config/symlink-repair/snapshots' })

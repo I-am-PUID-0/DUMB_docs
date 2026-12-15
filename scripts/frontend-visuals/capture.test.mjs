@@ -3,8 +3,9 @@ import { EventEmitter } from 'node:events'
 import http from 'node:http'
 import { once } from 'node:events'
 import { test } from 'node:test'
-import { canonicalPlanHash, catalogHash, datasetHash, validatePlan, unavailableReason, settingsSourceHasSection, scenarioById } from './capture-catalog.mjs'
-import { createFixture, FIXED_TIME, servicePolicyExampleSnapshot } from './fixture.mjs'
+import { runInNewContext } from 'node:vm'
+import { canonicalPlanHash, catalogHash, datasetHash, validatePlan, unavailableReason, settingsSourceHasSection, scenarioById, sha256 } from './capture-catalog.mjs'
+import { createFixture, FIXED_TIME, servicePolicyExampleSnapshot, fulfillCaptureStartupReadiness } from './fixture.mjs'
 import { utilityScenarios } from './utility-scenarios.mjs'
 
 const identity = version => ({ repository: 'https://github.com/example/project', ref: 'dev', version, commit: 'a'.repeat(40) })
@@ -149,6 +150,211 @@ test('notice preference reads require the explicit supported source capability a
     assert.equal(fixture.state.unexpected.length, 2)
     assert.deepEqual(fixture.state.exampleOperations, [])
   }
+})
+
+test('startup history preferences expose only an empty source-gated caller snapshot and refuse mutations', async t => {
+  const fixture = await open(t, { plan: planFor({ capabilities: {
+    startup_history_preferences: true, startup_history_preferences_protocol: 1,
+    startup_readiness_recheck: true, startup_readiness_recheck_protocol: 1,
+  } }) })
+  const paths = ['/api/preferences/startup-history', '/preferences/startup-history']
+  for (const profile of ['standard', 'authenticated', ...utilityScenarios.map(row => row.profile)]) {
+    fixture.resetScenario(profile)
+    for (const pathname of paths) {
+      const response = await fetch(fixture.origin + pathname)
+      assert.equal(response.status, 200, profile + ': ' + pathname)
+      assert.equal(response.headers.get('cache-control'), 'no-store')
+      assert.deepEqual(await response.json(), {
+        schema_version: 1, installation_id: null, principal_scope: profile === 'authenticated' ? 'account' : 'shared',
+        principal_id: '0'.repeat(64), server_time: Date.parse(FIXED_TIME) / 1000, revision: 0, records: [],
+      })
+    }
+  }
+  assert.deepEqual(fixture.state.unexpected, [])
+  for (const pathname of paths) {
+    for (const method of ['PATCH', 'POST', 'PUT', 'DELETE']) {
+      const response = await fetch(fixture.origin + pathname, { method, headers: { 'content-type': 'application/json' }, body: '{}' })
+      assert.equal(response.status, 405, method + ': ' + pathname)
+      await response.arrayBuffer()
+    }
+    const unknown = await fetch(fixture.origin + pathname + '/unknown')
+    assert.equal(unknown.status, 405)
+    await unknown.arrayBuffer()
+  }
+  for (const pathname of ['/api/process/startup-status/recheck', '/process/startup-status/recheck']) {
+    const response = await post(fixture, pathname, { expected_startup_id: 'a'.repeat(64) })
+    assert.equal(response.status, 405, pathname + ': readiness execution remains refused')
+    await response.arrayBuffer()
+  }
+  assert.equal(fixture.state.unexpected.length, 12)
+  assert.deepEqual(fixture.state.exampleOperations, [])
+})
+
+test('startup history reads require their own explicit source capability and exact protocol', async t => {
+  for (const capabilities of [{}, { startup_history_preferences: false, startup_history_preferences_protocol: 1 },
+    { startup_history_preferences: true }, { startup_history_preferences: true, startup_history_preferences_protocol: 2 },
+    { startup_history_preferences: true, startup_history_preferences_protocol: true },
+    { startup_history_preferences: true, startup_history_preferences_protocol: '1' },
+    { notice_preferences: true, notice_preferences_protocol: 1 },
+    { startup_readiness_recheck: true, startup_readiness_recheck_protocol: 1 }]) {
+    const fixture = await open(t, { plan: planFor({ capabilities }) })
+    for (const pathname of ['/api/preferences/startup-history', '/preferences/startup-history']) {
+      const response = await fetch(fixture.origin + pathname)
+      assert.equal(response.status, 405)
+      await response.arrayBuffer()
+    }
+    assert.equal(fixture.state.unexpected.length, 2)
+    assert.deepEqual(fixture.state.exampleOperations, [])
+  }
+})
+
+test('source-supported startup status binds fresh current proof to immutable ready or recovered history', async t => {
+  const fixture = await open(t, { plan: planFor({ capabilities: {
+    startup_readiness_recheck: true, startup_readiness_recheck_protocol: 1,
+    startup_history_preferences: true, startup_history_preferences_protocol: 1,
+  } }) })
+  for (const profile of ['standard', 'startup-recovered']) {
+    fixture.resetScenario(profile)
+    const before = Date.now() / 1000
+    const response = await fetch(fixture.origin + '/api/process/startup-status')
+    assert.equal(response.status, 200)
+    assert.equal(response.headers.get('cache-control'), 'no-store')
+    const snapshot = await response.json(), current = snapshot.current_readiness
+    assert.match(snapshot.startup_id, /^[a-f0-9]{64}$/)
+    assert.equal(snapshot.phase, profile === 'startup-recovered' ? 'degraded' : 'ready')
+    assert.equal(snapshot.terminal, true)
+    assert.deepEqual(snapshot.expected_services, [...new Set(snapshot.expected_services)].sort())
+    assert.ok(snapshot.expected_services.length > 0 && !snapshot.expected_services.includes('Tautulli'), 'Disabled example services are not expected ready')
+    assert.equal(current.protocol, 1)
+    assert.equal(current.startup_id, snapshot.startup_id)
+    assert.equal(current.phase, snapshot.phase)
+    assert.deepEqual(current.expected_services, snapshot.expected_services)
+    assert.equal(current.history_sha256, sha256(JSON.stringify(snapshot.failures)))
+    assert.equal(current.state, 'ready')
+    assert.equal(current.fresh, true)
+    assert.ok(current.checked_at >= before && current.checked_at <= Date.now() / 1000, 'Proof uses request-time freshness, not the fixed capture date')
+    assert.deepEqual(Object.keys(current.services).sort(), snapshot.expected_services)
+    assert.deepEqual(Object.keys(snapshot.services).sort(), snapshot.expected_services)
+    for (const name of snapshot.expected_services) {
+      assert.equal(snapshot.services[name].state, 'ready')
+      assert.equal(current.services[name].state, 'ready')
+      assert.ok(Number.isSafeInteger(current.services[name].pid) && current.services[name].pid > 0)
+      assert.ok(current.services[name].process_created_at > 0 && current.services[name].process_created_at < current.checked_at)
+    }
+    assert.deepEqual(snapshot.recheck, { id: null, state: 'idle', started_at: null, completed_at: null, error: null })
+    assert.equal(snapshot.startup_history_dismissible, profile === 'startup-recovered')
+    if (profile === 'startup-recovered') {
+      assert.deepEqual(Object.keys(snapshot.failures), ['Sonarr'])
+      assert.equal(snapshot.startup_history_subject, sha256(JSON.stringify(['startup-history-v1', snapshot.startup_id, 0, 0, current.history_sha256])))
+    } else {
+      assert.deepEqual(snapshot.failures, {})
+      assert.equal(snapshot.startup_history_subject, null)
+    }
+    await new Promise(resolve => setTimeout(resolve, 20))
+    const later = await (await fetch(fixture.origin + '/process/startup-status')).json()
+    assert.ok(later.current_readiness.checked_at > current.checked_at)
+    assert.equal(later.startup_id, snapshot.startup_id)
+    assert.deepEqual(later.failures, snapshot.failures)
+    assert.equal(later.startup_history_subject, snapshot.startup_history_subject)
+  }
+  assert.deepEqual(fixture.state.unexpected, [])
+  assert.deepEqual(fixture.state.exampleOperations, [])
+})
+
+test('startup status preserves the exact legacy shape without explicit source recheck protocol support', async t => {
+  for (const capabilities of [{}, { startup_readiness_recheck: false, startup_readiness_recheck_protocol: 1 },
+    { startup_readiness_recheck: true }, { startup_readiness_recheck: true, startup_readiness_recheck_protocol: 2 },
+    { startup_readiness_recheck: true, startup_readiness_recheck_protocol: true },
+    { startup_readiness_recheck: true, startup_readiness_recheck_protocol: '1' },
+    { startup_history_preferences: true, startup_history_preferences_protocol: 1 }]) {
+    const fixture = await open(t, { plan: planFor({ capabilities }) })
+    fixture.resetScenario('startup-recovered')
+    for (const pathname of ['/api/process/startup-status', '/process/startup-status']) {
+      const response = await fetch(fixture.origin + pathname)
+      assert.equal(response.status, 200)
+      const snapshot = await response.json()
+      assert.deepEqual(Object.keys(snapshot), ['phase', 'terminal', 'expected_services', 'services'])
+      assert.equal(snapshot.phase, 'ready')
+      assert.equal(snapshot.terminal, true)
+      assert.ok(snapshot.expected_services.includes('Tautulli'))
+      assert.deepEqual(snapshot.services, {})
+    }
+  }
+  for (const capabilities of [{}, { startup_history_preferences: false, startup_history_preferences_protocol: 1 },
+    { startup_history_preferences: true, startup_history_preferences_protocol: 2 }]) {
+    const fixture = await open(t, { plan: planFor({ capabilities: {
+      ...capabilities, startup_readiness_recheck: true, startup_readiness_recheck_protocol: 1,
+    } }) })
+    fixture.resetScenario('startup-recovered')
+    const snapshot = await (await fetch(fixture.origin + '/api/process/startup-status')).json()
+    assert.equal(snapshot.phase, 'degraded')
+    assert.equal(snapshot.startup_history_subject, null)
+    assert.equal(snapshot.startup_history_dismissible, false)
+    assert.deepEqual(fixture.state.exampleOperations, [])
+  }
+})
+
+test('capture readiness uses each requesting document clock across long recordings and new documents', async t => {
+  const capabilities = { startup_readiness_recheck: true, startup_readiness_recheck_protocol: 1,
+    startup_history_preferences: true, startup_history_preferences_protocol: 1 }
+  const fixture = await open(t, { plan: planFor({ capabilities }) })
+  fixture.resetScenario('startup-recovered')
+  for (const elapsed of [0, 125000, 5]) {
+    const now = Date.parse(FIXED_TIME) + elapsed
+    let original, fulfilled, wallStart
+    const route = {
+      request: () => ({ method: () => 'GET', url: () => fixture.origin + '/api/process/startup-status',
+        frame: () => ({ evaluate: fn => runInNewContext('(' + fn.toString() + ')()', { Date: { now: () => now } }) }) }),
+      fetch: async options => {
+        assert.deepEqual(options, { maxRedirects: 0, timeout: 15000 })
+        wallStart = Date.now() / 1000
+        const response = await fetch(fixture.origin + '/api/process/startup-status')
+        original = await response.json()
+        return { status: () => response.status, json: async () => original }
+      },
+      fulfill: async options => { fulfilled = options },
+    }
+    assert.equal(await fulfillCaptureStartupReadiness(route, { origin: fixture.origin, capabilities }), true)
+    assert.equal(fulfilled.json.current_readiness.checked_at, now / 1000, 'Proof matches ExampleDate even after 30 seconds or a document-clock reset')
+    assert.deepEqual(fulfilled.json, { ...original, current_readiness: { ...original.current_readiness, checked_at: now / 1000 } })
+    assert.ok(original.current_readiness.checked_at >= wallStart && original.current_readiness.checked_at <= Date.now() / 1000, 'The ordinary API fixture still uses its own wall clock')
+    assert.equal(fulfilled.json.startup_history_dismissible, true)
+  }
+  assert.deepEqual(fixture.state.exampleOperations, [])
+  assert.deepEqual(fixture.state.unexpected, [])
+})
+
+test('capture clock alignment cannot intercept writes, foreign routes, legacy capabilities or manufacture a fresh proof', async () => {
+  const origin = 'http://127.0.0.1:18999'
+  const supported = { startup_readiness_recheck: true, startup_readiness_recheck_protocol: 1 }
+  for (const options of [
+    { capabilities: {} }, { capabilities: { startup_readiness_recheck: false, startup_readiness_recheck_protocol: 1 } },
+    { capabilities: { startup_readiness_recheck: true, startup_readiness_recheck_protocol: true } },
+    { capabilities: { startup_readiness_recheck: true, startup_readiness_recheck_protocol: '1' } },
+    { method: 'POST' }, { pathname: '/api/process/startup-status/recheck' }, { requestOrigin: 'https://example.com' },
+  ]) {
+    const route = {
+      request: () => ({ method: () => options.method || 'GET', url: () => (options.requestOrigin || origin) + (options.pathname || '/api/process/startup-status') }),
+      fetch: () => assert.fail('An unrelated or unsupported request must continue unchanged'),
+    }
+    assert.equal(await fulfillCaptureStartupReadiness(route, { origin, capabilities: options.capabilities || supported }), false)
+  }
+  for (const snapshot of [{}, { current_readiness: { protocol: 2, fresh: true } }, { current_readiness: { protocol: 1, fresh: false } }]) {
+    const response = { status: () => 200, json: async () => snapshot }
+    let fulfilled
+    const route = {
+      request: () => ({ method: () => 'GET', url: () => origin + '/process/startup-status', frame: () => assert.fail('Do not freshen an unsupported or stale proof') }),
+      fetch: async () => response, fulfill: async options => { fulfilled = options },
+    }
+    assert.equal(await fulfillCaptureStartupReadiness(route, { origin, capabilities: supported }), true)
+    assert.deepEqual(fulfilled, { response })
+  }
+  const route = {
+    request: () => ({ method: () => 'GET', url: () => origin + '/api/process/startup-status', frame: () => ({ evaluate: async () => NaN }) }),
+    fetch: async () => ({ status: () => 200, json: async () => ({ current_readiness: { protocol: 1, fresh: true } }) }),
+    fulfill: () => assert.fail('An unavailable document clock must block capture'),
+  }
+  await assert.rejects(fulfillCaptureStartupReadiness(route, { origin, capabilities: supported }), /capture document clock is unavailable/)
 })
 
 test('shared service polls stay read-only and valid across specialist panels', async t => {
