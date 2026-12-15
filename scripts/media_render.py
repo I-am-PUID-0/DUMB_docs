@@ -44,6 +44,7 @@ PANEL_DESCRIPTIONS = {
     "settings-auth-provider": "Choose local sign-in, an identity provider, or both.",
     "settings-notifications": "Choose where alerts go and which events you want to receive.",
     "settings-backups": "Review your backup and restore options.",
+    "settings-service-policies": "Review update, automatic-restart and logging policies for each service or instance.",
     "settings-advanced": "Enable Geek Mode to show additional service information and diagnostics.",
     "settings-support": "Find help, project links and ways to support the maintainers.",
     "login": "Sign in with your DUMB account.",

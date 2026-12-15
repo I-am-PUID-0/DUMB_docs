@@ -34,6 +34,16 @@ class HTML(HTMLParser):
 
 
 class MediaRendererTests(unittest.TestCase):
+    def test_every_capture_scenario_has_nonempty_reader_facing_gallery_copy(self):
+        catalog = json.loads((ROOT / "scripts/frontend-visuals/capture-catalog.json").read_text())
+        missing = [
+            scenario["id"]
+            for scenario in catalog["scenarios"]
+            if not isinstance(media_render.PANEL_DESCRIPTIONS.get(scenario["id"]), str)
+            or not media_render.PANEL_DESCRIPTIONS[scenario["id"]].strip()
+        ]
+        self.assertEqual([], missing, "Every capture scenario needs reviewed reader-facing copy")
+
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
         self.addCleanup(self.temporary.cleanup)
