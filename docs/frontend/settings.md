@@ -111,6 +111,19 @@ Active operations, errors, recovery, required cleanup and required restarts
 override suppression. A different update target or setup/job identity can show
 a new notice.
 
+<!-- dev:start -->
+**Recovered startup history** has a separate server-saved choice in this same
+section. After all expected services have a fresh, confirmed ready result, use
+**Dismiss recovered notice** in the startup banner to collapse its historical
+failure details. Choose **Show recovered startup history again** here to restore
+them. This follows your account, or the shared profile when authentication is
+disabled; it never deletes boot failures, changes container health or hides
+active, recovery-required, stale or unconfirmed readiness. See
+[Startup lifecycle](../features/startup-lifecycle.md#recheck-readiness-without-restarting-services)
+for the non-restarting **Recheck readiness** action. These startup-history controls
+have no browser-only fallback on older backends.
+<!-- dev:end -->
+
 Older unsupported backends keep clearly labeled **browser-only** choices. If a
 supporting preference API is temporarily unavailable, the dashboard reports the
 problem instead of silently saving a different browser-only choice. Restore the
