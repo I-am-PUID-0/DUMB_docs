@@ -2,25 +2,25 @@
   "channels": {
     "dev": {
       "backend": {
-        "commit": "d6bbc4bb500f4f3b5402cd7c3638b26232acc77e",
+        "commit": "0c0099af1503ecb1ce54a4232287dee1e0bd2f0a",
         "ref": "dev",
         "repository": "https://github.com/I-am-PUID-0/DUMB",
         "tag": null,
         "version": "2.27.0"
       },
-      "catalog_sha256": "4172c81beac82b5d42d38b9e89da9e215751a18d804928bcf65b20cc863d35b8",
+      "catalog_sha256": "1f46fa01b678b3cfc0381b1b360d5d62f71c04fd1ff172038c1021d1a47ac62a",
       "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
       "frontend": {
-        "commit": "a67115858adfc779675166a461a0209e843d062c",
+        "commit": "e8fbe1d143e0a231da3d25ed2d2061434f3190a9",
         "ref": "dev",
         "repository": "https://github.com/nicocapalbo/dmbdb",
         "tag": null,
         "version": "1.94.0"
       },
-      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/d6bbc4bb500f-a67115858adf-ad382c2e4259/manifest.json",
+      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/0c0099af1503-e8fbe1d143e0-dfffc455783a/manifest.json",
       "plan": {
         "backend": {
-          "commit": "d6bbc4bb500f4f3b5402cd7c3638b26232acc77e",
+          "commit": "0c0099af1503ecb1ce54a4232287dee1e0bd2f0a",
           "ref": "dev",
           "repository": "https://github.com/I-am-PUID-0/DUMB",
           "tag": null,
@@ -208,6 +208,8 @@
           "rclone_optimizer_nzbdav": true,
           "runtime_api_log_level": true,
           "seerr_sync": true,
+          "service_policies": true,
+          "service_policies_protocol": 1,
           "service_reset": true,
           "setup_arrangements": true,
           "setup_infinidysk_runtime_choices": true,
@@ -229,12 +231,12 @@
           "transactional_service_installs": true,
           "update_timing_metrics": true
         },
-        "capability_source_sha256": "1675f302ad1f009c01146a4327c8e597b157bed018a800e825d9df0aa807c1ca",
-        "catalog_sha256": "4172c81beac82b5d42d38b9e89da9e215751a18d804928bcf65b20cc863d35b8",
+        "capability_source_sha256": "9c3dfa69a6c092236224af01d41926c8f402addb267a823911741143af4bab18",
+        "catalog_sha256": "1f46fa01b678b3cfc0381b1b360d5d62f71c04fd1ff172038c1021d1a47ac62a",
         "channel": "dev",
         "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
         "frontend": {
-          "commit": "a67115858adfc779675166a461a0209e843d062c",
+          "commit": "e8fbe1d143e0a231da3d25ed2d2061434f3190a9",
           "ref": "dev",
           "repository": "https://github.com/nicocapalbo/dmbdb",
           "tag": null,
@@ -265,7 +267,7 @@
                 "dashboard",
                 "disabled-services"
               ],
-              "sha256": "9a10102ba19a83ba213d9883a011af3060fe68c72e99c11757692f7f364a425a"
+              "sha256": "ccb18aed0c2d9f7863b6c38cfb07bf4b5e7a07ffaf28c2d67d58cc28bcc7743c"
             },
             {
               "path": "pages/login.vue",
@@ -339,12 +341,13 @@
                 "settings-auth-provider",
                 "settings-notifications",
                 "settings-backups",
+                "settings-service-policies",
                 "settings-advanced",
                 "settings-support",
                 "settings-onboarding",
                 "settings-contributors"
               ],
-              "sha256": "18b9825620168cfd9a2cc8b422676042562794abaa16210b65693bd062e0a275"
+              "sha256": "aab2341664598468c8cfc6fe728fd1db1d799e3424a00e118bb11d51a76cf75d"
             },
             {
               "path": "pages/setup-connections.vue",
@@ -405,6 +408,13 @@
               ]
             },
             {
+              "id": "service-policies",
+              "path": "pages/settings.vue",
+              "scenarios": [
+                "settings-service-policies"
+              ]
+            },
+            {
               "id": "advanced",
               "path": "pages/settings.vue",
               "scenarios": [
@@ -457,7 +467,7 @@
             "version": "4.0.20.3014"
           }
         },
-        "plan_sha256": "899a5269f83c6b98516f05c5aa0fd653386bc635bde4e904d0e7d3d2d3493086",
+        "plan_sha256": "9941f389c1942b0f8005241727f5c9ee64bdd1d36d072d41fe3136eb54cbe8b2",
         "required_scenarios": [
           "dashboard",
           "service-controls",
@@ -479,6 +489,7 @@
           "settings-auth-provider",
           "settings-notifications",
           "settings-backups",
+          "settings-service-policies",
           "settings-advanced",
           "settings-support",
           "login",
@@ -532,6 +543,7 @@
           "settings-auth-provider",
           "settings-notifications",
           "settings-backups",
+          "settings-service-policies",
           "settings-advanced",
           "settings-support",
           "login",
@@ -569,14 +581,14 @@
           "dark",
           "light"
         ],
-        "tooling_sha256": "29062adf0e2bd6bbbb6d4d44f94816690e642065ab19d437f4ce7fb8dc111fba",
+        "tooling_sha256": "a1abac0dd6859742f42f73f5ae7be09621d337daa7b22db4b58815058d30866d",
         "unresolved_capabilities": [
           "installation_backup_zstd"
         ]
       },
-      "plan_sha256": "899a5269f83c6b98516f05c5aa0fd653386bc635bde4e904d0e7d3d2d3493086",
-      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/d6bbc4bb500f-a67115858adf-ad382c2e4259/manifest.json",
-      "tooling_sha256": "29062adf0e2bd6bbbb6d4d44f94816690e642065ab19d437f4ce7fb8dc111fba"
+      "plan_sha256": "9941f389c1942b0f8005241727f5c9ee64bdd1d36d072d41fe3136eb54cbe8b2",
+      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/0c0099af1503-e8fbe1d143e0-dfffc455783a/manifest.json",
+      "tooling_sha256": "a1abac0dd6859742f42f73f5ae7be09621d337daa7b22db4b58815058d30866d"
     },
     "release": {
       "backend": {
@@ -586,7 +598,7 @@
         "tag": "2.26.0",
         "version": "2.26.0"
       },
-      "catalog_sha256": "4172c81beac82b5d42d38b9e89da9e215751a18d804928bcf65b20cc863d35b8",
+      "catalog_sha256": "1f46fa01b678b3cfc0381b1b360d5d62f71c04fd1ff172038c1021d1a47ac62a",
       "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
       "frontend": {
         "commit": "0be95fa64d3ab54f9c78f5e27bad164cbaf6600c",
@@ -595,7 +607,7 @@
         "tag": "v1.93.0",
         "version": "1.93.0"
       },
-      "package_manifest": "docs/assets/images/guides/frontend/channels/release/191b3bddc87c-0be95fa64d3a-f159fcc0241d/manifest.json",
+      "package_manifest": "docs/assets/images/guides/frontend/channels/release/191b3bddc87c-0be95fa64d3a-0bc4266690ea/manifest.json",
       "plan": {
         "backend": {
           "commit": "191b3bddc87cd291deff954c7b42470f26e91fa3",
@@ -802,7 +814,7 @@
           "update_timing_metrics": true
         },
         "capability_source_sha256": "f31897ffc5c3750695a37fff2af607a2b37356fefae0e63624db3f0179245e92",
-        "catalog_sha256": "4172c81beac82b5d42d38b9e89da9e215751a18d804928bcf65b20cc863d35b8",
+        "catalog_sha256": "1f46fa01b678b3cfc0381b1b360d5d62f71c04fd1ff172038c1021d1a47ac62a",
         "channel": "release",
         "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
         "frontend": {
@@ -911,6 +923,7 @@
                 "settings-auth-provider",
                 "settings-notifications",
                 "settings-backups",
+                "settings-service-policies",
                 "settings-advanced",
                 "settings-support",
                 "settings-onboarding",
@@ -1021,7 +1034,9 @@
             }
           ]
         },
-        "frontend_unavailable_scenarios": {},
+        "frontend_unavailable_scenarios": {
+          "settings-service-policies": "Selected frontend source does not contain components/ServicePoliciesPanel.vue"
+        },
         "native_apps": {
           "sonarr": {
             "application": "Sonarr",
@@ -1029,7 +1044,7 @@
             "version": "4.0.20.3014"
           }
         },
-        "plan_sha256": "fce62a0313f5733f514e67d33ad8e9e3aa1476644e9aaa70eedbc22b2b040c4c",
+        "plan_sha256": "d1449546c615024eb979e88c8ece0d94df4a692f416fbcbbb00d4cc2f0d3d7ac",
         "required_scenarios": [
           "dashboard",
           "service-controls",
@@ -1104,6 +1119,7 @@
           "settings-auth-provider",
           "settings-notifications",
           "settings-backups",
+          "settings-service-policies",
           "settings-advanced",
           "settings-support",
           "login",
@@ -1141,14 +1157,14 @@
           "dark",
           "light"
         ],
-        "tooling_sha256": "29062adf0e2bd6bbbb6d4d44f94816690e642065ab19d437f4ce7fb8dc111fba",
+        "tooling_sha256": "a1abac0dd6859742f42f73f5ae7be09621d337daa7b22db4b58815058d30866d",
         "unresolved_capabilities": [
           "installation_backup_zstd"
         ]
       },
-      "plan_sha256": "fce62a0313f5733f514e67d33ad8e9e3aa1476644e9aaa70eedbc22b2b040c4c",
-      "showcase_manifest": "docs/assets/images/guides/showcase/channels/release/191b3bddc87c-0be95fa64d3a-f159fcc0241d/manifest.json",
-      "tooling_sha256": "29062adf0e2bd6bbbb6d4d44f94816690e642065ab19d437f4ce7fb8dc111fba"
+      "plan_sha256": "d1449546c615024eb979e88c8ece0d94df4a692f416fbcbbb00d4cc2f0d3d7ac",
+      "showcase_manifest": "docs/assets/images/guides/showcase/channels/release/191b3bddc87c-0be95fa64d3a-0bc4266690ea/manifest.json",
+      "tooling_sha256": "a1abac0dd6859742f42f73f5ae7be09621d337daa7b22db4b58815058d30866d"
     }
   },
   "schema_version": 1
