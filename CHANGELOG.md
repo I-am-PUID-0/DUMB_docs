@@ -1,6 +1,20 @@
 # Changelog
 
 
+## [1.26.28](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.27...1.26.28) (2026-12-15)
+
+
+### 🐛 Bug Fixes
+
+* **docs:** model startup recovery capture contracts ([0647d88](https://github.com/I-am-PUID-0/DUMB_docs/commit/0647d888cba1f8e1683accb64a31ea239749d510))
+* **docs:** refresh framing for capture clock replies ([ca47440](https://github.com/I-am-PUID-0/DUMB_docs/commit/ca4744081319a41ca050e9f7908b936607ef52f0))
+
+
+### 📖 Documentation
+
+* explain startup rechecks and recovered history ([5d70c0d](https://github.com/I-am-PUID-0/DUMB_docs/commit/5d70c0dcd0287843df0e292bc61b04f1483624bf))
+* refresh source-pinned frontend visuals ([#305](https://github.com/I-am-PUID-0/DUMB_docs/issues/305)) ([d7b7eb5](https://github.com/I-am-PUID-0/DUMB_docs/commit/d7b7eb5172dcb3b5ffb0a96880c325e7ce01b6cc))
+
 ## [1.26.27](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.26...1.26.27) (2026-12-15)
 
 
