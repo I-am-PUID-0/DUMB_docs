@@ -1,6 +1,18 @@
 # Changelog
 
 
+## [1.26.20](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.19...1.26.20) (2026-12-15)
+
+
+### 🐛 Bug Fixes
+
+* **docs:** restore source-pinned frontend media captures ([a55c232](https://github.com/I-am-PUID-0/DUMB_docs/commit/a55c232faecb3d33e389141cb6618bd11d027cb6))
+
+
+### 📖 Documentation
+
+* refresh source-pinned frontend visuals ([#290](https://github.com/I-am-PUID-0/DUMB_docs/issues/290)) ([fcabba6](https://github.com/I-am-PUID-0/DUMB_docs/commit/fcabba6e949a4b923b22b3445a55678beb09a965))
+
 ## [1.26.19](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.18...1.26.19) (2026-12-14)
 
 
