@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.26.40](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.39...1.26.40) (2026-12-16)
+
+
+### 📖 Documentation
+
+* clarify Cleanuparr access and current readiness ([d8c4144](https://github.com/I-am-PUID-0/DUMB_docs/commit/d8c4144643eab99b0f6428b8ac4c3adad5e9d131))
+
 ## [1.26.39](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.38...1.26.39) (2026-12-16)
 
 
