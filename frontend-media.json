@@ -2,7 +2,7 @@
   "channels": {
     "dev": {
       "backend": {
-        "commit": "e90e7a248e4ac3c58a005b6de92e7cc8c1b8feca",
+        "commit": "f71bcc8402b1b67711a1327e50698e769e15e5de",
         "ref": "dev",
         "repository": "https://github.com/I-am-PUID-0/DUMB",
         "tag": null,
@@ -11,16 +11,16 @@
       "catalog_sha256": "1f46fa01b678b3cfc0381b1b360d5d62f71c04fd1ff172038c1021d1a47ac62a",
       "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
       "frontend": {
-        "commit": "89aa7c20631e95a873028c9e09b1032073eb026c",
+        "commit": "be63ffe3c6874aaad185d3e2dfdc4ea913b20e28",
         "ref": "dev",
         "repository": "https://github.com/nicocapalbo/dmbdb",
         "tag": null,
         "version": "1.94.0"
       },
-      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/e90e7a248e4a-89aa7c20631e-8091e3bff6af/manifest.json",
+      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/f71bcc8402b1-be63ffe3c687-0250aab080cd/manifest.json",
       "plan": {
         "backend": {
-          "commit": "e90e7a248e4ac3c58a005b6de92e7cc8c1b8feca",
+          "commit": "f71bcc8402b1b67711a1327e50698e769e15e5de",
           "ref": "dev",
           "repository": "https://github.com/I-am-PUID-0/DUMB",
           "tag": null,
@@ -250,12 +250,12 @@
           "transactional_service_installs": true,
           "update_timing_metrics": true
         },
-        "capability_source_sha256": "982f51552b7abbf0c1f1561e6d22c55840c3580adabe9b20648db8a53ba4bd9f",
+        "capability_source_sha256": "7db9ca46b9d74baaa6359c8b25715d1f901634a8eb35c92047fcab323ff43e7f",
         "catalog_sha256": "1f46fa01b678b3cfc0381b1b360d5d62f71c04fd1ff172038c1021d1a47ac62a",
         "channel": "dev",
         "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
         "frontend": {
-          "commit": "89aa7c20631e95a873028c9e09b1032073eb026c",
+          "commit": "be63ffe3c6874aaad185d3e2dfdc4ea913b20e28",
           "ref": "dev",
           "repository": "https://github.com/nicocapalbo/dmbdb",
           "tag": null,
@@ -345,7 +345,7 @@
                 "infinidysk-namespace-migration",
                 "postgres-migration"
               ],
-              "sha256": "3841f8d35213d49c9415f43ba4e455c005ee4a8c17261ecfb54cab15f73751dc"
+              "sha256": "60b1dfa47fb60ff4c6193530d433a39c668c717cf39916652bc0ed0a5a61098a"
             },
             {
               "path": "pages/settings.vue",
@@ -486,7 +486,7 @@
             "version": "4.0.20.3014"
           }
         },
-        "plan_sha256": "7187d34202a282379b056e9518418e98236291549e96070ea41520fce0dce4e6",
+        "plan_sha256": "aef5c73d54f7ec7b48e8580c10849c2f977a35908cf5a2eef7bf3c55773f55a3",
         "required_scenarios": [
           "dashboard",
           "service-controls",
@@ -605,8 +605,8 @@
           "installation_backup_zstd"
         ]
       },
-      "plan_sha256": "7187d34202a282379b056e9518418e98236291549e96070ea41520fce0dce4e6",
-      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/e90e7a248e4a-89aa7c20631e-8091e3bff6af/manifest.json",
+      "plan_sha256": "aef5c73d54f7ec7b48e8580c10849c2f977a35908cf5a2eef7bf3c55773f55a3",
+      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/f71bcc8402b1-be63ffe3c687-0250aab080cd/manifest.json",
       "tooling_sha256": "d1cc2d4299539ecf86b3eaa550e8350f2592bfe06ff9a91f8d47f1e2972ee96b"
     },
     "release": {
