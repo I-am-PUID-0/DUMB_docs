@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.26.34](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.33...1.26.34) (2026-12-16)
+
+
+### 📖 Documentation
+
+* explain removed Cleanuparr replacement recovery ([e7efe68](https://github.com/I-am-PUID-0/DUMB_docs/commit/e7efe6803414bc288fee75ff1c2cfad847bd844b))
+
 ## [1.26.33](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.32...1.26.33) (2026-12-15)
 
 
