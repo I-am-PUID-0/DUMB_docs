@@ -62,6 +62,12 @@ Open the existing NeutArr service page, select **Open Cleanuparr migration**, an
 
 If settings change after preview, obtain a fresh preview instead of applying a stale plan. Do not run both applications' searches or cleanup rules against the same targets unintentionally. Rollback restores automation configuration; it cannot undo downloads, removals or other actions already performed by external applications.
 
+### Prepare a fresh replacement after a failed attempt
+
+If you deliberately removed a failed Cleanuparr replacement, NeutArr remains selectable even when the earlier target is blocked. When offered, select **Prepare a fresh replacement**, then **Preview fresh replacement**. Preview is read-only. Review and check the acknowledgment before selecting **Prepare confirmed fresh replacement**. Earlier failed migration history is preserved, and NeutArr keeps running until you separately switch automation.
+
+This option is offered only when no replacement configuration, files, native sign-in state or process remains, and the earlier attempt shows no native handover or NeutArr shutdown. Otherwise, keep the target blocked and review its retained record; do not manually remove more state to force recovery.
+
 ### Hide the offer without losing the migration
 
 Use **Hide migration tool** to select a temporary duration or permanent dismissal for that NeutArr instance. The saved choice follows your account across browsers. **Dismissal is not cancellation:** it does not stop either service, remove a prepared target or discard a saved transition.
