@@ -7,6 +7,26 @@ navigation, media tooling or channel changes on `master`, and through
 media → Run workflow**. Choose `release`, `dev`, or both. Use **force** to recapture
 unchanged commits after a visual review identifies an improvement.
 
+The fifteen-minute schedule is a change check, not an unconditional rebuild.
+Discovery checks out only authored Markdown, metadata and capture source, not
+the repository's historical screenshots/videos; full commit ancestry remains
+available for the prose-source checks.
+Matching accepted source pins, prose and capture fingerprints skip capture.
+For changed inputs that have not yet been accepted, a small branch-scoped Actions
+cache receipt limits identical scheduled attempts to one per six hours. This
+prevents a broken fixture or pending proposal from rebuilding on every poll.
+Changed sources, prose or capture tooling get a new identity. Pushes, repository
+dispatches and manual runs bypass the cooldown so repairs can run immediately;
+**force** still requests recapture of already accepted sources.
+
+The receipt records only that an attempt was scheduled, not successful media.
+Cancellation or early provisioning failure may therefore hold the next scheduled
+retry; use **Run workflow** when an immediate retry is needed. Cache eviction or
+unavailability may permit an extra attempt. No build output or capture package
+is restored by this gate, and all source, integrity and acceptance checks remain
+unchanged. Separate six-hour documentation validation/publication jobs retain
+their reconciliation behavior.
+
 GitHub schedules are best effort; `docs-source-update` repository dispatch can
 also start a check. The workflow opens one generated PR and accepts it
 automatically after its source, exact-tree, documentation and security checks.

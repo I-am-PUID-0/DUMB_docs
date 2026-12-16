@@ -208,6 +208,77 @@ test('startup history reads require their own explicit source capability and exa
   }
 })
 
+test('Cleanuparr migration preferences expose empty caller-scoped state through both proxy paths without accepting writes', async t => {
+  const fixture = await open(t, { plan: planFor({ capabilities: {
+    cleanuparr_transition_preferences: true, cleanuparr_transition_preferences_protocol: 1,
+  } }) })
+  const paths = ['/api/preferences/cleanuparr-migration', '/preferences/cleanuparr-migration']
+  for (const profile of ['standard', 'authenticated', 'startup-recovered', ...utilityScenarios.map(row => row.profile)]) {
+    fixture.resetScenario(profile)
+    for (const pathname of paths) {
+      const response = await fetch(fixture.origin + pathname)
+      assert.equal(response.status, 200, profile + ': ' + pathname)
+      assert.equal(response.headers.get('cache-control'), 'no-store')
+      assert.deepEqual(await response.json(), {
+        schema_version: 1, installation_id: null, principal_scope: profile === 'authenticated' ? 'account' : 'shared',
+        principal_id: '0'.repeat(64), server_time: Date.parse(FIXED_TIME) / 1000, revision: 0, records: [],
+      })
+    }
+  }
+  assert.deepEqual(fixture.state.unexpected, [])
+  assert.deepEqual(fixture.state.exampleOperations, [])
+  for (const pathname of paths) {
+    for (const method of ['PATCH', 'POST', 'PUT', 'DELETE']) {
+      const response = await fetch(fixture.origin + pathname, { method, headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ updates: [{ kind: 'cleanuparr_migration', subject: 'a'.repeat(64), action: 'dismiss' }] }) })
+      assert.equal(response.status, 405, method + ': ' + pathname)
+      await response.arrayBuffer()
+    }
+    const unknown = await fetch(fixture.origin + pathname + '/unknown')
+    assert.equal(unknown.status, 405)
+    await unknown.arrayBuffer()
+    // A rejected write cannot invent a saved preference or migration result.
+    const snapshot = await fetch(fixture.origin + pathname).then(response => response.json())
+    assert.equal(snapshot.installation_id, null)
+    assert.equal(snapshot.revision, 0)
+    assert.deepEqual(snapshot.records, [])
+  }
+  assert.equal(fixture.state.unexpected.length, 10)
+  assert.deepEqual(fixture.state.exampleOperations, [])
+})
+
+test('Cleanuparr preference reads require their own explicit source capability and exact protocol', async t => {
+  for (const capabilities of [{}, { cleanuparr_transition_preferences: false, cleanuparr_transition_preferences_protocol: 1 },
+    { cleanuparr_transition_preferences: 'true', cleanuparr_transition_preferences_protocol: 1 },
+    { cleanuparr_transition_preferences: true },
+    { cleanuparr_transition_preferences: true, cleanuparr_transition_preferences_protocol: 2 },
+    { cleanuparr_transition_preferences: true, cleanuparr_transition_preferences_protocol: true },
+    { cleanuparr_transition_preferences: true, cleanuparr_transition_preferences_protocol: '1' },
+    { notice_preferences: true, notice_preferences_protocol: 1 },
+    { startup_history_preferences: true, startup_history_preferences_protocol: 1 },
+    { cleanuparr_transition_options: true, cleanuparr_transition_options_protocol: 2 }]) {
+    const fixture = await open(t, { plan: planFor({ capabilities }) })
+    for (const pathname of ['/api/preferences/cleanuparr-migration', '/preferences/cleanuparr-migration']) {
+      const response = await fetch(fixture.origin + pathname)
+      assert.equal(response.status, 405)
+      await response.arrayBuffer()
+    }
+    assert.equal(fixture.state.unexpected.length, 2)
+    assert.deepEqual(fixture.state.exampleOperations, [])
+  }
+  const fixture = await open(t, { plan: planFor({ capabilities: {
+    cleanuparr_transition_preferences: true, cleanuparr_transition_preferences_protocol: 1,
+  } }) })
+  for (const pathname of ['/api/preferences/notices', '/preferences/notices',
+    '/api/preferences/startup-history', '/preferences/startup-history']) {
+    const response = await fetch(fixture.origin + pathname)
+    assert.equal(response.status, 405, 'Migration presentation support does not grant another preference namespace: ' + pathname)
+    await response.arrayBuffer()
+  }
+  assert.equal(fixture.state.unexpected.length, 4)
+  assert.deepEqual(fixture.state.exampleOperations, [])
+})
+
 test('source-supported startup status binds fresh current proof to immutable ready or recovered history', async t => {
   const fixture = await open(t, { plan: planFor({ capabilities: {
     startup_readiness_recheck: true, startup_readiness_recheck_protocol: 1,

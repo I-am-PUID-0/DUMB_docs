@@ -420,6 +420,8 @@ export async function createFixture({ WebSocketServer, WebSocket, plan, metricsT
         && capabilities.notice_preferences_protocol === 1)
         || (path === '/api/preferences/startup-history' && capabilities.startup_history_preferences === true
           && capabilities.startup_history_preferences_protocol === 1)
+        || (path === '/api/preferences/cleanuparr-migration' && capabilities.cleanuparr_transition_preferences === true
+          && capabilities.cleanuparr_transition_preferences_protocol === 1)
       if (get && preferenceRead) return send({ schema_version: 1,
         installation_id: null, principal_scope: profile === 'authenticated' ? 'account' : 'shared',
         principal_id: '0'.repeat(64), server_time: Math.floor(Date.parse(FIXED_TIME) / 1000), revision: 0, records: [] })

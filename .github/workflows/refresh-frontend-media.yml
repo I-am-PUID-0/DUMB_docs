@@ -23,6 +23,8 @@ on:
       - frontend-media.json
       - scripts/frontend-visuals/**
       - scripts/refresh_frontend_media.py
+      - scripts/media_refresh_attempts.py
+      - scripts/media_render.py
       - scripts/channel_sources.py
       - scripts/automate_frontend_media.py
       - docs/**
@@ -44,7 +46,7 @@ jobs:
     if: github.repository == 'I-am-PUID-0/DUMB_docs' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     outputs:
-      changed: ${{ steps.sources.outputs.changed }}
+      changed: ${{ steps.attempt.outputs.capture || 'false' }}
       matrix: ${{ steps.sources.outputs.matrix }}
     steps:
       - uses: actions/checkout@v7
@@ -52,6 +54,16 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
+          # Discovery needs authored Markdown, metadata and capture source,
+          # never historical screenshots/videos. Sparse checkout also requests
+          # a blob-filtered fetch; keep full commit ancestry for prose review.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/
+            /docs-versions.json
+            /frontend-media.json
+            /mkdocs.yml
+            /docs/**/*.md
       - uses: actions/setup-python@v6
         with:
           python-version: '3.11'
@@ -83,8 +95,35 @@ jobs:
           force_args=()
           if [ "$FORCE" = true ]; then force_args+=(--force); fi
           python scripts/refresh_frontend_media.py discover --channels "$CHANNELS" --docs-head "$DOCS_HEAD" --out selection.json "${force_args[@]}"
+      - name: Identify the pending capture inputs
+        if: steps.sources.outputs.changed == 'true'
+        id: candidate
+        run: python scripts/media_refresh_attempts.py identity --selection selection.json
+      - name: Restore the most recent attempt receipt
+        if: steps.sources.outputs.changed == 'true' && github.event_name == 'schedule'
+        uses: actions/cache/restore@v6
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/docs-media-attempt
+          key: docs-media-attempt-v1-${{ steps.candidate.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: docs-media-attempt-v1-${{ steps.candidate.outputs.key }}-
+      - name: Avoid repeating an unchanged scheduled capture
+        if: steps.sources.outputs.changed == 'true'
+        id: attempt
+        env:
+          FORCE: ${{ inputs.force || false }}
+        run: python scripts/media_refresh_attempts.py decide --selection selection.json --receipt "$RUNNER_TEMP/docs-media-attempt/receipt.json"
+      # This records an attempt, never successful media or publication. Only
+      # schedule retries are held; pushes/manual runs can repair immediately.
+      - name: Remember this capture attempt
+        if: steps.attempt.outputs.recorded == 'true'
+        uses: actions/cache/save@v6
+        continue-on-error: true
+        with:
+          path: ${{ runner.temp }}/docs-media-attempt
+          key: docs-media-attempt-v1-${{ steps.candidate.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
       - uses: actions/upload-artifact@v7
-        if: steps.current.outputs.current == 'true'
+        if: steps.attempt.outputs.capture == 'true'
         with:
           name: media-source-selection
           path: selection.json
