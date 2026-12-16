@@ -35,6 +35,8 @@ The default port is **11011**, with the native base **`/cleanuparr/`**. Addition
 
 Each instance has its own runtime/source selection and configuration directory. Keep SQLite on suitable local persistent storage and back up the **complete configuration directory**. Download and library files remain separate; removal of an application is not permission to remove those files.
 
+DUMB keeps Cleanuparr's managed state private. It can correct permissions on a recognized, empty DUMB-managed legacy namespace without changing the parent directory's permissions or ACLs. If a repair would involve populated or custom state, a separate mount, different ownership or unsupported ACLs, DUMB leaves that state unchanged for operator review. Healthy existing private state is preserved.
+
 Use DUMB's **Embedded UI**. The managed listener binds to **`127.0.0.1`**, so publishing `11011:11011` alone does **not** expose it outside the container. The same loopback-only boundary applies to native Proxmox installations. An intentional external route needs a reverse proxy that can reach this loopback listener; keep the application's own authentication. The embedded proxy keeps Cleanuparr's browser authentication state separate for each instance. Bootstrap credentials are fetched only after explicit reveal and are cleared from the panel on close, tab hide or navigation; they are not stored in browser preferences.
 
 ## Automatic connections and operator choices
