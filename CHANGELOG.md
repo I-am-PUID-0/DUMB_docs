@@ -1,6 +1,23 @@
 # Changelog
 
 
+## [1.26.35](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.34...1.26.35) (2026-12-16)
+
+
+### 🐛 Bug Fixes
+
+* **docs:** repair capture fixture and bound unchanged refresh retries ([5d00357](https://github.com/I-am-PUID-0/DUMB_docs/commit/5d00357752244f8489fb4e3e4d10868f9c1e5b3d))
+
+
+### ⚡ Performance Improvements
+
+* **docs:** let app publication bursts settle before capture ([008dacd](https://github.com/I-am-PUID-0/DUMB_docs/commit/008dacdc27634c64e01dc9dd3f8c2dfc49103785))
+
+
+### 📖 Documentation
+
+* refresh source-pinned frontend visuals ([#315](https://github.com/I-am-PUID-0/DUMB_docs/issues/315)) ([4c2a489](https://github.com/I-am-PUID-0/DUMB_docs/commit/4c2a489c5ae0de7260e8f58abf93fb57e98af89a))
+
 ## [1.26.34](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.33...1.26.34) (2026-12-16)
 
 
