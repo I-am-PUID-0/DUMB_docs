@@ -119,6 +119,12 @@ cleared merely because application readiness checks turn green.
 <!-- dev:start -->
 ### Recheck readiness without restarting services
 
+After startup, current readiness follows the services required now, not a fixed
+list from boot. Disabled or removed services stop being expected; newly enabled
+services are checked. A deliberately stopped service is excluded only after DUMB
+verifies that its process has stopped. A crash or a failed start still needs
+attention. The original boot roster and failures remain available as history.
+
 After a clean, successful startup, the progress banner disappears automatically.
 On supporting builds, sign in if authentication is enabled and choose
 **Recheck readiness** in the dashboard toolbar. DUMB checks current readiness in
