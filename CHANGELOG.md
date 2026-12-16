@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.26.39](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.38...1.26.39) (2026-12-16)
+
+
+### 📖 Documentation
+
+* **cleanuparr:** explain private namespace permission recovery ([0885c9a](https://github.com/I-am-PUID-0/DUMB_docs/commit/0885c9ad9e9da91238dffdcb85c7758d6bb1aa2c))
+
 ## [1.26.38](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.37...1.26.38) (2026-12-16)
 
 
