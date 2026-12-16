@@ -10,13 +10,20 @@ capture, package and acceptance guards remain authoritative.
 from __future__ import annotations
 
 import argparse
+from datetime import datetime
 import hashlib
 import json
 import os
 from pathlib import Path
 import time
 
+if __package__:
+    from .sync_release import BACKEND, FRONTEND, GitHub, SyncError, checked_sha
+else:
+    from sync_release import BACKEND, FRONTEND, GitHub, SyncError, checked_sha
+
 COOLDOWN_SECONDS = 6 * 60 * 60
+SOURCE_SETTLE_SECONDS = 15 * 60
 
 
 def _without_docs_refs(value):
@@ -104,6 +111,34 @@ def read_receipt(path: Path) -> dict | None:
     return value if isinstance(value, dict) else None
 
 
+def source_ready_after(selection: dict, api: GitHub) -> int:
+    """Use verified selected-commit dates to avoid capturing mid-push bursts.
+
+    This is only a minimum commit-age check, not proof that a branch will stop
+    changing. The existing exact-source acceptance lease remains mandatory.
+    """
+    ready = 0
+    seen = set()
+    for pair in selection["channels"].values():
+        for component, repository in (("frontend", FRONTEND), ("backend", BACKEND)):
+            sha = checked_sha(pair[component]["commit"], "Selected source")
+            identity = (repository, sha)
+            if identity in seen:
+                continue
+            seen.add(identity)
+            commit = api.request(f"/repos/{repository}/commits/{sha}")
+            try:
+                if commit["sha"] != sha:
+                    raise ValueError("Source identity mismatch")
+                stamp = datetime.fromisoformat(commit["commit"]["committer"]["date"].replace("Z", "+00:00"))
+                if stamp.tzinfo is None:
+                    raise ValueError("Missing timezone")
+                ready = max(ready, int(stamp.timestamp()) + SOURCE_SETTLE_SECONDS)
+            except (KeyError, TypeError, ValueError, AttributeError, OverflowError):
+                raise SyncError("Could not verify the selected source commit age.") from None
+    return ready
+
+
 def record_attempt(path: Path, key: str, now: int) -> bool:
     """Cache persistence is optional and must never follow a restored symlink."""
     try:
@@ -150,13 +185,24 @@ def main(argv=None) -> int:
     if args.receipt is None:
         parser.error("decide requires --receipt")
     now = int(time.time())
+    event = os.environ.get("GITHUB_EVENT_NAME", "local")
+    force = os.environ.get("FORCE", "false") == "true"
     decision = decide(
         selection,
         read_receipt(args.receipt),
-        event=os.environ.get("GITHUB_EVENT_NAME", "local"),
-        force=os.environ.get("FORCE", "false") == "true",
+        event=event,
+        force=force,
         now=now,
     )
+    if decision["capture"] and event in {"schedule", "push", "repository_dispatch"} and not force:
+        try:
+            ready = source_ready_after(selection, GitHub(os.environ.get("GITHUB_TOKEN")))
+            if ready > now:
+                decision.update(capture=False, retry_after=ready,
+                                reason="Recent app commits are settling; automatic capture waits until selected commits are at least 15 minutes old.")
+        except SyncError:
+            decision.update(capture=False,
+                            reason="Selected source commit age could not be confirmed; automatic capture deferred without accepting media.")
     decision["recorded"] = bool(decision["capture"]) and record_attempt(
         args.receipt, decision["key"], now
     )

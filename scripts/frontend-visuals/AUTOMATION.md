@@ -16,8 +16,16 @@ For changed inputs that have not yet been accepted, a small branch-scoped Action
 cache receipt limits identical scheduled attempts to one per six hours. This
 prevents a broken fixture or pending proposal from rebuilding on every poll.
 Changed sources, prose or capture tooling get a new identity. Pushes, repository
-dispatches and manual runs bypass the cooldown so repairs can run immediately;
+dispatches and manual runs bypass the six-hour cooldown;
 **force** still requests recapture of already accepted sources.
+
+Automatic captures additionally wait until the selected app commits are at least
+fifteen minutes old, reducing rebuilds in the middle of an active push burst.
+This minimum commit-age check cannot predict later pushes: if an app changes
+during recording, exact-source acceptance still refuses that obsolete attempt.
+Manual runs and **force** bypass the settling check for an explicitly qualified
+batch. A settling deferral records no capture attempt and is checked again at
+the next poll; inability to verify commit dates also defers automatic capture.
 
 The receipt records only that an attempt was scheduled, not successful media.
 Cancellation or early provisioning failure may therefore hold the next scheduled

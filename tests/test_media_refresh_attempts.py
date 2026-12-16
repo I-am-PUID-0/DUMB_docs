@@ -2,6 +2,7 @@
 
 import copy
 from contextlib import redirect_stdout
+from datetime import datetime, timezone
 import io
 import json
 import os
@@ -73,7 +74,7 @@ class ScheduledAttemptsTests(unittest.TestCase):
         self.assertTrue(self.decide(now=expiry)["capture"])
         self.assertEqual(self.receipt["attempted_at"], NOW - 60)
 
-    def test_new_sources_capture_inputs_or_prose_retry_immediately(self):
+    def test_new_sources_capture_inputs_or_prose_bypass_previous_attempt_cooldown(self):
         changes = [
             ("channels", "dev", "frontend", "commit"),
             ("channels", "dev", "backend", "commit"),
@@ -143,7 +144,7 @@ class ReceiptCLITests(unittest.TestCase):
             environment = {"GITHUB_EVENT_NAME": "schedule", "GITHUB_OUTPUT": str(output),
                            "GITHUB_STEP_SUMMARY": str(summary)}
             args = ["decide", "--selection", str(source), "--receipt", str(receipt)]
-            with patch.dict(os.environ, environment, clear=True), patch.object(attempts.time, "time", return_value=NOW):
+            with patch.dict(os.environ, environment, clear=True), patch.object(attempts.time, "time", return_value=NOW), patch.object(attempts, "source_ready_after", return_value=0):
                 self.assertEqual(attempts.main(args), 0)
                 first = receipt.read_bytes()
                 self.assertIn("capture=true", output.read_text())
@@ -178,7 +179,7 @@ class ReceiptCLITests(unittest.TestCase):
             folder = root / "folder"
             folder.mkdir()
             for receipt in (linked, folder):
-                with self.subTest(receipt=receipt), patch.dict(os.environ, {"GITHUB_EVENT_NAME": "schedule"}, clear=True), redirect_stdout(io.StringIO()) as output:
+                with self.subTest(receipt=receipt), patch.dict(os.environ, {"GITHUB_EVENT_NAME": "schedule"}, clear=True), patch.object(attempts, "source_ready_after", return_value=0), redirect_stdout(io.StringIO()) as output:
                     self.assertEqual(attempts.main([
                         "decide", "--selection", str(source), "--receipt", str(receipt)
                     ]), 0)
@@ -188,6 +189,59 @@ class ReceiptCLITests(unittest.TestCase):
             self.assertEqual(external.read_text(), "preserve external contents")
             with patch.object(attempts.os, "open", side_effect=PermissionError):
                 self.assertFalse(attempts.record_attempt(root / "unwritable", "a" * 64, NOW))
+
+    def test_settling_or_unknown_age_never_records_a_capture_attempt(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source, receipt = root / "selection.json", root / "receipt.json"
+            source.write_text(json.dumps(selection()))
+            for result in (NOW + 60, attempts.SyncError("Unavailable")):
+                with self.subTest(result=result), patch.dict(os.environ, {"GITHUB_EVENT_NAME": "schedule"}, clear=True), patch.object(attempts.time, "time", return_value=NOW), patch.object(attempts, "source_ready_after") as check, redirect_stdout(io.StringIO()) as output:
+                    if isinstance(result, Exception):
+                        check.side_effect = result
+                    else:
+                        check.return_value = result
+                    self.assertEqual(attempts.main(["decide", "--selection", str(source), "--receipt", str(receipt)]), 0)
+                    decision = json.loads(output.getvalue())
+                    self.assertFalse(decision["capture"])
+                    self.assertFalse(decision["recorded"])
+                    self.assertFalse(receipt.exists())
+
+    def test_manual_retry_bypasses_source_age_checks(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "selection.json"
+            source.write_text(json.dumps(selection()))
+            for environment in ({"GITHUB_EVENT_NAME": "workflow_dispatch"},
+                                {"GITHUB_EVENT_NAME": "push", "FORCE": "true"}):
+                with patch.dict(os.environ, environment, clear=True), patch.object(attempts, "source_ready_after") as check, redirect_stdout(io.StringIO()):
+                    self.assertEqual(attempts.main(["decide", "--selection", str(source), "--receipt", str(root / "receipt.json")]), 0)
+                    check.assert_not_called()
+
+
+class SourceAgeTests(unittest.TestCase):
+    def test_newest_verified_source_controls_settling_and_duplicate_sources_are_read_once(self):
+        selected = selection()
+        selected["channels"]["release"] = copy.deepcopy(selected["channels"]["dev"])
+        class API:
+            calls = []
+            def request(self, path):
+                self.calls.append(path)
+                sha = path.rsplit("/", 1)[-1]
+                age = 60 if sha == "b" * 40 else 3600
+                stamp = datetime.fromtimestamp(NOW - age, timezone.utc).isoformat()
+                return {"sha": sha, "commit": {"committer": {"date": stamp}}}
+        api = API()
+        self.assertEqual(attempts.source_ready_after(selected, api), NOW - 60 + attempts.SOURCE_SETTLE_SECONDS)
+        self.assertEqual(len(api.calls), 2)
+
+    def test_unverified_identity_or_date_never_means_settled(self):
+        from unittest.mock import Mock
+        for value in ({}, {"sha": "0" * 40},
+                      {"sha": "b" * 40, "commit": {"committer": {"date": "bad"}}},
+                      {"sha": "b" * 40, "commit": {"committer": {"date": "2026-12-16T00:00:00"}}}):
+            with self.subTest(value=value), self.assertRaises(attempts.SyncError):
+                attempts.source_ready_after(selection(), Mock(request=Mock(return_value=value)))
 
 
 class AttemptWorkflowTests(unittest.TestCase):

@@ -111,10 +111,11 @@ jobs:
         if: steps.sources.outputs.changed == 'true'
         id: attempt
         env:
+          GITHUB_TOKEN: ${{ github.token }}
           FORCE: ${{ inputs.force || false }}
         run: python scripts/media_refresh_attempts.py decide --selection selection.json --receipt "$RUNNER_TEMP/docs-media-attempt/receipt.json"
       # This records an attempt, never successful media or publication. Only
-      # schedule retries are held; pushes/manual runs can repair immediately.
+      # schedule retries are held by it; explicit manual retries remain available.
       - name: Remember this capture attempt
         if: steps.attempt.outputs.recorded == 'true'
         uses: actions/cache/save@v6
