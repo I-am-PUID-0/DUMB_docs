@@ -5,7 +5,7 @@ import { once } from 'node:events'
 import { test } from 'node:test'
 import { runInNewContext } from 'node:vm'
 import { canonicalPlanHash, catalogHash, datasetHash, validatePlan, unavailableReason, settingsSourceHasSection, scenarioById, sha256 } from './capture-catalog.mjs'
-import { createFixture, FIXED_TIME, servicePolicyExampleSnapshot, fulfillCaptureStartupReadiness } from './fixture.mjs'
+import { createFixture, FIXED_TIME, servicePolicyExampleSnapshot, fulfillCaptureStartupReadiness, nativeSignInExampleMetadata } from './fixture.mjs'
 import { utilityScenarios } from './utility-scenarios.mjs'
 
 const identity = version => ({ repository: 'https://github.com/example/project', ref: 'dev', version, commit: 'a'.repeat(40) })
@@ -277,6 +277,140 @@ test('Cleanuparr preference reads require their own explicit source capability a
   }
   assert.equal(fixture.state.unexpected.length, 4)
   assert.deepEqual(fixture.state.exampleOperations, [])
+})
+
+test('native sign-in preferences allow only an empty caller snapshot, never mutations or credential reads', async t => {
+  const fixture = await open(t, { plan: planFor({ capabilities: {
+    cleanuparr_native_signin_preferences: true, cleanuparr_native_signin_preferences_protocol: 1,
+    cleanuparr_native_credentials: true,
+  } }) })
+  const paths = ['/api/preferences/cleanuparr-native-signin', '/preferences/cleanuparr-native-signin']
+  for (const profile of ['standard', 'authenticated', 'startup-recovered', ...utilityScenarios.map(row => row.profile)]) {
+    fixture.resetScenario(profile)
+    for (const pathname of paths) {
+      const response = await fetch(fixture.origin + pathname)
+      assert.equal(response.status, 200)
+      assert.equal(response.headers.get('cache-control'), 'no-store')
+      assert.deepEqual(await response.json(), {
+        schema_version: 1, installation_id: null, principal_scope: profile === 'authenticated' ? 'account' : 'shared',
+        principal_id: '0'.repeat(64), server_time: Date.parse(FIXED_TIME) / 1000, revision: 0, records: [],
+      })
+    }
+  }
+  assert.deepEqual(fixture.state.unexpected, [])
+  assert.deepEqual(fixture.state.exampleOperations, [])
+  assert.ok(!fixture.state.calls.some(call => /credentials/.test(call.path)), 'Preference loading must not fetch credentials')
+  const subject = nativeSignInExampleMetadata('cleanuparr', 'Default', {
+    cleanuparr_native_signin_preferences: true, cleanuparr_native_signin_preferences_protocol: 1,
+  }).native_signin_notice_subject
+  for (const pathname of paths) {
+    for (const method of ['PATCH', 'POST', 'PUT', 'DELETE']) {
+      const response = await fetch(fixture.origin + pathname, { method, headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ updates: [{ kind: 'cleanuparr_native_signin', subject, action: 'dismiss' }] }) })
+      assert.equal(response.status, 405)
+      await response.arrayBuffer()
+    }
+    const unknown = await fetch(fixture.origin + pathname + '/unknown')
+    assert.equal(unknown.status, 405)
+    await unknown.arrayBuffer()
+    const unchanged = await fetch(fixture.origin + pathname).then(response => response.json())
+    assert.equal(unchanged.installation_id, null)
+    assert.equal(unchanged.revision, 0)
+    assert.deepEqual(unchanged.records, [])
+  }
+  for (const pathname of ['/api/process/cleanuparr-native-credentials', '/process/cleanuparr-native-credentials']) {
+    const response = await fetch(fixture.origin + pathname + '?instance=Default')
+    assert.equal(response.status, 405, 'Never model a credential fetch: ' + pathname)
+    await response.arrayBuffer()
+  }
+  assert.equal(fixture.state.unexpected.length, 12)
+  assert.deepEqual(fixture.state.exampleOperations, [])
+})
+
+test('native sign-in preference reads and metadata require their own exact source gates', async t => {
+  const supported = { cleanuparr_native_signin_preferences: true, cleanuparr_native_signin_preferences_protocol: 1 }
+  const others = [
+    { notice_preferences: true, notice_preferences_protocol: 1 },
+    { startup_history_preferences: true, startup_history_preferences_protocol: 1 },
+    { cleanuparr_transition_preferences: true, cleanuparr_transition_preferences_protocol: 1 },
+    { cleanuparr_native_credentials: true },
+  ]
+  for (const capabilities of [{}, ...others, { ...supported, cleanuparr_native_signin_preferences: false },
+    { ...supported, cleanuparr_native_signin_preferences: 'true' }, { cleanuparr_native_signin_preferences: true },
+    ...[true, '1', 0, 2, null].map(protocol => ({ ...supported, cleanuparr_native_signin_preferences_protocol: protocol }))]) {
+    const fixture = await open(t, { plan: planFor({ capabilities }) })
+    for (const pathname of ['/api/preferences/cleanuparr-native-signin', '/preferences/cleanuparr-native-signin']) {
+      const response = await fetch(fixture.origin + pathname)
+      assert.equal(response.status, 405)
+      await response.arrayBuffer()
+    }
+    assert.deepEqual(nativeSignInExampleMetadata('cleanuparr', 'Default', capabilities), {})
+  }
+  const fixture = await open(t, { plan: planFor({ capabilities: supported }) })
+  for (const namespace of ['notices', 'startup-history', 'cleanuparr-migration']) {
+    for (const prefix of ['/api', '']) {
+      const response = await fetch(fixture.origin + prefix + '/preferences/' + namespace)
+      assert.equal(response.status, 405, 'Native sign-in support must not authorize ' + namespace)
+      await response.arrayBuffer()
+    }
+  }
+})
+
+test('native sign-in subjects match the backend producer for exact keys and remain top-level only', () => {
+  const capabilities = { cleanuparr_native_signin_preferences: true, cleanuparr_native_signin_preferences_protocol: 1 }
+  // Vectors executed from the actual local backend function in isolation, not a
+  // live controller. Include Python ASCII JSON/DEL and surrogate-pair behavior.
+  const vectors = [
+    ['Default', 'c8b697e3f8f926879ab7560722a01a4f7dd337eb9c2b61199fc4f485dbd68e8c'],
+    ['default', 'd7e54cc864e6be2abfa459223ceda7897e159fc59b704d8279d50bd8ed48bf2b'],
+    [' Default ', 'ce56e204b706bdc1411f1dbfed22ee88ab4ec50f8da8313bbd9c0a404d3ac8ec'],
+    ['Café', '95a2f0c50a7414494abe5fc987238414a16c86b698f912ace4729296aad24a3d'],
+    ['实例', '3a6f81a86390bf742dbcaf2a1e2f9ce1895a29a0606c1a6d4177abbd07f00485'],
+    ['🚀', 'c4067967360d3a1cfb0ffd4dcb6743e93c7e20f8fcf08779354c15f3b239661f'],
+    ['lane\x7f', '8c30a33ceb4da74cd0266b805ccfa25843fd4d9531aad5e7fcdc27a050ede4af'],
+    ['quoted"\\line\n', '530be713a9cb21d0f76e3aa3238b02d856b2b2348dc50a88d681f7907236558d'],
+  ]
+  for (const [key, expected] of vectors) {
+    const config = { native_signin_notice_subject: 'do-not-trust-config', instance_name: 'another-key' }
+    const row = { config_key: 'cleanuparr', process_name: 'Display name is not an instance key', config,
+      ...nativeSignInExampleMetadata('cleanuparr', key, capabilities) }
+    assert.equal(row.native_signin_notice_subject, expected)
+    assert.match(row.native_signin_notice_subject, /^[a-f0-9]{64}$/)
+    assert.equal(row.instance_name, key)
+    assert.deepEqual(config, { native_signin_notice_subject: 'do-not-trust-config', instance_name: 'another-key' })
+  }
+  for (const key of [null, undefined, '', 42, 'a'.repeat(4097)]) {
+    assert.equal(nativeSignInExampleMetadata('cleanuparr', key, capabilities).native_signin_notice_subject, null)
+  }
+  assert.equal(nativeSignInExampleMetadata('sonarr', 'Default', capabilities).native_signin_notice_subject, null)
+  assert.match(nativeSignInExampleMetadata('cleanuparr', '🚀'.repeat(4096), capabilities).native_signin_notice_subject, /^[a-f0-9]{64}$/)
+})
+
+test('native subject projection preserves process inventory and config bytes through list/detail/graph reads', async t => {
+  const legacy = await open(t)
+  const fixture = await open(t, { plan: planFor({ capabilities: {
+    cleanuparr_native_signin_preferences: true, cleanuparr_native_signin_preferences_protocol: 1,
+  } }) })
+  const before = await fetch(legacy.origin + '/api/process/processes').then(response => response.json())
+  const after = await fetch(fixture.origin + '/api/process/processes').then(response => response.json())
+  assert.equal(after.processes.length, before.processes.length, 'Do not invent a Cleanuparr service/config for this protocol')
+  assert.ok(!after.processes.some(row => row.config_key === 'cleanuparr'))
+  for (let index = 0; index < before.processes.length; index++) {
+    const row = after.processes[index]
+    assert.equal(row.instance_name, null)
+    assert.equal(row.native_signin_notice_subject, null)
+    assert.deepEqual(row.config, before.processes[index].config)
+    assert.ok(!Object.hasOwn(row.config, 'native_signin_notice_subject'))
+    const { instance_name, native_signin_notice_subject, ...rest } = row
+    assert.deepEqual(rest, before.processes[index])
+    const detail = await fetch(fixture.origin + '/api/process/?process_name=' + encodeURIComponent(row.process_name)).then(response => response.json())
+    assert.deepEqual(detail, row)
+  }
+  const graph = await fetch(fixture.origin + '/api/process/dependency-graph').then(response => response.json())
+  assert.deepEqual(graph.processes, after.processes)
+  assert.deepEqual(fixture.state.exampleOperations, [])
+  assert.deepEqual(fixture.state.unexpected, [])
+  assert.ok(!fixture.state.calls.some(call => /credentials/.test(call.path)))
 })
 
 test('source-supported startup status binds fresh current proof to immutable ready or recovered history', async t => {

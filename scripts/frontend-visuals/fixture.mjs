@@ -13,6 +13,21 @@ export const FRONTEND = Object.freeze({
   repository: 'https://github.com/nicocapalbo/dmbdb',
 })
 
+// Presentation identity only: never read credentials, display names or config.
+// Keep legacy fixture rows byte-compatible until the selected source advertises
+// this exact protocol. Python's producer uses ensure_ascii=True JSON encoding.
+export function nativeSignInExampleMetadata(configKey, instanceKey, capabilities = {}) {
+  if (capabilities.cleanuparr_native_signin_preferences !== true
+    || capabilities.cleanuparr_native_signin_preferences_protocol !== 1) return {}
+  const instance = typeof instanceKey === 'string' && instanceKey.length > 0
+    && instanceKey.length <= 8192 && Array.from(instanceKey).length <= 4096 ? instanceKey : null
+  const encoded = configKey === 'cleanuparr' && instance !== null
+    ? JSON.stringify(['cleanuparr-native-signin-v1', instance])
+      .replace(/[\u007f-\uffff]/g, unit => '\\u' + unit.charCodeAt(0).toString(16).padStart(4, '0'))
+    : null
+  return { instance_name: instance, native_signin_notice_subject: encoded === null ? null : sha256(encoded) }
+}
+
 // The packaged frontend runs on ExampleDate, not the fixture server's clock.
 // Align only an already-fresh synthetic proof with its requesting document;
 // never turn an error, stale proof or unsupported response into readiness.
@@ -198,9 +213,10 @@ export async function createFixture({ WebSocketServer, WebSocket, plan, metricsT
     message: state.checked ? 'Example update check completed. No update was installed.' : 'Ready to check for updates.',
     release_url: 'https://github.com/Sonarr/Sonarr/releases',
   })
-  const processes = () => definitions.map(([name, key, version, port, enabled = true]) => ({
+  const processes = () => definitions.map(([name, key, version, port, enabled = true, instanceKey = null]) => ({
     process_name: name, name, config_key: key, version,
     enabled,
+    ...nativeSignInExampleMetadata(key, instanceKey, capabilities),
     supports_manual_update: ['sonarr', 'radarr', 'prowlarr'].includes(key),
     repo_url: key.startsWith('dumb') ? FRONTEND.repository : 'https://github.com/Sonarr/Sonarr',
     config: {
@@ -422,6 +438,8 @@ export async function createFixture({ WebSocketServer, WebSocket, plan, metricsT
           && capabilities.startup_history_preferences_protocol === 1)
         || (path === '/api/preferences/cleanuparr-migration' && capabilities.cleanuparr_transition_preferences === true
           && capabilities.cleanuparr_transition_preferences_protocol === 1)
+        || (path === '/api/preferences/cleanuparr-native-signin' && capabilities.cleanuparr_native_signin_preferences === true
+          && capabilities.cleanuparr_native_signin_preferences_protocol === 1)
       if (get && preferenceRead) return send({ schema_version: 1,
         installation_id: null, principal_scope: profile === 'authenticated' ? 'account' : 'shared',
         principal_id: '0'.repeat(64), server_time: Math.floor(Date.parse(FIXED_TIME) / 1000), revision: 0, records: [] })
