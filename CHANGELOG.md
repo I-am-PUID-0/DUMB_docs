@@ -1,6 +1,14 @@
 # Changelog
 
 
+## [1.26.42](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.41...1.26.42) (2026-12-17)
+
+
+### 📖 Documentation
+
+* explain persistent native sign-in card choices ([5d86bae](https://github.com/I-am-PUID-0/DUMB_docs/commit/5d86baec3c40b9beefc844bb96aaabc89ed69a0d))
+* refresh source-pinned frontend visuals ([#327](https://github.com/I-am-PUID-0/DUMB_docs/issues/327)) ([0cdbb68](https://github.com/I-am-PUID-0/DUMB_docs/commit/0cdbb680bde8c3e409e3794eeb1614f55dc8e05c))
+
 ## [1.26.41](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.40...1.26.41) (2026-12-16)
 
 
