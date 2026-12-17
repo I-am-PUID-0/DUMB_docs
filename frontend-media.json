@@ -2,7 +2,7 @@
   "channels": {
     "dev": {
       "backend": {
-        "commit": "f71bcc8402b1b67711a1327e50698e769e15e5de",
+        "commit": "91b514fb5910364e83e7acf9cd0f0d23f98a2d7e",
         "ref": "dev",
         "repository": "https://github.com/I-am-PUID-0/DUMB",
         "tag": null,
@@ -11,16 +11,16 @@
       "catalog_sha256": "1f46fa01b678b3cfc0381b1b360d5d62f71c04fd1ff172038c1021d1a47ac62a",
       "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
       "frontend": {
-        "commit": "be63ffe3c6874aaad185d3e2dfdc4ea913b20e28",
+        "commit": "eea8c64bc03f254eaf7d35f1646e3399e5c1e5a5",
         "ref": "dev",
         "repository": "https://github.com/nicocapalbo/dmbdb",
         "tag": null,
         "version": "1.94.0"
       },
-      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/f71bcc8402b1-be63ffe3c687-0250aab080cd/manifest.json",
+      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/91b514fb5910-eea8c64bc03f-71100f0400ae/manifest.json",
       "plan": {
         "backend": {
-          "commit": "f71bcc8402b1b67711a1327e50698e769e15e5de",
+          "commit": "91b514fb5910364e83e7acf9cd0f0d23f98a2d7e",
           "ref": "dev",
           "repository": "https://github.com/I-am-PUID-0/DUMB",
           "tag": null,
@@ -58,6 +58,8 @@
           "chaptarr_postgres_migration_scope_review": true,
           "cleanuparr_managed_service": true,
           "cleanuparr_native_credentials": true,
+          "cleanuparr_native_signin_preferences": true,
+          "cleanuparr_native_signin_preferences_protocol": 1,
           "cleanuparr_neutarr_transition_v1": true,
           "cleanuparr_postgres_migration_scope_review": true,
           "cleanuparr_transition_auto_target": true,
@@ -250,12 +252,12 @@
           "transactional_service_installs": true,
           "update_timing_metrics": true
         },
-        "capability_source_sha256": "7db9ca46b9d74baaa6359c8b25715d1f901634a8eb35c92047fcab323ff43e7f",
+        "capability_source_sha256": "2a5015b5b05b8e4a7c838bea6cff88d72520559fccf4b09296907557366fef50",
         "catalog_sha256": "1f46fa01b678b3cfc0381b1b360d5d62f71c04fd1ff172038c1021d1a47ac62a",
         "channel": "dev",
         "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
         "frontend": {
-          "commit": "be63ffe3c6874aaad185d3e2dfdc4ea913b20e28",
+          "commit": "eea8c64bc03f254eaf7d35f1646e3399e5c1e5a5",
           "ref": "dev",
           "repository": "https://github.com/nicocapalbo/dmbdb",
           "tag": null,
@@ -345,7 +347,7 @@
                 "infinidysk-namespace-migration",
                 "postgres-migration"
               ],
-              "sha256": "60b1dfa47fb60ff4c6193530d433a39c668c717cf39916652bc0ed0a5a61098a"
+              "sha256": "919f868f57a4649027e39b06fd8c09a7fe14aac63a6b2662f8de03a2a4181e64"
             },
             {
               "path": "pages/settings.vue",
@@ -486,7 +488,7 @@
             "version": "4.0.20.3014"
           }
         },
-        "plan_sha256": "aef5c73d54f7ec7b48e8580c10849c2f977a35908cf5a2eef7bf3c55773f55a3",
+        "plan_sha256": "7878fe6e954e6eb26ae7889ce70f59107c62d46f9ead9f04ba33dcadac707c3f",
         "required_scenarios": [
           "dashboard",
           "service-controls",
@@ -600,14 +602,14 @@
           "dark",
           "light"
         ],
-        "tooling_sha256": "d1cc2d4299539ecf86b3eaa550e8350f2592bfe06ff9a91f8d47f1e2972ee96b",
+        "tooling_sha256": "5f2110046ca433bd893c58db73c5e6260c4e066666e993105c19a7afeaac17ef",
         "unresolved_capabilities": [
           "installation_backup_zstd"
         ]
       },
-      "plan_sha256": "aef5c73d54f7ec7b48e8580c10849c2f977a35908cf5a2eef7bf3c55773f55a3",
-      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/f71bcc8402b1-be63ffe3c687-0250aab080cd/manifest.json",
-      "tooling_sha256": "d1cc2d4299539ecf86b3eaa550e8350f2592bfe06ff9a91f8d47f1e2972ee96b"
+      "plan_sha256": "7878fe6e954e6eb26ae7889ce70f59107c62d46f9ead9f04ba33dcadac707c3f",
+      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/91b514fb5910-eea8c64bc03f-71100f0400ae/manifest.json",
+      "tooling_sha256": "5f2110046ca433bd893c58db73c5e6260c4e066666e993105c19a7afeaac17ef"
     },
     "release": {
       "backend": {
@@ -626,7 +628,7 @@
         "tag": "v1.93.0",
         "version": "1.93.0"
       },
-      "package_manifest": "docs/assets/images/guides/frontend/channels/release/191b3bddc87c-0be95fa64d3a-c5188cb38a39/manifest.json",
+      "package_manifest": "docs/assets/images/guides/frontend/channels/release/191b3bddc87c-0be95fa64d3a-0cf374c88c90/manifest.json",
       "plan": {
         "backend": {
           "commit": "191b3bddc87cd291deff954c7b42470f26e91fa3",
@@ -1063,7 +1065,7 @@
             "version": "4.0.20.3014"
           }
         },
-        "plan_sha256": "b57e0b15fedfda3c240b59b86b6d2bdcc48a486e8f08a7fbba013d8899312900",
+        "plan_sha256": "31a0a2ed6d047a85bac73452bccb65afac33f4eb3c8c00787a94b6395ac7143f",
         "required_scenarios": [
           "dashboard",
           "service-controls",
@@ -1176,14 +1178,14 @@
           "dark",
           "light"
         ],
-        "tooling_sha256": "d1cc2d4299539ecf86b3eaa550e8350f2592bfe06ff9a91f8d47f1e2972ee96b",
+        "tooling_sha256": "5f2110046ca433bd893c58db73c5e6260c4e066666e993105c19a7afeaac17ef",
         "unresolved_capabilities": [
           "installation_backup_zstd"
         ]
       },
-      "plan_sha256": "b57e0b15fedfda3c240b59b86b6d2bdcc48a486e8f08a7fbba013d8899312900",
-      "showcase_manifest": "docs/assets/images/guides/showcase/channels/release/191b3bddc87c-0be95fa64d3a-c5188cb38a39/manifest.json",
-      "tooling_sha256": "d1cc2d4299539ecf86b3eaa550e8350f2592bfe06ff9a91f8d47f1e2972ee96b"
+      "plan_sha256": "31a0a2ed6d047a85bac73452bccb65afac33f4eb3c8c00787a94b6395ac7143f",
+      "showcase_manifest": "docs/assets/images/guides/showcase/channels/release/191b3bddc87c-0be95fa64d3a-0cf374c88c90/manifest.json",
+      "tooling_sha256": "5f2110046ca433bd893c58db73c5e6260c4e066666e993105c19a7afeaac17ef"
     }
   },
   "schema_version": 1
