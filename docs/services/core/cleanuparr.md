@@ -86,6 +86,10 @@ All three stores share **one PostgreSQL database**, in the **`data`**, **`events
 
 For an existing SQLite instance, use **Tools → Database Migration**, not a provider-checkbox flip. The guarded workflow requires a read-only preflight and successful rehearsal bound to the selected runtime, all three SQLite sources and the exact PostgreSQL target. It uses Cleanuparr's native migrator on copies, preserves source/configuration backups and refuses to reset an existing target. All three stores move together; there is no optional events/users discard.
 
+<!-- dev:start -->
+If a rehearsal reports a table-content mismatch, keep SQLite selected. Older DUMB builds could reject populated lists such as Queue Cleaner's failed-import patterns because SQLite stores the list as JSON and PostgreSQL uses a text array. Update DUMB and run **Rehearsal** again without clearing those settings. If validation still fails, report the table name from **Latest migration job**, not the database contents or private recovery files.
+<!-- dev:end -->
+
 After cutover, verify sign-in, connections, job state, event history and new database writes. Keep an independent backup and review the retained recovery state before a rollback. Later PostgreSQL changes and external cleanup/search actions are not merged back into preserved SQLite copies. See [SQLite to PostgreSQL migration](../../features/arr-postgres-migration.md).
 
 An existing externally configured native PostgreSQL selection is preserved rather than silently rewritten as a managed DUMB target. Conflicting native configuration/environment settings must be resolved explicitly. An external database is not automatically covered by DUMB's managed health, migration or backup reporting.

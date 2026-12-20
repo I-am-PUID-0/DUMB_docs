@@ -92,6 +92,16 @@ By default, InfiniDysk stores its main operational database and local metrics/he
 
 Start with **Standard / passive** mode and collect through normal imports, health checks, and playback. Use **Enhanced / read-only probes** when you also want bounded metadata latency. Repeated lock/busy/timeout errors, sustained WAL growth, slow probes, or network-filesystem placement are stronger signals than database size alone. Moving the main database does not resolve pressure in a separate local helper store, so check which file/provider owns the signal before changing the main database provider. See [Metrics Collection](../../features/metrics.md#database-health-monitoring) for the safety boundary and interpretation guidance.
 
+<!-- dev:start -->
+## InfiniDysk 2: missing Arr root folder
+
+Check **Settings → Media Management → Root Folders** in the Arr app. DUMB creates the library folder and registers it when the linked services start, before the first download. Keep `core_service` set to `infinidysk`. For example, a Radarr instance named `Usenet` normally uses `/mnt/debrid/infinidysk-symlinks/radarr-usenet`. Instances linked to both InfiniDysk and Decypharr use `/mnt/debrid/combined_symlinks` as the base. Existing legacy NzbDAV paths are preserved.
+
+* After updating DUMB, restart the affected Arr service and check the root again. If it is missing, check the Arr API and directory ownership. Lidarr also needs quality and metadata profiles.
+* Before creating a download client, DUMB adds the instance category (for example, `radarr-usenet`) to InfiniDysk's SAB categories without removing existing entries. If an environment override locks that list, add the missing category to the override and restart InfiniDysk.
+* A green **Test** under **Download Clients** verifies the connection, not the library folder. A manually configured client with a different category can still need review. DUMB leaves conflicting clients alone and checks the root separately. Do not delete a working client to trigger root setup.
+<!-- dev:end -->
+
 ## Integration and update checks
 
 !!! warning "Permission changes"
