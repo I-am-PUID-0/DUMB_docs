@@ -12,6 +12,20 @@ The dashboard shows configured services, their health, and start/stop/restart co
 
 ## Overview
 
+<!-- dev:start -->
+If the service list fails to load, select **Retry**. A failed refresh keeps the last known list visible. **No services are enabled** means the list loaded successfully but had no enabled entries.
+
+The dashboard connects after sign-in. Missing or stale samples are checked through the API in batches of up to four requests. **Live** means a recent WebSocket snapshot arrived; **API fallback** means individual checks are supplying status. A service with no fresh observation for over 20 seconds becomes unknown, not stopped. Maintenance can pause updates.
+
+**Stack health** counts running, stopped and unknown services. Degraded and unhealthy counts describe running services only. Select **Expand cards** for health details or **Compact cards** to return to the default. Use **Find service** or **Ctrl+K** (**Cmd+K** on Mac) even with the sidebar collapsed. Use the arrow keys and Enter to open a result.
+
+Open **Service map** to see dependencies on the left and dependents on the right. Arrows point from a dependency to its consumer. Include optional links to see non-required connections. Select an enabled neighbor to follow it. Health changes live; refresh the timestamped connections and startup snapshot after configuration changes.
+
+In **Graph**, solid arrows show required dependencies and dashed arrows show optional links. Select a neighboring service to center its connections. Select the center node to open its controls. Drag or swipe the map to pan, use **+** or **−** to zoom, or select **Reset** to recenter. **List** shows the same relationships as text.
+
+Use [Settings → Dashboard](settings.md#dashboard) to hide stack health or the service map independently, choose a card layout, and set the default map view. These preferences are saved in this browser.
+<!-- dev:end -->
+
 The dashboard displays service cards for each configured service, showing:
 
 - Service name and status

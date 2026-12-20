@@ -38,6 +38,12 @@ On supporting builds, **Service Policies** appears before Advanced and provides
 one overview of update, automatic-restart and logging policies for services and instances.
 <!-- dev:end -->
 
+<!-- dev:start -->
+## Dashboard
+
+Use **Show stack health** and **Show service map** independently. Hiding the map removes both navigation links and stops the map from loading connections. It does not turn off service health checks. Choose **Compact** or **Expanded** service cards and **Graph** or **List** as the default map view. The dashboard card shortcut also changes the saved layout. These choices apply to this browser.
+<!-- dev:end -->
+
 ## Appearance
 
 Choose **System Default** to follow your operating system, or select a light/dark palette. This preference is stored in the browser and does not change backend configuration.
