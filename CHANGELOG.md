@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.26.44](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.43...1.26.44) (2026-12-20)
+
+
+### 📖 Documentation
+
+* explain controller log exclusions and InfiniDysk activation checks ([558f024](https://github.com/I-am-PUID-0/DUMB_docs/commit/558f0244ff24627aa82a24108e03d885ad96f633))
+
 ## [1.26.43](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.42...1.26.43) (2026-12-17)
 
 
