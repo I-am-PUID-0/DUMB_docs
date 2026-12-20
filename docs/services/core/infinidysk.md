@@ -291,7 +291,10 @@ or retaining the original 1.x data and recovery state:
 | `env.INFINIDYSK__SAB__API_KEY` | Download-client key for generation 2. DUMB fills it automatically; an explicit value controls the next native launch. |
 
 Existing-source migration preparation and recovery use an internal fixed
-importer. Fresh installation uses the normal release controls above. Once
+importer. Fresh installation uses the normal release controls above. Activation
+checks the same verified release you prepared, whether you chose rclone or native
+FUSE. If verification fails, check **Why it stopped** and the recovery result
+before retrying. Do not replace the executable or delete recovery files. Once
 activation and required recovery work are complete, use those controls in
 **DUMB Config** and the service's **Updates** tool to select and install future
 native updates. Normal startup reuses the exact verified installed release;

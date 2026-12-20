@@ -50,7 +50,12 @@ working directory alone does not add its contents to the archive.
 
 Media content, mounted remote libraries, external services and databases,
 container images, host deployment files and separate log/cache stores are outside
-the installation archive. Application-owned logs, artwork, blob stores and caches
+the installation archive. If DUMB's own log directory sits directly under the
+configuration directory and contains only its dated controller logs, DUMB leaves
+it in place during backup and restore. A login or log rotation there won't
+invalidate the archive. In a shared log folder, only DUMB's dated log files are
+skipped. Other files and the directory itself still undergo consistency checks.
+Application-owned logs, artwork, blob stores and caches
 inside an included data root may still be included. Preserve your Compose/Portainer deployment, bind mounts
 and external systems separately. A symlink's target text is preserved without
 copying the referenced media. Recognized STRM, subtitle, metadata and artwork
@@ -246,6 +251,11 @@ Do not stop DUMB or its host while the operation is active. A lost connection or
 | Publication interrupted / unconfirmed | Inspect the catalog and recovery details before assuming an archive exists or is absent |
 
 DUMB resumes only applications that were running before the backup, in dependency order, with storage mounts ready before their consumers. Previously stopped services remain stopped. A failed resume does not invalidate an already verified and catalogued archive.
+
+If a backup reports a filesystem error, note the phase and operating-system
+code. For example, `ENOSPC` means a filesystem ran out of space, while `EIO`
+indicates an input/output failure. Check both the local verification filesystem
+and the archive destination. The capacity estimate does not reserve space.
 
 <details class="geek-details" markdown="1">
 <summary>Technical details: progress phases and consistency checks</summary>
