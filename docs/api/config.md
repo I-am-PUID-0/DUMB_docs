@@ -53,6 +53,10 @@ curl http://localhost:3005/api/config
 ### `POST /config`
 Updates config in memory. When `process_name` is provided, it updates only that service block and can optionally persist to disk. Without `process_name`, it performs a global update.
 
+<!-- dev:start -->
+DUMB validates the requested keys before applying a service update. If the configuration changed during validation, reload it before retrying. A failed save restores the previous in-memory settings for this update.
+<!-- dev:end -->
+
 **Request Body:**
 ```json
 {
@@ -159,6 +163,10 @@ Returns a list of enabled services with UI ports, proxied paths, and the current
 
 ### `POST /config/service-ui`
 Enables or disables the embedded service UI feature. When enabled, DUMB writes Traefik routes for service UIs under `/service/ui/<service>` and the DUMB frontend can embed those routes through iframe-aware `/ui/<service>` paths.
+
+<!-- dev:start -->
+A rejected Traefik stop prevents the toggle. If setup, startup or persistence fails, DUMB restores the previous setting and attempts to recover the previous running state. Check Traefik and its logs before retrying a failed change.
+<!-- dev:end -->
 
 **Request Body:**
 ```json

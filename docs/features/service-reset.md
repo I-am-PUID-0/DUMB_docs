@@ -20,14 +20,18 @@ DUMB can reset one previously configured service or instance without requiring a
 <details class="geek-details" markdown="1">
 <summary>Technical details: reset transaction and scheduled-job cleanup</summary>
 
-The workflow always:
+For an eligible service, DUMB:
 
-1. builds a read-only preview;
-2. shows the exact configuration action and every managed path eligible for cleanup;
-3. stops the selected process;
-4. cancels its automatic-update and scheduled symlink-backup jobs;
-5. writes a private backup of the complete DUMB configuration; and
-6. applies the selected reset or removal.
+- builds a read-only preview;
+- shows the exact configuration action and every managed path eligible for cleanup;
+- stops the selected process;
+- writes a private backup of the complete DUMB configuration;
+- applies the selected reset or removal; and
+- cancels its automatic-update and scheduled symlink-backup jobs.
+
+<!-- dev:start -->
+DUMB cancels these jobs only after applying the operation. If startup or another cleanup is in progress, wait for it to finish and refresh the preview.
+<!-- dev:end -->
 
 You must type the exact process name before DUMB accepts either operation.
 
@@ -128,6 +132,10 @@ Content-Type: application/json
   "confirmation": "Sonarr Movies"
 }
 ```
+
+<!-- dev:start -->
+For **remove**, also send `preview_token` in the JSON body, using the exact value from the latest preview. A missing or outdated token fails the request. Review a fresh preview and confirm again after a controller restart or a target change. DUMB checks targets again after stopping the service and refuses unsafe mount crossings. A refused stop does not authorize deletion.
+<!-- dev:end -->
 
 Supported actions are `reset` and `remove`. Use the preview returned immediately before the POST; DUMB recalculates and validates the plan again when applying it.
 

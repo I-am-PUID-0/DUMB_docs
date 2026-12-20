@@ -10,6 +10,10 @@ Use these endpoints to list services, inspect startup state, and start, stop, or
 
 All paths are backend-native. When calling through port `3005`, prefix REST paths with `/api`. Authentication is enforced by the backend.
 
+<!-- dev:start -->
+Concurrent start, stop, restart, update, reset or removal requests for the same service return **409 Conflict** rather than queuing a second action. Check the first operation and refresh the service status before retrying.
+<!-- dev:end -->
+
 **Visual guide:** [See the backend control-plane and request flows](../architecture/backend.md#control-plane-flow).
 
 ## Find the right workflow
@@ -110,6 +114,10 @@ Starts a specific process.
 
 Stops a running process.
 
+<!-- dev:start -->
+If the process manager explicitly refuses the stop, DUMB returns HTTP 409 instead of reporting success. Check the service logs and resolve the hold before retrying.
+<!-- dev:end -->
+
 #### Request Body:
 
 ```json
@@ -121,6 +129,10 @@ Stops a running process.
 ### `POST /process/restart-service`
 
 Restarts a running process.
+
+<!-- dev:start -->
+If the process manager refuses the stop step, DUMB returns HTTP 409 without launching a replacement. The original process may still be running.
+<!-- dev:end -->
 
 #### Request Body:
 
@@ -138,7 +150,7 @@ Required query parameter: `process_name`. Optional `action` is `reset` (default)
 
 ### `POST /process/service-reset`
 
-Stops one eligible service, cancels its DUMB schedules, writes a private full-config backup, then applies a freshly validated preview.
+Applies a revalidated plan to one eligible service. The operation includes a service stop, a private full-config backup and cancellation of DUMB schedules for that service.
 
 ```json
 {
@@ -147,6 +159,10 @@ Stops one eligible service, cancels its DUMB schedules, writes a private full-co
   "confirmation": "Sonarr Movies"
 }
 ```
+
+<!-- dev:start -->
+For **remove**, also send `preview_token` in the JSON body, using the exact value from the latest preview. A missing or outdated token fails the request. Review a fresh preview and confirm again after a controller restart or a target change. DUMB checks targets again after stopping the service and refuses unsafe mount crossings. A refused stop does not authorize deletion.
+<!-- dev:end -->
 
 `confirmation` must exactly match `process_name`. `reset` preserves application files. `remove` clears only the returned DUMB-owned paths. Neither action removes mounts, symlink libraries, shared caches, PostgreSQL databases, external data stores, or other service configuration. DUMB API and DUMB Frontend are excluded.
 

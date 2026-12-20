@@ -276,6 +276,10 @@ When `bootstrap=true`, the initial message has `type: "bootstrap"` and includes
 
 ## Logs WebSocket
 
+<!-- dev:start -->
+Live delivery is best effort. When clients fall behind, DUMB queues the newest 128 pending lines per listener and drops older pending lines for that listener. A stalled listener can be disconnected without interrupting other listeners. This does not change log file retention. Use [GET /logs](logs.md) to check retained history.
+<!-- dev:end -->
+
 Connect to `/ws/logs` for text log lines from the shared DUMB stream. Filter
 process names, levels, and search text in the client. The server does not replay
 missed messages after reconnection; recover retained history through [GET /logs](logs.md).

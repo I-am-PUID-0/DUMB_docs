@@ -150,6 +150,10 @@ Response (failure):
 
 ### DELETE `/seerr-sync/failed`
 
+<!-- dev:start -->
+Clearing a failure during a sync will not bring the old failure back when that sync finishes. A new failed attempt can still appear for the same request. During an installation backup or recovery hold, the API returns HTTP 409; retry after the hold ends.
+<!-- dev:end -->
+
 Clear failed requests so they are retried on the next poll.
 
 Query parameters:
