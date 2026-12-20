@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.26.47](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.46...1.26.47) (2026-12-20)
+
+
+### 📖 Documentation
+
+* explain InfiniDysk 2 Arr setup and Cleanuparr rehearsal recovery ([b0b03be](https://github.com/I-am-PUID-0/DUMB_docs/commit/b0b03be187e76cdea9ad1f26113cb32d7685c13e))
+
 ## [1.26.46](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.45...1.26.46) (2026-12-20)
 
 
