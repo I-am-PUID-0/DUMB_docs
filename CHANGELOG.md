@@ -1,6 +1,14 @@
 # Changelog
 
 
+## [1.26.46](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.45...1.26.46) (2026-12-20)
+
+
+### 📖 Documentation
+
+* **api:** explain lifecycle conflicts, removal previews and persistence guarantees ([3250e97](https://github.com/I-am-PUID-0/DUMB_docs/commit/3250e970c125a26735428d1d80c5fa21772347f7))
+* **dashboard:** describe live stack health, graph navigation and preferences ([046af64](https://github.com/I-am-PUID-0/DUMB_docs/commit/046af640173e6438f430409ebbd2f9aae6a0030b))
+
 ## [1.26.45](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.44...1.26.45) (2026-12-20)
 
 
