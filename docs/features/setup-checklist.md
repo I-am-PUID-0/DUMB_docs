@@ -415,6 +415,20 @@ credential drafts. Browser recovery references contain only opaque run/job
 identities; older unsupported backends also keep explicitly labeled browser-only
 display state. Neither form stores passwords or unfinished credential drafts.
 
+## Setup storage at startup
+
+DUMB creates each setup directory with private permissions (`0700`). Older
+builds could leave the intermediate `connections` or `transitions` directory
+writable by other users. On startup, DUMB tightens those permissions in place
+only if the setup root is already private, the affected trees are controller-owned
+and the full setup tree passes safety checks. Existing records are not rewritten.
+
+If the check fails, DUMB leaves setup unavailable without blocking unrelated
+services. Preserve the records, review the reported permissions and NAS access
+rules, then restart DUMB after correction. Do not recursively change ownership
+to the application user. [Installation recovery](installation-backups.md#startup-and-private-recovery-state)
+has separate checks that can still hold startup.
+
 ## Related pages
 
 - [Onboarding wizard](../frontend/onboarding.md)
