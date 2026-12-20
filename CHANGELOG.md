@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.26.48](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.47...1.26.48) (2026-12-20)
+
+
+### 📖 Documentation
+
+* explain private setup directory repair and startup safeguards ([fb1ecaa](https://github.com/I-am-PUID-0/DUMB_docs/commit/fb1ecaa265ce02dfb6b5701cd686efbba9034565))
+
 ## [1.26.47](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.46...1.26.47) (2026-12-20)
 
 
