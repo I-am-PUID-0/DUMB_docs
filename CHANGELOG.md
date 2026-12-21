@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.26.50](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.49...1.26.50) (2026-12-21)
+
+
+### 📖 Documentation
+
+* **migrations:** explain Chaptarr snapshot progress and temporary storage ([a34d023](https://github.com/I-am-PUID-0/DUMB_docs/commit/a34d0236848d92b278720fc7159f16222dc34cca))
+
 ## [1.26.49](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.48...1.26.49) (2026-12-21)
 
 
