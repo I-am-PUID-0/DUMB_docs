@@ -12,7 +12,18 @@ Open **Settings** from the sidebar. Expand a section to change its values. Closi
 Sections start expanded and remember their open/closed state in each browser.
 <!-- release:end -->
 <!-- dev:start -->
-Sections start collapsed until you choose otherwise. Each browser remembers explicit open/closed choices. A direct section link opens it for that visit without replacing the saved choice.
+Choose a category in the left sidebar (above the controls on phones), or type a keyword such as **Plex**, **theme** or **Geek Mode** in **Find a setting**. Press Enter to open the first result.
+
+| Category | Sections |
+| --- | --- |
+| Display | Dashboard, Appearance, Log Timestamp Format |
+| Notifications | In-app notices, destinations, routing and delivery history |
+| Services & setup | Service Policies, Onboarding, Embedded UIs, Advanced |
+| Access & tokens | Authentication and user management when supported, Tokens |
+| Backups & restore | Backup storage, schedules, archives and recovery |
+| About & support | About, Support, Contributors |
+
+Dashboard opens by default. Each browser remembers explicit open/closed choices. Following a section link temporarily opens its category and panel without replacing your saved choice.
 <!-- dev:end -->
 
 <!-- docs:visual scenario=settings-overview type=image -->
@@ -33,7 +44,7 @@ Sections start collapsed until you choose otherwise. Each browser remembers expl
 | Support and Contributors | Project and maintainer links |
 
 <!-- dev:start -->
-The **Advanced** section also includes service utilities. **Backups and restore** appears after Authentication when supported by the backend.
+The **Advanced** section also includes service utilities.
 On supporting builds, **Service Policies** appears before Advanced and provides
 one overview of update, automatic-restart and logging policies for services and instances.
 <!-- dev:end -->
@@ -46,7 +57,18 @@ Use **Show stack health** and **Show service map** independently. Hiding the map
 
 ## Appearance
 
+<!-- release:start -->
 Choose **System Default** to follow your operating system, or select a light/dark palette. This preference is stored in the browser and does not change backend configuration.
+<!-- release:end -->
+<!-- dev:start -->
+Open **Settings → Display → Appearance**. Choose **System Default** to follow each device’s light or dark preference, or select a palette.
+
+- **All browsers** (default) saves the theme for everyone on this DUMB installation. Connected dashboards follow changes through the live status feed.
+- **This browser only** keeps a separate choice on this browser. Previously saved browser themes remain local after upgrading.
+- To stop overriding the shared theme, select **All browsers**. To share your local choice instead, select **Use this theme for all browsers**. Other browsers with overrides keep them.
+
+If shared appearance is unavailable, theme changes stay in this browser.
+<!-- dev:end -->
 
 <!-- docs:visual scenario=settings-appearance type=video -->
 
@@ -55,6 +77,8 @@ Choose **System Default** to follow your operating system, or select a light/dar
 ### Version information
 
 The About section shows the installed API, frontend, and service versions. Select an **Update available** badge to open the **DUMB Updates** dialog. Where GitHub history includes the installed release, it also shows how many releases the component is behind. Moving development builds show **Dev build** instead of an invented release count.
+
+For enabled services with a support link, select **Sponsor** to open the project’s sponsorship or donation page.
 
 Dismissing a banner does not remove the backend's update result from About.
 Supporting builds save the visibility choice in your account's
@@ -111,7 +135,7 @@ Each category shows its hidden or snoozed notices. Choose **Show again** for
 that category, or **Refresh saved choices** to reload the latest preferences.
 Restoring notice visibility does not change your saved walkthrough position.
 You can always open saved tasks through
-**Settings → Onboarding → Open setup checklist**.
+**Settings → Services & setup → Onboarding → Open setup checklist**.
 Hiding or snoozing a notice does not complete, resolve, cancel or reset its work.
 Active operations, errors, recovery, required cleanup and required restarts
 override suppression. A different update target or setup/job identity can show
@@ -176,7 +200,7 @@ A GitHub token should grant only the read access required by the selected source
 <!-- dev:start -->
 ## Service Policies
 
-Use **Settings → Service Policies** to review configured and effective policies
+Use **Settings → Services & setup → Service Policies** to review configured and effective policies
 without opening each service page. The list includes disabled services and
 individual instances; saving a disabled service's policy does not enable or start it.
 
@@ -228,7 +252,7 @@ Available shortcuts include Media Protection, Symlinks, Database Health/Migratio
 
 This is a preference in the **DUMB dashboard**, separate from the Geek mode switch in this documentation site's header. The dashboard preference adds diagnostic controls to the application; the docs switch reveals explanations and alternative methods in these guides.
 
-Open **Settings → Advanced → Geek Mode** and enable it for extra diagnostic details. Return to a service page to see the additional controls:
+Open **Settings → Services & setup → Advanced → Geek Mode** and enable it for extra diagnostic details. Return to a service page to see the additional controls:
 
 | Location | Additional information |
 | --- | --- |
@@ -295,9 +319,10 @@ Use [Installation backup and restore](../features/installation-backups.md) for t
 
 ## Support and contributors
 
-Open **Settings → Support and Contributors** for project links and the people
-maintaining DUMB and its frontend. You can use these links without enabling
-Geek Mode.
+Open **Settings → Support** for project links. Expand **Contributors** to load
+the people maintaining DUMB and its frontend from GitHub. The list loads only
+when the section opens and is reused until you leave Settings. If GitHub is
+unavailable, select **Retry**. Neither section requires Geek Mode.
 
 <!-- docs:visual scenario=settings-support type=image -->
 

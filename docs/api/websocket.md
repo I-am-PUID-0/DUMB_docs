@@ -59,6 +59,10 @@ If the token is missing or invalid, the connection will be rejected with a close
 
 Streams the names of tracked running services. Add `health=true` to request the
 expanded health and restart-state objects.
+<!-- dev:start -->
+Both payloads can include `appearance_theme`, the installation-wide theme ID from `dumb.ui.appearance_theme`. Clients with a local override can ignore this value.
+<!-- dev:end -->
+
 
 ### Query parameters
 
