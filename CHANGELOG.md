@@ -1,6 +1,14 @@
 # Changelog
 
 
+## [1.26.49](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.48...1.26.49) (2026-12-21)
+
+
+### 📖 Documentation
+
+* **metrics:** explain shared snapshots and visibility-aware dashboard feeds ([bcb4197](https://github.com/I-am-PUID-0/DUMB_docs/commit/bcb41973f5c8468e991ed14a584d66fe055c0db6))
+* **settings:** explain grouped navigation, sponsorship and theme scope ([4575792](https://github.com/I-am-PUID-0/DUMB_docs/commit/4575792f77d9c1c2d81f08a61a34a2be463da6df))
+
 ## [1.26.48](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.47...1.26.48) (2026-12-20)
 
 
