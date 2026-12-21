@@ -212,6 +212,12 @@ Metrics are streamed in real-time via WebSocket:
 
 The frontend automatically reconnects if the connection drops.
 
+<!-- dev:start -->
+The live connection closes when you leave the Metrics page or hide its tab. Returning to the page reconnects and refreshes the snapshot. Other visible pages check metrics every 15 seconds for alerts. Hidden tabs skip these checks and Geek Mode polling. This does not pause server-side history or notifications.
+
+The Metrics page loads chart history separately for the selected range. Reconnecting the live stream does not request another history window. On secure origins, visible tabs with the same access token and feed settings can share a connection through Web Locks and BroadcastChannel. Other browsers and sessions connect independently.
+<!-- dev:end -->
+
 ---
 
 ## Configuration

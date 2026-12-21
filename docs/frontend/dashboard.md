@@ -24,6 +24,8 @@ Open **Service map** to see dependencies on the left and dependents on the right
 In **Graph**, solid arrows show required dependencies and dashed arrows show optional links. Select a neighboring service to center its connections. Select the center node to open its controls. Drag or swipe the map to pan, use **+** or **−** to zoom, or select **Reset** to recenter. **List** shows the same relationships as text.
 
 Use [Settings → Dashboard](settings.md#dashboard) to hide stack health or the service map independently, choose a card layout, and set the default map view. These preferences are saved in this browser.
+
+Hidden tabs pause the service status feed, update inventory checks and Rclone optimizer polling. When you return, the dashboard reconnects and checks for stale status. This only changes monitoring in the browser, not the services themselves.
 <!-- dev:end -->
 
 The dashboard displays service cards for each configured service, showing:

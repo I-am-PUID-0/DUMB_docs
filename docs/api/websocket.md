@@ -167,6 +167,10 @@ Streams real-time system metrics including CPU, memory, selected filesystem, and
 
 The metrics publisher is shared between clients and uses the shortest requested active interval. Treat `interval` as a requested cadence rather than a guarantee of an independent per-client timer.
 
+<!-- dev:start -->
+When the fastest subscriber disconnects, the publisher returns to the shortest remaining interval and stops after the last subscriber leaves. A slow connection may skip intermediate snapshots; the newest pending sample replaces older ones. Use the history API for recorded samples.
+<!-- dev:end -->
+
 ### Connection example
 
 ```javascript

@@ -18,6 +18,10 @@ GET /metrics
 
 Returns current system, managed-process, external-process, configured Database Health, and configured Plex cloud-status data. `system.filesystems` contains one entry per configured `dumb.metrics.filesystem_paths` value. `system.disk` and `system.inode` remain aliases for the first configured path for backward compatibility.
 
+<!-- dev:start -->
+Concurrent dashboard requests, WebSocket connections and reconnects can share a snapshot for up to half a second after collection. Use the snapshot timestamp to identify distinct samples. History recording and notification checks still collect their own data.
+<!-- dev:end -->
+
 ## Filesystem discovery
 
 ```http
