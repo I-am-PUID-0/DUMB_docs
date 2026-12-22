@@ -34,6 +34,9 @@ flowchart TD
 | Play an existing library | [Plex](core/plex-media-server.md), [Jellyfin](core/jellyfin.md), or [Emby](core/emby.md) | Readable media paths, accounts, and hardware acceleration |
 <!-- dev:start -->
 | Download complete Usenet files locally | [SABnzbd](optional/sabnzbd.md) | Manual NNTP, download folders, categories and the intended Arr client; does not replace streaming |
+| Stream music | [Navidrome](optional/navidrome.md) | Music folders and library access |
+| Read ebooks, comics and manga | [Kavita](optional/kavita.md) | Library folders and user access |
+| Update Plex collections and metadata | [Kometa](optional/kometa.md) | Plex credentials, library rules and schedules |
 | Serve books or podcasts | [Audiobookshelf](optional/audiobookshelf.md) | Book/podcast folders and library access |
 | Acquire and organize books | [Chaptarr](optional/chaptarr.md) | Manual indexers, download client, profiles, roots, and optional Audiobookshelf connection |
 <!-- dev:end -->

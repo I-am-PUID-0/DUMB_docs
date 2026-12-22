@@ -82,6 +82,9 @@ These defaults refer to the first configured instance. A second Sonarr or Radarr
 | AIOStreams | 3006 | `/stremio/configure`; addon clients need a stable trusted HTTPS `base_url` |
 | mediastorm | 7777 | `/admin` |
 <!-- dev:start -->
+| [Navidrome](../services/optional/navidrome.md) | 4533 | Music server; base URL `/navidrome` |
+| [Kavita](../services/optional/kavita.md) | 5000 | Reader; base path `/kavita/` |
+| [Kometa](../services/optional/kometa.md) | None | Scheduled process; no listener or embedded UI |
 | Audiobookshelf | 13378 | `/audiobookshelf/`; reverse proxies must support WebSockets |
 <!-- dev:end -->
 | Traefik Proxy Admin | 3004 | Web UI/API |

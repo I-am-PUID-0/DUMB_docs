@@ -88,7 +88,14 @@ An NNTP provider account and an NZB indexer account serve different purposes; su
 
 ### Step 4: Choose companion services
 
-Select optional tools that fit the chosen workflow. Required dependencies can be added automatically and may not appear as separate choices. Already enabled optional services remain visible but cannot be selected as new installations.
+Select optional tools that fit the chosen workflow. Required dependencies can be added automatically and may not appear as separate choices. Already enabled single-instance services remain visible but cannot be selected as new installations.
+
+<!-- dev:start -->
+- **Media libraries and playback:** [Navidrome](../services/optional/navidrome.md) streams music. [Kavita](../services/optional/kavita.md) serves books and comics. Check the mounted library paths and ports, then finish account and library setup in the installed app.
+- **Library automation:** [Kometa](../services/optional/kometa.md) updates Plex metadata. Choose **Start Default** or add named instances with daily schedules. Clear **Start Default** to start only named instances. An enabled Default does not prevent adding more. Configure Plex before the first scheduled run.
+
+To add another instance later, use [Tools → Add instance](service-pages.md#add-instance) instead of starting full onboarding again.
+<!-- dev:end -->
 
 Authelia appears only when the backend supports its managed integration. A newer frontend cannot enable an unsupported service on an older API.
 

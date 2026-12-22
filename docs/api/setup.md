@@ -47,6 +47,34 @@ The plan extends existing onboarding selections with `arrangement: {values: {}, 
 
 Responses include service identities/roles, actions, independent execution and verification, missing inputs, editable fields, links, schema and coverage. Credential-bearing values use presence markers. Never submit `[configured]` as a replacement credential.
 
+### Plan named Kometa instances { #kometa-plans }
+
+Check for `kometa_onboarding_instances=true` as well as `setup_arrangements`. This optional-only example also requires `optional_only_onboarding=true`. Keep `kometa` in `optional_services` once. Unlike Sonarr or Radarr, it is not a core-service entry.
+
+Send this example to `POST /process/setup/plan`:
+
+```json
+{
+  "core_services": [],
+  "optional_services": ["kometa"],
+  "optional_service_options": {
+    "kometa": {
+      "instances": [
+        {"instance_name": "Movies", "schedule": "02:30"},
+        {"instance_name": "Shows", "schedule": "05:30"}
+      ]
+    }
+  },
+  "arrangement": {"values": {}, "intent": {}}
+}
+```
+
+Review `kometa.Movies` and `kometa.Shows` in the returned services. Neither a preview nor a disabled-instance creation runs a Plex job. Starting this reviewed plan enables the selected instances and starts their schedulers. It does not enable Default or stop unrelated instances.
+
+- Include `{"instance_name": "Default"}` without a schedule to select the existing Default as well. Omitting the entire `instances` field selects only Default; an empty list is invalid.
+- Send 1–32 entries. Supply a unique [valid name](process.md#kometa-create) and a daily `HH:MM` server time for each named entry. Shared Kometa options such as `auto_update` go beside `instances`, not inside each row.
+- If the backend lacks support, do not silently discard names or retry as Default. For a single disabled entry, use [the separate creation endpoint](process.md#kometa-create) only when its own capability is present.
+
 ### Native InfiniDysk runtime handoff
 
 InfiniDysk runtime choices additionally require

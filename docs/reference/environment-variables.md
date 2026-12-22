@@ -54,11 +54,25 @@ DUMB joins a configuration path with underscores and uppercases it:
 | `puid` | `PUID` |
 | `dumb.github_token` | `DUMB_GITHUB_TOKEN` |
 | `dumb.api_service.host` | `DUMB_API_SERVICE_HOST` |
+| `dumb.frontend.commit_sha` | `DUMB_FRONTEND_COMMIT_SHA` |
 | `altmount.port` | `ALTMOUNT_PORT` |
 | `infinidysk.frontend_port` | `INFINIDYSK_FRONTEND_PORT` |
 | `sonarr.instances.Default.port` | `SONARR_INSTANCES_DEFAULT_PORT` |
 
 List values use valid JSON, such as `DUMB_METRICS_FILESYSTEM_PATHS=["/","/mnt/debrid"]`. Set dictionary members through their individual leaf names; edit JSON configuration or use the API for structural changes.
+
+<!-- dev:start -->
+## Kometa overrides { #kometa-overrides }
+
+Create the instance first. For an existing **Movies** instance, these settings change logging without enabling another scheduler:
+
+```dotenv
+KOMETA_INSTANCES_DEFAULT_LOG_LEVEL=INFO
+KOMETA_INSTANCES_MOVIES_LOG_LEVEL=DEBUG
+```
+
+The new name for `KOMETA_ENABLED` is `KOMETA_INSTANCES_DEFAULT_ENABLED`. DUMB checks the instance-specific name first and falls back to the old flat name **only for Default**. A flat override does not apply to Movies. Use the [instance editor](instances.md#add-an-instance-without-repeating-onboarding) to create named entries and choose daily times. The auto-update start time controls software checks, not Plex metadata runs.
+<!-- dev:end -->
 
 ## Sources and precedence
 

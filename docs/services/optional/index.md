@@ -33,6 +33,9 @@ flowchart TD
 | [Riven Frontend](../optional/riven-frontend.md) | Web-based UI for management of the [Riven Backend](../core/riven-backend.md) | Riven |
 | [Tautulli](../optional/tautulli.md) | Plex monitoring and statistics                            | Plex Media Server              |
 <!-- dev:start -->
+| [Navidrome](navidrome.md) | Stream a mounted music library | Music listeners |
+| [Kavita](kavita.md) | Read and organize ebooks and comics | Readers |
+| [Kometa](kometa.md) | Manage Plex collections and metadata | Plex administrators |
 | [SABnzbd](sabnzbd.md) | Complete local Usenet downloads; manual server, storage and Arr setup | Explicitly chosen local-download consumers |
 | [Audiobookshelf](audiobookshelf.md) | Audiobook and podcast libraries with basic ebook reading | Standalone media libraries |
 | [Chaptarr](chaptarr.md) | Audiobook and ebook acquisition and organization | Manually connected indexers, download clients, and book libraries |
@@ -74,6 +77,22 @@ flowchart TD
 | Add identity and protected application routes | [Authelia](authelia.md), [Traefik Proxy Admin](traefik-proxy-admin.md), and optionally [Cloudflared](cloudflared.md) |
 
 AIOStreams needs a dedicated trusted HTTPS `BASE_URL` for remote Stremio clients. Its embedded DUMB UI is an administration view; it is not the addon installation address.
+
+<!-- dev:start -->
+These services are disabled by default. Use the detailed guides for container paths and first-start checks.
+
+## Navidrome
+
+[Set up Navidrome](navidrome.md) to stream an existing music library. Keep the database and encryption key together.
+
+## Kavita
+
+[Set up Kavita](kavita.md) to read books and comics. Mount the library separately from the server's application data.
+
+## Kometa
+
+[Set up Kometa](kometa.md) to schedule Plex metadata and collection updates. Choose one configuration or separate schedules by library.
+<!-- dev:end -->
 
 ## Related pages
 

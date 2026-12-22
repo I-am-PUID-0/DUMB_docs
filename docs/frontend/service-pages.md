@@ -8,6 +8,16 @@ icon: lucide/sliders
 
 Select a service card to open its status, configuration, logs, and application interface. Frequent controls stay in the command bar; less frequent tools are grouped under **Tools**, beside the tab strip. The tools shown depend on the service and connected backend.
 
+<!-- dev:start -->
+## Add instance { #add-instance }
+
+Use **Tools → Add instance** on Radarr, Sonarr, Lidarr, Whisparr, Prowlarr, Seerr, Cleanuparr (NeutArr on older backends), Profilarr and supported [Kometa](../services/optional/kometa.md) pages. Name one or more new instances, check readiness, and review the applicable service options and connections before starting. This focused setup skips the full service catalog. Create provider-linked Zurg and rclone instances through their parent service instead.
+
+![The Kometa Tools menu with Add instance above Auto-restart and Dependencies](../assets/images/instance-setup/tools.png)
+
+If a service is hidden, open **Sidebar tools** and show disabled services. If the command is absent, check the backend's service catalog and [frontend source selection](../services/dumb/dumb-frontend.md#frontend-pin).
+<!-- dev:end -->
+
 ## Choose a task
 
 | Task | Control |
@@ -55,6 +65,8 @@ The full cutover requires a current preflight and downtime acknowledgements. It 
 ### Reset / Remove
 
 **Reset DUMB configuration** disables the target and restores its DUMB defaults. **Remove service files** additionally removes the exact managed paths listed in its preview. The dialog identifies retained/shared paths and requires the exact process name.
+
+For a custom instance, choose **Remove instance, keep files** to remove its DUMB entry without deleting any application data. This is different from resetting the instance, which keeps its name. If **Managed paths to clear** is empty, removing a custom instance changes only DUMB configuration. Other services can keep running. Removing the last custom instance restores its disabled default template. When files are targeted, DUMB can require other processes sharing its user ID to stop first.
 
 Neither operation is a database reset or media-library cleanup. Read [Service reset and removal](../features/service-reset.md), especially for database-backed services and dependencies.
 
