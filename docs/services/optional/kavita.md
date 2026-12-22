@@ -16,6 +16,10 @@ Kavita serves ebooks, comics and manga in a browser. Use it to read an existing 
 3. Open the Web UI and complete account setup. If you publish the default port directly, use `http://<host>:5000/kavita/`. Port 5000 is not published by the default Compose file.
 4. Add a library, select its type and choose the mounted container path. After the scan, open a known title and turn a page to verify that the reader can fetch the content.
 
+Use the embedded reader without publishing a port. For a direct OPDS client, check Kavita's assigned port before mapping it: Clyde also defaults to 5000.
+
+DUMB verifies the published SHA-256 checksum for stable Linux releases on AMD64 and ARM64. It blocks versions older than 0.9.2. Updates and service resets retain the library state separately from the program files.
+
 ## Check paths and startup
 
 | Path inside DUMB | Purpose |

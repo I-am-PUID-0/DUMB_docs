@@ -59,6 +59,16 @@ Keep the numeric UID and GID for the next step. `PUID` and `PGID` must be greate
 
 DUMB maps internal application paths such as `/plex` and `/postgres_data` into `/data`. Do not add a separate bind mount for every service on a new installation.
 
+<!-- dev:start -->
+### Troubleshoot startup ownership errors
+
+At startup DUMB checks and repairs ownership of managed paths, including entries under `/config`. If it cannot verify a required path, startup stops. Check the path in the error before changing permissions:
+
+- On an existing installation, keep `PUID` and `PGID` aligned with the DUMB account. Changing IDs requires migrating both the account and persistent files.
+- Check the host mount for read-only access, restrictive ACLs or NFS root squashing. DUMB does not follow symbolic links or descend into nested mounts under `/config`. Manage those mounts on the host.
+- If the log reports a scan limit, check the unexamined paths separately. The configuration scan stops at 100,000 entries and skips branches deeper than 64 levels. A warning means some ownership was left unchanged.
+<!-- dev:end -->
+
 ## 3. Download and edit the Compose file
 
 ```bash

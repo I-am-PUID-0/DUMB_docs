@@ -18,8 +18,14 @@ Navidrome streams music you already have. It does not download albums. Choose it
 
 If the library is empty, compare the folder shown inside DUMB with the configured music folder. Check **Service Logs** or `/log/navidrome.log` for access or scanner errors before changing permissions.
 
+For direct Subsonic access, publish the assigned port only if needed (for example, `4533:4533` in Compose). The embedded UI does not need that mapping.
+
+DUMB uses the latest official release unless you pin a version. It disables insights collection and restricts artwork uploads to administrators. If startup reports missing FFmpeg, update or rebuild the DUMB image with `/usr/bin/ffmpeg`.
+
 ## Preserve the server
 
 Persist `/config/navidrome`, including the default data directory `/config/navidrome/data`. Back up the private encryption key and database together, including the database separately if you changed its location. A database without its original key may not start. Back up the music itself separately.
+
+The default key file is `/config/navidrome/.dumb-secrets/PasswordEncryptionKey`. If a database exists but the key is missing, restore the original key before starting. Do not generate a replacement. For a custom relative `DbPath`, provision the key before first start because the database location depends on the working directory.
 
 If removal reports a retained database recovery journal, preserve the configuration directory, journal and original key. DUMB checks the journal before the next start. Do not delete the key to clear a warning. Review [reset and removal](../../features/service-reset.md) before retrying.
