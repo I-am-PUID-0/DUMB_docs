@@ -44,6 +44,27 @@ Open `http://<host>:3005` using your DUMB host address and published frontend po
 <details class="geek-details" markdown="1">
 <summary>Technical details: frontend build requirements</summary>
 
+<!-- dev:start -->
+## Why the dashboard can differ from the image { #frontend-pin }
+
+The image contains a frontend build. DUMB also reads a **runtime source selection** from persistent configuration on startup. If a saved commit differs from the bundled revision, DUMB can install that commit instead. This can take extra time on startup. Turning off scheduled updates does **not** clear a pin.
+
+1. Open **DUMB Frontend → DUMB Config**. Check `commit_sha`, `release_version_enabled`, `branch_enabled` and the repository. The equivalent keys in `/config/dumb_config.json` are under `dumb.frontend`.
+2. Check [startup overrides](../../reference/environment-variables.md#sources-and-precedence), especially `DUMB_FRONTEND_COMMIT_SHA` in the container environment, Docker secrets and `/config/.env`. A nonblank override can put a pin back on the next start. A blank environment variable does not clear a saved value.
+3. **To keep an intentional pin**, leave it in place. The frontend may legitimately differ from screenshots or from the backend's development branch. **To use the image selection**, record the existing settings, remove conflicting overrides, use the image's default repository and save the three fields below. Do not replace the whole frontend block.
+4. Recreate the container from the intended image with the existing persistent mounts. Check the frontend startup log and the installed source under **Tools → Updates**. Reload the browser after the frontend is ready. A working dashboard alone does not identify the revision.
+
+```json
+{
+  "commit_sha": "",
+  "release_version_enabled": false,
+  "branch_enabled": false
+}
+```
+
+A commit takes precedence over a release, which takes precedence over a branch. Clearing only the commit can therefore select a release or branch instead of the image build. For an exact image test, leave automatic installation off. If the expected controls are still missing, check that the backend advertises the required capability.
+<!-- dev:end -->
+
 ## Build and update requirements
 
 Installing or rebuilding the current frontend requires **Node.js `>=24.15.0 <25`** and **pnpm 10**. This matches the [Nuxt 4.6 toolchain requirements](https://github.com/nuxt/nuxt/releases/tag/v4.6.0). An older frontend pin follows the engine requirement declared by that selected source.

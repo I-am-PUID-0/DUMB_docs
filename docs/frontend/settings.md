@@ -21,7 +21,7 @@ Choose a category in the left sidebar (above the controls on phones), or type a 
 | Services & setup | Service Policies, Onboarding, Embedded UIs, Advanced |
 | Access & tokens | Authentication and user management when supported, Tokens |
 | Backups & restore | Backup storage, schedules, archives and recovery |
-| About & support | About, Support, Contributors |
+| About & support | About, Service artwork and licenses, Support, Contributors |
 
 Dashboard opens by default. Each browser remembers explicit open/closed choices. Following a section link temporarily opens its category and panel without replacing your saved choice.
 <!-- dev:end -->
@@ -52,7 +52,7 @@ one overview of update, automatic-restart and logging policies for services and 
 <!-- dev:start -->
 ## Dashboard
 
-Use **Show stack health** and **Show service map** independently. Hiding the map removes both navigation links and stops the map from loading connections. It does not turn off service health checks. Choose **Compact** or **Expanded** service cards and **Graph** or **List** as the default map view. The dashboard card shortcut also changes the saved layout. These choices apply to this browser.
+Use **Show stack health** and **Show service map** independently. Hiding the map removes both navigation links and stops the map from loading connections. It does not turn off service health checks. Choose **Compact** or **Expanded** service cards and **Graph** or **List** as the default map view. The dashboard card shortcut also changes the saved layout. These choices apply to this browser. [Minimal mode](dashboard.md#minimal-mode) temporarily shows a list instead of the graph without replacing the saved default.
 <!-- dev:end -->
 
 ## Appearance
@@ -61,7 +61,7 @@ Use **Show stack health** and **Show service map** independently. Hiding the map
 Choose **System Default** to follow your operating system, or select a light/dark palette. This preference is stored in the browser and does not change backend configuration.
 <!-- release:end -->
 <!-- dev:start -->
-Open **Settings → Display → Appearance**. Choose **System Default** to follow each device’s light or dark preference, or select a palette.
+Open **Settings → Display → Appearance**. Enable [Minimal mode](dashboard.md#minimal-mode) to reduce motion and polling for this browser only, independently of the shared theme. Choose **System Default** to follow each device’s light or dark preference, or select a palette.
 
 - **All browsers** (default) saves the theme for everyone on this DUMB installation. Connected dashboards follow changes through the live status feed.
 - **This browser only** keeps a separate choice on this browser. Previously saved browser themes remain local after upgrading.
@@ -77,6 +77,10 @@ If shared appearance is unavailable, theme changes stay in this browser.
 ### Version information
 
 The About section shows the installed API, frontend, and service versions. Select an **Update available** badge to open the **DUMB Updates** dialog. Where GitHub history includes the installed release, it also shows how many releases the component is behind. Moving development builds show **Dev build** instead of an invented release count.
+
+<!-- dev:start -->
+Open **Settings → About & support → Service artwork and licenses**, or search Settings for **icon attribution**. Select **Artwork sources and notices** for individual icon sources and credits. Services without a bundled logo use a generic symbol.
+<!-- dev:end -->
 
 For enabled services with a support link, select **Sponsor** to open the project’s sponsorship or donation page.
 
@@ -124,6 +128,10 @@ On supporting backend and dashboard builds, **Settings → Notifications → In-
 notices** manages saved dismissals and reminders for DUMB updates, InfiniDysk
 upgrade invitations and completed jobs, and the saved setup checklist. The same
 backend preferences retain the walkthrough's display position.
+
+<!-- dev:start -->
+Open **Notifications** to manage these preferences. They apply across the dashboard, not just to the page where you dismissed a notice.
+<!-- dev:end -->
 
 Preferences belong to your authenticated DUMB account on this installation and
 follow that account across browsers and site addresses. When authentication is

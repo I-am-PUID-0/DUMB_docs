@@ -24,6 +24,12 @@ continue to select a tagged frontend release. Use a registry digest to retain an
 exact image; selecting a frontend commit alone does not pin the backend.
 <!-- dev:end -->
 
+<!-- dev:start -->
+### Why does the dashboard still look old after an image update?
+
+An existing frontend source pin can select a different build at startup, even if automatic updates are off. Compare the installed frontend with the image and check the saved configuration and environment before clearing browser data. See [how to check or change the frontend selection](../services/dumb/dumb-frontend.md#frontend-pin). You do not need to delete the configuration volume.
+<!-- dev:end -->
+
 ### What versions are in the latest **DUMB** image
 
 The image often contains current upstream releases, but not every service is updated by the same workflow or at the same time. Compatibility pins and services installed at runtime can also differ from the image-build inputs. Treat the running service page/version marker and the relevant Docker build summary as authoritative.

@@ -33,7 +33,7 @@ The frontend can reconnect while its own update runs. Wait for the final result 
 For a single overview across services and instances, use
 [Settings → Service Policies](../frontend/settings.md#service-policies).
 **Notify only** reports available updates; **Install updates** permits future
-scheduled installation. Saving a policy does not install anything immediately
+scheduled installation. A [frontend source pin](../services/dumb/dumb-frontend.md#frontend-pin) still applies at startup even when scheduled updates are off. Saving a policy does not install anything immediately
 or enable a disabled service. The individual service controls below remain available.
 <!-- dev:end -->
 

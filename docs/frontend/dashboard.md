@@ -17,11 +17,23 @@ If the service list fails to load, select **Retry**. A failed refresh keeps the 
 
 The dashboard connects after sign-in. Missing or stale samples are checked through the API in batches of up to four requests. **Live** means a recent WebSocket snapshot arrived; **API fallback** means individual checks are supplying status. A service with no fresh observation for over 20 seconds becomes unknown, not stopped. Maintenance can pause updates.
 
-**Stack health** counts running, stopped and unknown services. Degraded and unhealthy counts describe running services only. Select **Expand cards** for health details or **Compact cards** to return to the default. Use **Find service** or **Ctrl+K** (**Cmd+K** on Mac) even with the sidebar collapsed. Use the arrow keys and Enter to open a result.
+**Stack health** counts running, stopped and unknown services. Degraded and unhealthy counts describe running services only. Select **Expand cards** for wider cards with version, auto-restart policy and available restart counts, ports and health details. **Compact cards** fits more services on screen while keeping health and controls visible. Select **Split view** directly in the dashboard toolbar to open two services side by side. Use **Find service** in the independently scrolling Services section to filter the list. Select **Ctrl K** or press **Ctrl+K** (**Cmd+K** on Mac) for the command palette, even when the sidebar is collapsed. Use the arrow keys and Enter to open a result.
 
-Open **Service map** to see dependencies on the left and dependents on the right. Arrows point from a dependency to its consumer. Include optional links to see non-required connections. Select an enabled neighbor to follow it. Health changes live; refresh the timestamped connections and startup snapshot after configuration changes.
+### Live service map
 
-In **Graph**, solid arrows show required dependencies and dashed arrows show optional links. Select a neighboring service to center its connections. Select the center node to open its controls. Drag or swipe the map to pan, use **+** or **−** to zoom, or select **Reset** to recenter. **List** shows the same relationships as text.
+Choose **Open live map** on the dashboard or **Live service map** in the sidebar. Expand **Diagnostics** for request and cache counts. Use **Filter the map** to find an instance, or select **Show disabled** to include inactive configurations. The map starts with enabled services and excludes disabled services from attention counts. Select a service to inspect its status and connections, then choose **Open service controls** to manage it.
+
+- **Live topology** (**Family map** on small screens) groups services by function and draws the selected service’s connections. Turn on **All paths** to see connections between other services too. An arrow points from the provider to the service that uses it. A dashed link is optional or documented, not a required startup dependency.
+- **Dependency paths** focuses on the selected service. Use **Links** to include optional connections or show required ones only.
+- **List** (**Service list** on small screens) lets you select services without navigating the diagram.
+
+Status updates and relationship checks are separate. After changing configuration, use **Refresh links**. If a refresh fails, the last successful relationships may remain visible; check the timestamp before relying on them.
+
+![Live service map with Show disabled selected and PostgreSQL connections highlighted](../assets/images/instance-setup/map.png)
+
+### Minimal mode
+
+Turn on **Minimal mode** under **Settings → Display → Appearance** to reduce motion and background work in this browser. The dashboard switches to a service list. On the map, **Paused** means automatic relationship requests are paused, not that the services are stopped. You can still search the list, inspect status and open service controls. Choose **Load real links** to fetch connections on demand, or turn off Minimal mode to return to the normal map views.
 
 Use [Settings → Dashboard](settings.md#dashboard) to hide stack health or the service map independently, choose a card layout, and set the default map view. These preferences are saved in this browser.
 
@@ -35,7 +47,12 @@ The dashboard displays service cards for each configured service, showing:
 - Auto-restart badge
 - Quick action and available-update buttons
 
+<!-- release:start -->
 <!-- docs:visual scenario=dashboard type=image -->
+<!-- release:end -->
+<!-- dev:start -->
+![Dashboard with the combined stack health header, Updates dialog launcher, Split View and compact service cards](../assets/images/instance-setup/dashboard.png)
+<!-- dev:end -->
 
 ---
 
@@ -81,12 +98,17 @@ If auto-restart is enabled for a service:
 - Shows restart count (e.g., "Restarts: 2")
 - Indicates the auto-restart feature is active
 
+### Expanded card policies
+
+**Auto-update** shows Off, Notify only, or Install, the configured interval and the next scheduled check in browser-local time when available. **Media protection** on a media server shows its policy, not whether anyone is playing media. On a storage provider, **Last check** summarizes the most recent update protection review. Use **Updates → Review protection** for a fresh check. Expanding cards does not query individual media servers.
+
 ### Resource badges (Geek Mode)
 
 With [Geek Mode](settings.md#geek-mode) enabled, each service card shows live resource badges:
 
 - **CPU%** - Color-coded by usage (green < 50%, amber < 80%, red >= 80%)
 - **Memory RSS** - Current resident memory usage
+- **Threads** - Process thread count on expanded cards, alongside CPU to one decimal place when reported
 - **DB Healthy/Moderate/High/Critical + score** - Current Database Health pressure for services explicitly opted into monitoring, color-coded by severity; hover for provider, mode, score, and recommendation
 
 Metrics are polled every 5 seconds while Geek Mode is active and stop automatically when disabled. Database Health badges are omitted for unsupported services and services whose Database Health monitoring is disabled. Geek Mode never enables collection automatically.
@@ -127,7 +149,11 @@ rest of the card still opens its DUMB service page.
 
 ## Check and update multiple services
 
-Bulk updates use the dashboard's shared panel. Saved source choices still need an individual review:
+Choose **Updates** on the dashboard or under **Workspace** in the sidebar to open the same dialog. Scroll inside it to review services. Press **Esc** or use the close button to return to the dashboard. Closing the dialog does not cancel a running update. Saved source choices still need an individual review.
+
+<!-- dev:start -->
+![Dashboard Updates dialog with service rows and update controls](../assets/images/instance-setup/updates.png)
+<!-- dev:end -->
 
 ```mermaid
 flowchart TD
@@ -256,7 +282,13 @@ The connection status is shown in the header area. If disconnected, the frontend
 
 ## Toolbar and log viewer
 
-The toolbar and sidebar provide quick access to service settings and logs.
+Expand **Sidebar tools** at the top to manage filters and saved views. Collapse **Workspace**, **Services** or **Realtime Logs** independently to make room for the other sections. The service list scrolls separately, even when disabled services are included.
+
+On narrow screens, **Realtime Logs** shows each event with the timestamp and level above the service and wrapped message. Tap **Filters** to search, limit the number of events or select a service and level. Closing the filters keeps your choices active. Use **Pause** to read without incoming events moving the view, then **Resume** to follow new events.
+
+<!-- dev:start -->
+![Realtime Logs on a narrow screen with Resume, Filters and Download controls](../assets/images/instance-setup/mobile.png)
+<!-- dev:end -->
 
 The [service-page screenshot](service-pages.md#status-and-controls) shows the configuration, log and tool controls for one application.
 
@@ -333,12 +365,21 @@ Set browser-local alert thresholds on the [Metrics page](metrics.md#alert-thresh
 
 ## Sidebar navigation
 
+<!-- release:start -->
 The sidebar provides quick access to:
 
 - **Home** - Return to dashboard
 - **Settings** - Configuration and preferences
 - **Metrics** - System monitoring
 - **Onboarding** - Re-run setup wizard
+<!-- release:end -->
+<!-- dev:start -->
+- **Workspace** opens the dashboard, live service map, updates and Stack AI Assist.
+- **Services** opens individual service pages. Use **Sidebar tools** to include disabled services.
+- **Realtime Logs** opens the log viewer.
+
+Use the dashboard header to open [Metrics](metrics.md) or [Settings](settings.md). To run onboarding again, open **Settings → Services & setup**.
+<!-- dev:end -->
 
 The Services section follows the same persisted `service_order` used by dashboard tiles.
 

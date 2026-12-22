@@ -116,6 +116,12 @@ The first start may take longer while services are installed. Leave the process 
 
 Open `http://<host>:3005`, then complete [onboarding](../frontend/onboarding.md). The same listener forwards REST requests under `/api` and WebSockets under `/ws`.
 
+<!-- dev:start -->
+### Keep or replace the configured frontend source
+
+Leave `DUMB_FRONTEND_SYNC_SOURCE` unset for normal upgrades if you want to keep your selected frontend repository, branch, release or commit. Set it to `1` only if you want the image to control the frontend source. For an enabled frontend using the image-managed runtime and valid image metadata, synchronization saves the bundled repository and commit to your configuration. Removing the setting later stops future synchronization; it does not restore the previous values. Record your selections before opting in.
+<!-- dev:end -->
+
 The backend-native API binds to `127.0.0.1:8000` inside DUMB and is not published by the maintained Compose file.
 
 If the page is unavailable, check:

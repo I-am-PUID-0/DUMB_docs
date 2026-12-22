@@ -20,6 +20,17 @@ Use Metrics to inspect CPU, memory, filesystems, networks, and managed processes
 
 Use [the Metrics page guide](../frontend/metrics.md) for chart controls, browser alerts, and optional Database Health. Backend [notifications](notifications.md) are configured separately and can work without an open browser.
 
+<!-- dev:start -->
+## Prometheus scraping
+
+To expose system metrics to an existing Prometheus server, provide a dedicated bearer token through `/run/secrets/DUMB_PROMETHEUS_TOKEN` or the `DUMB_PROMETHEUS_TOKEN` environment variable. A nonempty secret file takes precedence. This does not install a Prometheus server.
+
+Point the scraper at `/metrics/prometheus` on the DUMB backend API. Use a trusted network or HTTPS and configure bearer authorization with a credential file on the scraper. Do not put the token in the URL. A successful scrape returns Prometheus text, not the dashboard's JSON response.
+
+- **404**: check that your backend includes the endpoint and has a token configured.
+- **401**: check that the scraper sends the correct bearer token, not a dashboard session token.
+<!-- dev:end -->
+
 ## Overview
 
 The metrics system provides:
