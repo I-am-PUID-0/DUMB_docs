@@ -1,6 +1,15 @@
 # Changelog
 
 
+## [1.26.51](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.50...1.26.51) (2026-12-22)
+
+
+### 📖 Documentation
+
+* clarify reset safeguards and stale Seerr Sync cleanup ([1990bcb](https://github.com/I-am-PUID-0/DUMB_docs/commit/1990bcbc317c001fc83d1c72474d9017114a213d))
+* explain optional services, named instances and onboarding ([4217e15](https://github.com/I-am-PUID-0/DUMB_docs/commit/4217e15d47146a4988312e1809bcd0c2486d537f))
+* illustrate dashboard tools, settings and frontend source selection ([483f822](https://github.com/I-am-PUID-0/DUMB_docs/commit/483f822408011589d45b699666dc01ed3d427a7d))
+
 ## [1.26.50](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.49...1.26.50) (2026-12-21)
 
 
