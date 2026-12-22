@@ -6,6 +6,8 @@ const utilityIds = new Set(utilityScenarios.map(scenario => scenario.id))
 export class CaptureBlocked extends Error {}
 
 const settings = {
+  'settings-dashboard': ['Dashboard', 'dashboard'],
+  'settings-service-artwork': ['Service artwork and licenses', 'service-artwork'],
   'settings-appearance': ['Appearance', 'appearance'],
   'settings-about': ['About', 'about'],
   'settings-tokens': ['Tokens', 'tokens'],
@@ -24,7 +26,7 @@ const settings = {
 export function settingsSectionId(id) { return settings[id]?.[1] }
 
 async function isolateSettings(page, label, id, ui) {
-  const buttons = page.locator('button[aria-controls^="settings-section-"]')
+  const buttons = page.locator('button[aria-controls^="settings-section-"]:visible')
   for (const button of await buttons.all()) {
     if (await button.getAttribute('aria-expanded') === 'true'
       && await button.getAttribute('aria-controls') !== 'settings-section-' + id) await button.click()
@@ -203,8 +205,14 @@ export async function runScenario({ page, scenario, theme, ui, fixture, prerequi
       await page.getByRole('heading', { name: 'Service Dashboard', exact: true }).waitFor()
       await page.locator('div[data-service-name="Sonarr"]').first().waitFor()
       return
+    case 'live-service-map': {
+      const map = page.getByRole('region', { name: 'Interactive map of all DUMB services' })
+      await map.getByRole('button', { name: /^Sonarr:/ }).click()
+      await map.locator('path.dependency-edge.edge-selected').filter({ hasText: 'InfiniDysk → Sonarr' }).first().waitFor()
+      return
+    }
     case 'realtime-logs':
-      await page.getByRole('heading', { name: 'Real-Time Logs', exact: true }).waitFor()
+      await page.getByRole('heading', { name: /^Real-?time Logs$/i }).waitFor()
       await page.getByText('Documentation example: capture transport is isolated; no production services were contacted.', { exact: false }).first().waitFor()
       {
         const hideSidebar = page.getByRole('button', { name: 'Hide sidebar', exact: true })
@@ -212,7 +220,7 @@ export async function runScenario({ page, scenario, theme, ui, fixture, prerequi
       }
       return
     case 'settings-overview':
-      for (const button of await page.locator('button[aria-controls^="settings-section-"]').all()) {
+      for (const button of await page.locator('button[aria-controls^="settings-section-"]:visible').all()) {
         if (await button.getAttribute('aria-expanded') === 'true') await button.click()
       }
       await page.getByRole('button', { name: /^Appearance\b/ }).first().scrollIntoViewIfNeeded()
@@ -290,7 +298,7 @@ export async function runScenario({ page, scenario, theme, ui, fixture, prerequi
       const disabled = page.getByText('Show Disabled', { exact: true }).locator('..').locator('input[type=checkbox]')
       if (!await disabled.isVisible()) await tools.click()
       await disabled.check()
-      await page.getByPlaceholder('Filter services...', { exact: true }).fill('Tautulli')
+      await page.getByPlaceholder(/^(?:Find service|Filter services\.\.\.)$/).fill('Tautulli')
       await page.getByText('Tautulli', { exact: true }).first().waitFor()
       return
     }
@@ -299,7 +307,7 @@ export async function runScenario({ page, scenario, theme, ui, fixture, prerequi
       await fixture.waitForMetrics()
       await page.reload({ waitUntil: 'networkidle' })
       await page.getByLabel('History', { exact: true }).uncheck()
-      await page.getByText('DUMB Frontend', { exact: true }).last().waitFor()
+      await page.getByRole('cell', { name: /^DUMB Frontend(?:\s|$)/ }).first().waitFor()
       return
     case 'ai-overview':
       await page.getByRole('heading', { name: 'Stack AI Assist', exact: true }).waitFor()

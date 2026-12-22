@@ -155,14 +155,21 @@ async function contextFor(origin, video = false, theme = 'dark', authenticated =
     html_url: 'https://example.com/contributors/example-contributor',
     avatar_url: new URL('/images/dumb-logo.png', origin).href,
   }]
+  const pendingReadiness = new Set()
+  let closing = false
   await context.route('**/*', async route => {
     const url = route.request().url()
     if (new URL(url).origin === origin) {
+      if (closing) return route.abort()
+      const readiness = fulfillCaptureStartupReadiness(route, { origin, capabilities: plan.capabilities })
+      pendingReadiness.add(readiness)
       try {
-        if (await fulfillCaptureStartupReadiness(route, { origin, capabilities: plan.capabilities })) return
+        if (await readiness) return
       } catch {
         manifest.errors.push({ scenario: 'startup-readiness-clock', message: 'Could not align the example readiness proof with its capture document.' })
         return route.abort()
+      } finally {
+        pendingReadiness.delete(readiness)
       }
       return route.continue()
     }
@@ -181,7 +188,15 @@ async function contextFor(origin, video = false, theme = 'dark', authenticated =
       socket.close({ code: 1008, reason: 'Only the example fixture is allowed' })
     }
   })
-  return context
+  // A poll may still need the document clock when a recording ends. Drain it
+  // before destroying the frame, without removing the network allowlist.
+  async function close() {
+    if (closing) return
+    closing = true
+    await Promise.allSettled(pendingReadiness)
+    await context.close()
+  }
+  return { context, close }
 }
 
 async function openPage(context, origin, route) {
@@ -250,7 +265,7 @@ async function updatesPanel(page) {
   await page.getByRole('button', { name: /Check for updates\b/i }).waitFor()
 }
 async function settingsSection(page, label, id) {
-  const toggle = page.getByRole('button', { name: new RegExp('^' + label + '\\b') }).first()
+  const toggle = page.locator('button[aria-controls="settings-section-' + id + '"]')
   await toggle.waitFor()
   if (await toggle.getAttribute('aria-expanded') === 'false') await hoverClick(page, toggle)
   const section = page.locator('#settings-section-' + id)
@@ -301,7 +316,7 @@ async function captureScenario(origin, scenario, theme, row) {
   fixture.resetScenario(scenario.profile)
   const recording = scenario.kinds.includes('video')
   const authenticated = ['settings-authentication', 'settings-auth-provider'].includes(scenario.id)
-  const context = await contextFor(origin, recording, theme, authenticated)
+  const { context, close } = await contextFor(origin, recording, theme, authenticated)
   let page
   try {
     const started = performance.now()
@@ -319,7 +334,7 @@ async function captureScenario(origin, scenario, theme, row) {
       await delay(pacing.result)
       const route = new URL(page.url()).pathname
       const video = page.video()
-      await context.close()
+      await close()
       const file = basename + '.webm'
       await video.saveAs(path.join(out, file))
       manifest.captures.push({ file, kind: 'video', scenario: scenario.id, theme, viewport,
@@ -349,7 +364,7 @@ async function captureScenario(origin, scenario, theme, row) {
       await page.screenshot({ path: path.join(directory, theme + '-' + scenario.id + '.png'), animations: 'disabled', timeout: 3000 }).catch(() => {})
     }
     if (!(error instanceof CaptureBlocked)) manifest.errors.push({ scenario: scenario.id, theme, message: error.message })
-  } finally { await context.close().catch(() => {}) }
+  } finally { await close().catch(() => {}) }
 }
 try {
   if (sonarrOrigin) {

@@ -831,3 +831,17 @@ test('native proxy removes a repeated Sonarr UrlBase and refuses application wri
   await denied.arrayBuffer()
   assert.deepEqual(fixture.state.unexpected, [{ method: 'POST', path: '/service/ui/sonarr/api/v3/series' }])
 })
+
+test('live map and settings captures are gated on the actual frontend surface', () => {
+  const map = scenarioById.get('live-service-map')
+  assert.equal(map.route, '/process-map')
+  assert.deepEqual(map.required_frontend_files, ['pages/process-map.vue'])
+  for (const id of ['dashboard', 'service-artwork']) {
+    const row = scenarioById.get('settings-' + id)
+    assert.equal(row.route, '/settings#' + id)
+    assert.equal(row.settings_section, id)
+    assert.equal(row.settings_source, 'pages/settings.vue')
+    assert.equal(settingsSourceHasSection('<SettingsSection section-id="' + id + '" />', id), true)
+    assert.equal(settingsSourceHasSection('<SettingsSection section-id="about" />', id), false)
+  }
+})

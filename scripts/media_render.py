@@ -25,6 +25,7 @@ URL_ATTRIBUTE = re.compile(r'(\b(?:href|src|srcset|poster|data-(?:light|dark)-(?
 # editorial changes do not invalidate the immutable screenshot packages.
 PANEL_DESCRIPTIONS = {
     "dashboard": "See which services are running and open the app you need.",
+    "live-service-map": "Select a service to trace the connections it depends on.",
     "service-controls": "Check a service's status and find its start, stop and restart controls.",
     "service-logs": "Filter a service's messages and pause refresh to read them at your own pace.",
     "realtime-logs": "Follow messages from across your DUMB installation in one place.",
@@ -37,6 +38,8 @@ PANEL_DESCRIPTIONS = {
     "settings-overview": "Find settings for appearance, connections, access and alerts.",
     "settings-appearance": "Choose a light or dark theme, or follow your device's appearance.",
     "settings-about": "Check the installed DUMB, frontend and service versions.",
+    "settings-dashboard": "Choose how the dashboard displays service cards, stack health and the live map.",
+    "settings-service-artwork": "Find credits, licenses and original sources for the service icons.",
     "settings-tokens": "Add the Plex and GitHub credentials used by your installation.",
     "settings-log-timestamps": "Choose the date and time format used in logs.",
     "settings-embedded-uis": "Choose whether supported apps open inside DUMB.",

@@ -23,6 +23,23 @@
       "title": "Service Dashboard"
     },
     {
+      "id": "live-service-map",
+      "route": "/process-map",
+      "profile": "standard",
+      "features": [
+        "frontend/dashboard"
+      ],
+      "required_capabilities": [],
+      "kinds": [
+        "image"
+      ],
+      "description": "Inspect the dependency between InfiniDysk and Sonarr.",
+      "title": "Live service map",
+      "required_frontend_files": [
+        "pages/process-map.vue"
+      ]
+    },
+    {
       "id": "service-controls",
       "route": "/services/Sonarr",
       "profile": "standard",
@@ -203,6 +220,38 @@
       "settings_section": "about",
       "settings_source": "pages/settings.vue",
       "title": "Application versions"
+    },
+    {
+      "id": "settings-service-artwork",
+      "route": "/settings#service-artwork",
+      "profile": "standard",
+      "features": [
+        "frontend/settings"
+      ],
+      "required_capabilities": [],
+      "kinds": [
+        "image"
+      ],
+      "description": "Review icon credits and license notices for supported services.",
+      "settings_section": "service-artwork",
+      "settings_source": "pages/settings.vue",
+      "title": "Service artwork and licenses"
+    },
+    {
+      "id": "settings-dashboard",
+      "route": "/settings#dashboard",
+      "profile": "standard",
+      "features": [
+        "frontend/settings"
+      ],
+      "required_capabilities": [],
+      "kinds": [
+        "image"
+      ],
+      "description": "Choose dashboard cards, stack health and the default service map view.",
+      "settings_section": "dashboard",
+      "settings_source": "pages/settings.vue",
+      "title": "Dashboard"
     },
     {
       "id": "settings-tokens",
