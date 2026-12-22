@@ -33,7 +33,7 @@ flowchart TD
 
 Summary status of the sync service.
 
-Response (disabled):
+Response (disabled, minimal fields):
 
 ```json
 {
@@ -42,7 +42,7 @@ Response (disabled):
 }
 ```
 
-Response (active):
+Response (active, example counts):
 
 ```json
 {
@@ -69,6 +69,22 @@ Response (initializing):
   "message": "Sync state not yet created"
 }
 ```
+
+<!-- dev:start -->
+### POST `/seerr-sync/forget-subordinate`
+
+Use `GET /seerr-sync/status` to check the `subordinates` map, including when sync is disabled. Each entry can report `synced`, `duplicates`, `failed` and `stale`. Duplicate conflicts do not count as successful syncs. A stale label is no longer in the saved configuration; an offline but configured server is not stale.
+
+Remove the connection in settings first. Refresh status and send the **exact map key** for the stale entry, not its display name or an individual request ID:
+
+```json
+{"label": "internal:OldRequests"}
+```
+
+A response such as `{"removed": 3}` counts local tracking and failure records removed. Zero means no matching records remained. DUMB does not contact either Seerr server or delete media requests. Forgetting history also discards the previous sync associations for that label.
+
+**409 Conflict** means the label is empty or still configured, a sync cycle is active, or backup/recovery is holding persistence. Refresh status and resolve the cause before retrying. **500** means the local state could not be updated safely. Do not use the failed-request clearing endpoint as a substitute.
+<!-- dev:end -->
 
 ### GET `/seerr-sync/failed`
 

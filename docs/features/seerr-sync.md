@@ -50,3 +50,11 @@ A request made on the primary is copied to the subordinate. The two Arr stacks r
 | Subordinate Seerr request and Arr entry | A downstream problem after replication |
 
 Inspect the failed request before repeatedly retrying it. Seerr Sync does not repair an invalid quality profile, missing indexer, blocked download client, or unavailable media path.
+
+## Clean up old connections
+
+After removing a subordinate from the saved configuration, refresh **Seerr Sync**. Under **Subordinates**, select **Removed · Forget history** and confirm. This removes only that connection's local mappings and failures, not requests in either Seerr instance. A configured but unreachable subordinate is not a removed connection. If a sync or backup is running, wait for it to finish.
+
+For TV requests with specific seasons, Seerr may report **No seasons available to request** when the seasons are already requested or available. DUMB rechecks this like a duplicate, without taking ownership. Existing failures are reassessed on the next eligible retry. A response without a request ID or a recognized explanation still counts as a failure.
+
+When Seerr reports a duplicate request, DUMB waits up to a day before checking the same unchanged request again. It does not adopt the existing request for approval or deletion. A failed or incomplete primary poll skips synchronization rather than treating missing results as deletions.

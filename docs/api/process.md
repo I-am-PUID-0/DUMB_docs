@@ -142,16 +142,41 @@ If the process manager refuses the stop step, DUMB returns HTTP 409 without laun
 }
 ```
 
+<!-- dev:start -->
+### POST `/process/kometa/instances` { #kometa-create }
+
+Use this endpoint when `kometa_instances=true` and you want to **save a disabled instance** without installing or starting it. To plan and start several instances together, use [setup plans](setup.md#kometa-plans) instead.
+
+```json
+{"name": "Movies", "schedule": "02:30"}
+```
+
+Only `name` and `schedule` are accepted. Use 1–40 ASCII letters, digits, underscores or hyphens, beginning with a letter or digit. Names are unique ignoring case; `Default` is reserved. The optional daily time is 24-hour `HH:MM` in server time (default `05:00`).
+
+**201 Created**:
+
+```json
+{"process_name": "Kometa Movies", "instance_name": "Movies", "enabled": false}
+```
+
+Use the returned `process_name` with `POST /process/start-service` when ready to install. Complete [Plex configuration](../services/optional/kometa.md) before the first scheduled run. Creation uses a clean template, not another instance's credentials. An invalid name or time returns **400**. An existing name, conflicting process or retained installation returns **409**. Inspect the existing entry or choose a different name; do not delete retained files just to retry.
+<!-- dev:end -->
+
 ### `GET /process/service-reset/preview`
 
 Returns the guarded reset/removal plan when capability `service_reset=true`.
 
-Required query parameter: `process_name`. Optional `action` is `reset` (default) or `remove`. The response identifies whether DUMB will reset a required template or remove a custom instance, reports `default_instance_after_removal` when removing the final custom instance will restore the disabled default template, lists exact eligible file targets, and reports retained/shared paths and dependency-reference warnings. Preview is read-only.
+Required query parameter: `process_name`. The standard actions are `reset` (default) and `remove`. The response identifies whether DUMB will reset a required template or remove a custom instance, reports `default_instance_after_removal` when removing the final custom instance will restore the disabled default template, lists exact eligible file targets, and reports retained/shared paths and dependency-reference warnings. Preview is read-only.
+
+<!-- dev:start -->
+For custom instances, check `can_detach` in the preview. If true, request a **new preview** with `action=detach` to remove only the DUMB entry. This keeps the application files and removes the instance from the configuration, unlike `reset`. Do not substitute `remove` when detach is unavailable.
+<!-- dev:end -->
 
 ### `POST /process/service-reset`
 
 Applies a revalidated plan to one eligible service. The operation includes a service stop, a private full-config backup and cancellation of DUMB schedules for that service.
 
+<!-- release:start -->
 ```json
 {
   "process_name": "Sonarr Movies",
@@ -159,9 +184,20 @@ Applies a revalidated plan to one eligible service. The operation includes a ser
   "confirmation": "Sonarr Movies"
 }
 ```
+<!-- release:end -->
+<!-- dev:start -->
+```json
+{
+  "process_name": "Sonarr Movies",
+  "action": "remove",
+  "confirmation": "Sonarr Movies",
+  "preview_token": "<token from this removal preview>"
+}
+```
+<!-- dev:end -->
 
 <!-- dev:start -->
-For **remove**, also send `preview_token` in the JSON body, using the exact value from the latest preview. A missing or outdated token fails the request. Review a fresh preview and confirm again after a controller restart or a target change. DUMB checks targets again after stopping the service and refuses unsafe mount crossings. A refused stop does not authorize deletion.
+For **remove** and **detach**, also send `preview_token` in the JSON body, using the exact value from the latest preview. A missing or outdated token fails the request. Review a fresh preview and confirm again after a controller restart or a target change. DUMB checks targets again after stopping the service and refuses unsafe mount crossings. A refused stop does not authorize deletion.
 <!-- dev:end -->
 
 `confirmation` must exactly match `process_name`. `reset` preserves application files. `remove` clears only the returned DUMB-owned paths. Neither action removes mounts, symlink libraries, shared caches, PostgreSQL databases, external data stores, or other service configuration. DUMB API and DUMB Frontend are excluded.
@@ -474,6 +510,8 @@ Common capability groups:
 | `mediastorm_initial_admin_password` | No-store bootstrap credential readback |
 <!-- dev:start -->
 | `setup_arrangements` | Retained service setup plans and action runs |
+| `kometa_instances` | Create one disabled Kometa instance |
+| `kometa_onboarding_instances` | Include named Kometa instances and daily times in setup |
 | `setup_infinidysk_runtime_choices`, `setup_infinidysk_runtime_protocol` | Native runtime selection handoff; protocol `1` |
 | `installation_backup`, `installation_backup_protocol` | Installation backup/restore; protocol `1` |
 | `installation_backup_cancellation`, `installation_backup_phase_progress` | Job-specific cancellation and measured phase progress |
