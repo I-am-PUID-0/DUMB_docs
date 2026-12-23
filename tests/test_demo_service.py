@@ -6,7 +6,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import call, patch
 
 SOURCE = (
     Path(__file__).resolve().parents[1] / "scripts/frontend-visuals/demo-service.py"
@@ -14,6 +14,39 @@ SOURCE = (
 SPEC = importlib.util.spec_from_file_location("docs_demo_service", SOURCE)
 demo = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(demo)
+
+
+class DemoImageTests(unittest.TestCase):
+    missing = subprocess.CompletedProcess([], 1, stderr="No such image")
+    limited = subprocess.CompletedProcess(
+        [], 1, stderr="error from registry: retry-after: 532.15µs, allowed: 44000/minute"
+    )
+    ready = subprocess.CompletedProcess([], 0)
+
+    def test_cached_digest_needs_no_registry(self):
+        with patch.object(demo, "docker", return_value=self.ready) as docker:
+            demo.ensure_image()
+        docker.assert_called_once_with("image", "inspect", demo.IMAGE, check=False)
+
+    @patch("time.sleep")
+    def test_throttled_pull_retries_only_the_pinned_digest(self, sleep):
+        with patch.object(
+            demo, "docker", side_effect=[self.missing, self.limited, self.ready]
+        ) as docker:
+            demo.ensure_image()
+        self.assertEqual(docker.call_args_list[1:], [call("pull", demo.IMAGE, check=False)] * 2)
+        sleep.assert_called_once_with(5)
+
+    @patch("time.sleep")
+    def test_persistent_throttle_is_bounded_and_other_errors_fail_fast(self, sleep):
+        for error, attempts in [(self.limited, 4), (self.missing, 1)]:
+            with self.subTest(error=error.stderr), patch.object(
+                demo, "docker", side_effect=[self.missing] + [error] * attempts
+            ) as docker:
+                with self.assertRaisesRegex(RuntimeError, "Sonarr image pull failed"):
+                    demo.ensure_image()
+                self.assertEqual(docker.call_count, attempts + 1)
+        self.assertEqual(sleep.call_args_list, [call(5), call(15), call(45)])
 
 
 class DemoOwnershipTests(unittest.TestCase):

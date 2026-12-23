@@ -26,6 +26,22 @@ def docker(*args: str, check: bool = True) -> subprocess.CompletedProcess:
     )
 
 
+def ensure_image() -> None:
+    """Retry transient registry throttling, never container creation."""
+    if docker("image", "inspect", IMAGE, check=False).returncode == 0:
+        return
+    for delay in (5, 15, 45, None):
+        result = docker("pull", IMAGE, check=False)
+        if result.returncode == 0:
+            return
+        if delay is None or not re.search(
+            r"retry-after:|toomanyrequests|too many requests|\b429\b", result.stderr, re.I
+        ):
+            raise RuntimeError("Sonarr image pull failed: " + result.stderr.strip())
+        print(f"Sonarr registry throttled the pull; retrying in {delay}s", flush=True)
+        time.sleep(delay)
+
+
 def write_state(path: Path, state: dict) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
@@ -89,6 +105,7 @@ def start(args: argparse.Namespace) -> None:
         network = "host"
     if not 1024 <= args.port <= 65535:
         raise ValueError("Use a nonprivileged loopback port")
+    ensure_image()
     identity = uuid.uuid4().hex
     # The Docker daemon must see the same bind source: use the shared workspace
     # state directory rather than an execution sandbox's private /tmp.
@@ -119,7 +136,7 @@ def start(args: argparse.Namespace) -> None:
     }
     try:
         result = docker(
-            "run", "--detach", "--name", "dumb-docs-sonarr-" + identity[:12],
+            "run", "--pull=never", "--detach", "--name", "dumb-docs-sonarr-" + identity[:12],
             "--label", LABEL + "=" + identity, "--network", network,
             "--memory", "768m", "--cpus", "0.5", "--pids-limit", "192",
             "--security-opt", "no-new-privileges:true",
