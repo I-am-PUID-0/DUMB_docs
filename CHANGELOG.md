@@ -1,6 +1,20 @@
 # Changelog
 
 
+## [1.26.52](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.51...1.26.52) (2026-12-23)
+
+
+### 🐛 Bug Fixes
+
+* **media:** cover the live map and settings and drain readiness checks before teardown ([d7bf754](https://github.com/I-am-PUID-0/DUMB_docs/commit/d7bf754fd67af525edec7af29637f8e205264850))
+* **media:** retry rate-limited Sonarr image pulls before capture ([7fc3770](https://github.com/I-am-PUID-0/DUMB_docs/commit/7fc3770a3430d5a1b395b80569bfdb094161af19))
+
+
+### 📖 Documentation
+
+* move startup ownership and media server guidance into setup guides ([a85c2ba](https://github.com/I-am-PUID-0/DUMB_docs/commit/a85c2bad8e7b67e35167f0be6a97da9766234671))
+* refresh source-pinned frontend visuals ([#340](https://github.com/I-am-PUID-0/DUMB_docs/issues/340)) ([320e3f2](https://github.com/I-am-PUID-0/DUMB_docs/commit/320e3f2b6a8cf2bd1d7a848e42022bdad3d56c79))
+
 ## [1.26.51](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.50...1.26.51) (2026-12-22)
 
 
