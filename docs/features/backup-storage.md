@@ -69,6 +69,24 @@ Saving a symlink schedule applies its selected destination to that schedule;
 changing a draft selection does not save it. Use a new identifier when moving
 an existing registered root to another directory or filesystem.
 
+<!-- dev:start -->
+### Private registry permissions
+
+**Preview destination** checks the existing local registration directories without
+writing to them. On some NAS filesystems, a new directory such as
+`/config/backup-storage/profiles` can inherit mode `0777` even when DUMB asks
+for `0700`. Registration can tighten an empty controller-owned directory under
+the private registry. For a populated directory, restart DUMB to run the full
+startup checks first. DUMB verifies private directory permissions (`0700`) and
+new receipt files (`0600`) before storing registration data.
+
+If the reported mode stays too broad, check the host ACLs and mount options for
+the reported path. Keep the registry owned by the controller, not the service
+PUID. **Allow shared archive permissions** applies only to external archives;
+it cannot override the registry checks. DUMB does not change permissions on
+your selected destination.
+<!-- dev:end -->
+
 ## Manage saved destinations
 
 Backends supporting destination management show **Registered destinations**
