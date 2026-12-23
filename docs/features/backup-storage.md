@@ -72,19 +72,25 @@ an existing registered root to another directory or filesystem.
 <!-- dev:start -->
 ### Private registry permissions
 
-**Preview destination** checks the existing local registration directories without
-writing to them. On some NAS filesystems, a new directory such as
-`/config/backup-storage/profiles` can inherit mode `0777` even when DUMB asks
-for `0700`. Registration can tighten an empty controller-owned directory under
-the private registry. For a populated directory, restart DUMB to run the full
-startup checks first. DUMB verifies private directory permissions (`0700`) and
-new receipt files (`0600`) before storing registration data.
+A successful **Preview destination** does not guarantee that registration will
+succeed. Some NAS filesystems give a directory such as
+`/config/backup-storage/profiles` mode `0777` even when DUMB requests `0700`.
+Older builds inspect the selected destination during preview but can reject
+the local registry only at registration. They request `0600` for local receipts
+without checking the resulting mode before writing a pending record.
 
-If the reported mode stays too broad, check the host ACLs and mount options for
-the reported path. Keep the registry owned by the controller, not the service
-PUID. **Allow shared archive permissions** applies only to external archives;
-it cannot override the registry checks. DUMB does not change permissions on
-your selected destination.
+On builds with the [registry permission update](https://github.com/I-am-PUID-0/DUMB/issues/463),
+preview also checks existing registration directories without changing them.
+If preview identifies a repairable empty directory, registration attempts to
+set and verify `0700`. Populated directories require startup checks instead.
+These builds also verify `0600` on new local receipts before writing their contents.
+
+If registration fails, check the host ACLs and mount options. Verify the affected
+directory is inside the private registry and owned by the controller before
+restricting that directory to `0700`. Do not recursively change ownership or
+assign the registry to the service PUID. **Allow shared archive permissions**
+does not override registry checks. DUMB does not change permissions on your
+selected destination.
 <!-- dev:end -->
 
 ## Manage saved destinations
