@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.4](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.3...1.27.4) (2026-12-23)
+
+
+### 📖 Documentation
+
+* **backups:** explain private registry permission checks on NAS storage ([#347](https://github.com/I-am-PUID-0/DUMB_docs/issues/347)) ([b1f6a8c](https://github.com/I-am-PUID-0/DUMB_docs/commit/b1f6a8cc8dcc76d27f53c855ce9b6cec3a768cd0))
+
 ## [1.27.3](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.2...1.27.3) (2026-12-23)
 
 
