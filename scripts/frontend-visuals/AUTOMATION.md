@@ -86,6 +86,14 @@ application version, with no library or provider accounts. Its cleanup checks th
 exact task identity and removes only that temporary instance. Runtime origins and
 demo state are not published.
 
+The launcher checks for the pinned Sonarr image locally first. If LSCR throttles
+a pull, it tries LinuxServer's Docker Hub repository with the **same manifest
+digest**. If both throttle, the launcher waits 5, 15 and 45 seconds between
+rounds. Other pull errors stop the capture. Docker must report the selected
+repository and digest before the single launch with `--pull=never`. The local
+state records the actual launch reference separately from the canonical plan
+pin, and the running Sonarr API must still report the pinned version.
+
 The capture manifest records example and simulated operations separately from
 measured observations. A visible review screen is not evidence that an actual
 installation, provider connection, backup, migration or playback succeeded.

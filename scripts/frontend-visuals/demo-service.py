@@ -15,6 +15,9 @@ import time
 import uuid
 
 IMAGE = "lscr.io/linuxserver/sonarr@sha256:c7d1df25e428da6c9ace05daea0d34e59522978a3843ea1944812f855af4086c"
+# LSCR redirects to GHCR. LinuxServer's Docker Hub repository is an independent
+# pull path for the same immutable manifest, not a separately versioned image.
+HUB_IMAGE = IMAGE.replace("lscr.io/", "docker.io/", 1)
 SONARR_VERSION = "4.0.20.3014"
 LABEL = "io.dumb.docs.demo"
 EXAMPLE_KEY = "0123456789abcdef0123456789abcdef"
@@ -26,20 +29,51 @@ def docker(*args: str, check: bool = True) -> subprocess.CompletedProcess:
     )
 
 
-def ensure_image() -> None:
-    """Retry transient registry throttling, never container creation."""
-    if docker("image", "inspect", IMAGE, check=False).returncode == 0:
-        return
-    for delay in (5, 15, 45, None):
-        result = docker("pull", IMAGE, check=False)
-        if result.returncode == 0:
-            return
-        if delay is None or not re.search(
-            r"retry-after:|toomanyrequests|too many requests|\b429\b", result.stderr, re.I
-        ):
-            raise RuntimeError("Sonarr image pull failed: " + result.stderr.strip())
-        print(f"Sonarr registry throttled the pull; retrying in {delay}s", flush=True)
-        time.sleep(delay)
+def image_present(reference: str) -> bool:
+    result = docker(
+        "image", "inspect", "--format", "{{json .RepoDigests}}", reference, check=False
+    )
+    if result.returncode:
+        return False
+    # Docker can omit the default registry prefix in RepoDigests.
+    digests = json.loads(result.stdout)
+    if not isinstance(digests, list) or not any(
+        value in (reference, reference.removeprefix("docker.io/")) for value in digests
+    ):
+        raise RuntimeError(
+            f"Sonarr image does not match the pinned repository and digest: {reference}"
+        )
+    return True
+
+
+def ensure_image() -> str:
+    """Use a verified local digest or retry throttled pulls, never container creation."""
+    references = (IMAGE, HUB_IMAGE)
+    for reference in references:
+        if image_present(reference):
+            return reference
+    for delay in (0, 5, 15, 45):
+        if delay:
+            print(f"Retrying the pinned Sonarr image in {delay}s", flush=True)
+            time.sleep(delay)
+        for reference in references:
+            result = docker("pull", reference, check=False)
+            if result.returncode == 0:
+                if not image_present(reference):
+                    raise RuntimeError(
+                        f"Pulled Sonarr image cannot be inspected: {reference}"
+                    )
+                return reference
+            if not re.search(
+                r"retry-after:|toomanyrequests|too many requests|\b429\b",
+                result.stderr,
+                re.I,
+            ):
+                raise RuntimeError(
+                    f"Sonarr image pull failed for {reference}: {result.stderr.strip()}"
+                )
+            print(f"Sonarr pull throttled by {reference.split('/')[0]}", flush=True)
+    raise RuntimeError("Sonarr image pull failed: both registries throttled the pinned digest")
 
 
 def write_state(path: Path, state: dict) -> None:
@@ -105,7 +139,7 @@ def start(args: argparse.Namespace) -> None:
         network = "host"
     if not 1024 <= args.port <= 65535:
         raise ValueError("Use a nonprivileged loopback port")
-    ensure_image()
+    run_image = ensure_image()
     identity = uuid.uuid4().hex
     # The Docker daemon must see the same bind source: use the shared workspace
     # state directory rather than an execution sandbox's private /tmp.
@@ -131,6 +165,7 @@ def start(args: argparse.Namespace) -> None:
         "identity": identity,
         "data_root": str(root),
         "image": IMAGE,
+        "run_image": run_image,
         "network": network,
         "origin": f"http://127.0.0.1:{args.port}/sonarr",
     }
@@ -144,7 +179,7 @@ def start(args: argparse.Namespace) -> None:
             "--env", "PGID=" + str(os.getgid()), "--env", "TZ=UTC",
             "--env", "DOTNET_PROCESSOR_COUNT=2",
             "--mount", f"type=bind,source={config},target=/config",
-            "--tmpfs", "/downloads", "--tmpfs", "/tv", IMAGE, check=False,
+            "--tmpfs", "/downloads", "--tmpfs", "/tv", run_image, check=False,
         )
         identifier = result.stdout.strip()
         if not re.fullmatch(r"[0-9a-f]{64}", identifier):
@@ -175,6 +210,7 @@ def start(args: argparse.Namespace) -> None:
                     print(json.dumps({
                         "ready": True, "application": "Sonarr",
                         "version": state["version"], "image": IMAGE,
+                        "run_image": run_image,
                         "origin": state["origin"],
                     }))
                     return

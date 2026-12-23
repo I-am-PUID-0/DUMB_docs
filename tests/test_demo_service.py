@@ -1,5 +1,6 @@
 """A disposable embedded app may never clean up an unrelated container or path."""
 
+import argparse
 import importlib.util
 import json
 from pathlib import Path
@@ -19,34 +20,152 @@ SPEC.loader.exec_module(demo)
 class DemoImageTests(unittest.TestCase):
     missing = subprocess.CompletedProcess([], 1, stderr="No such image")
     limited = subprocess.CompletedProcess(
-        [], 1, stderr="error from registry: retry-after: 532.15µs, allowed: 44000/minute"
+        [],
+        1,
+        stderr="error from registry: retry-after: 785.708µs, allowed: 44000/minute",
     )
     ready = subprocess.CompletedProcess([], 0)
 
-    def test_cached_digest_needs_no_registry(self):
-        with patch.object(demo, "docker", return_value=self.ready) as docker:
-            demo.ensure_image()
-        docker.assert_called_once_with("image", "inspect", demo.IMAGE, check=False)
+    @staticmethod
+    def cached(reference):
+        return subprocess.CompletedProcess([], 0, stdout=json.dumps([reference]))
+
+    def test_cached_pins_need_no_registry(self):
+        for ref, responses in (
+            (demo.IMAGE, [self.cached(demo.IMAGE)]),
+            (demo.HUB_IMAGE, [self.missing, self.cached(demo.HUB_IMAGE)]),
+        ):
+            with (
+                self.subTest(ref=ref),
+                patch.object(demo, "docker", side_effect=responses) as docker,
+            ):
+                self.assertEqual(demo.ensure_image(), ref)
+                self.assertTrue(
+                    all(
+                        c.args[:2] == ("image", "inspect")
+                        for c in docker.call_args_list
+                    )
+                )
+                self.assertEqual(docker.call_args.args[-1], ref)
 
     @patch("time.sleep")
-    def test_throttled_pull_retries_only_the_pinned_digest(self, sleep):
-        with patch.object(
-            demo, "docker", side_effect=[self.missing, self.limited, self.ready]
-        ) as docker:
-            demo.ensure_image()
-        self.assertEqual(docker.call_args_list[1:], [call("pull", demo.IMAGE, check=False)] * 2)
+    def test_throttle_uses_same_digest_on_hub_and_runs_it_once(self, sleep):
+        hub = "docker.io/linuxserver/sonarr@" + demo.IMAGE.split("@")[1]
+        installed = self.cached(hub.removeprefix("docker.io/"))
+        responses = [
+            self.missing,
+            self.missing,
+            self.limited,
+            self.ready,
+            installed,
+            subprocess.CompletedProcess([], 0, stdout="b" * 64),
+            subprocess.CompletedProcess(
+                [],
+                0,
+                stdout=json.dumps(
+                    {
+                        "appName": "Sonarr",
+                        "version": demo.SONARR_VERSION,
+                    }
+                ),
+            ),
+        ]
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(demo, "docker", side_effect=responses) as docker,
+            patch("builtins.print"),
+        ):
+            state = Path(directory) / "state.json"
+            demo.start(
+                argparse.Namespace(state=state, network_container=None, port=18989)
+            )
+            saved = json.loads(state.read_text())
+            self.assertEqual(saved["image"], demo.IMAGE)
+            self.assertEqual(saved["run_image"], hub)
+        self.assertEqual(
+            docker.call_args_list[2:4],
+            [
+                call("pull", demo.IMAGE, check=False),
+                call("pull", hub, check=False),
+            ],
+        )
+        self.assertEqual(docker.call_args_list[4].args[-1], hub)
+        runs = [c.args for c in docker.call_args_list if c.args[0] == "run"]
+        self.assertEqual(len(runs), 1)
+        self.assertIn("--pull=never", runs[0])
+        self.assertEqual(runs[0][-1], hub)
+        sleep.assert_not_called()
+
+    @patch("time.sleep")
+    def test_both_throttled_then_primary_recovers(self, sleep):
+        responses = [
+            self.missing,
+            self.missing,
+            self.limited,
+            subprocess.CompletedProcess([], 1, stderr="429 Too Many Requests"),
+            self.ready,
+            self.cached(demo.IMAGE),
+        ]
+        with patch.object(demo, "docker", side_effect=responses) as docker:
+            self.assertEqual(demo.ensure_image(), demo.IMAGE)
+        self.assertEqual(
+            docker.call_args_list[-2], call("pull", demo.IMAGE, check=False)
+        )
         sleep.assert_called_once_with(5)
 
     @patch("time.sleep")
-    def test_persistent_throttle_is_bounded_and_other_errors_fail_fast(self, sleep):
-        for error, attempts in [(self.limited, 4), (self.missing, 1)]:
-            with self.subTest(error=error.stderr), patch.object(
-                demo, "docker", side_effect=[self.missing] + [error] * attempts
-            ) as docker:
-                with self.assertRaisesRegex(RuntimeError, "Sonarr image pull failed"):
-                    demo.ensure_image()
-                self.assertEqual(docker.call_count, attempts + 1)
+    def test_persistent_throttle_is_bounded(self, sleep):
+        responses = [self.missing, self.missing] + [self.limited] * 8
+        with patch.object(demo, "docker", side_effect=responses) as docker:
+            with self.assertRaisesRegex(RuntimeError, "both registries throttled"):
+                demo.ensure_image()
+        self.assertEqual(
+            docker.call_args_list[2:],
+            [
+                call("pull", demo.IMAGE, check=False),
+                call("pull", demo.HUB_IMAGE, check=False),
+            ]
+            * 4,
+        )
         self.assertEqual(sleep.call_args_list, [call(5), call(15), call(45)])
+
+    @patch("time.sleep")
+    def test_other_pull_errors_fail_without_retry(self, sleep):
+        denied = subprocess.CompletedProcess([], 1, stderr="denied: unauthorized")
+        for pulls in ([denied], [self.limited, denied]):
+            responses = [self.missing, self.missing, *pulls]
+            with (
+                self.subTest(attempts=len(pulls)),
+                patch.object(demo, "docker", side_effect=responses) as docker,
+            ):
+                with self.assertRaisesRegex(
+                    RuntimeError, "Sonarr image pull failed.*denied"
+                ):
+                    demo.ensure_image()
+                self.assertEqual(docker.call_count, len(responses))
+        sleep.assert_not_called()
+
+    def test_missing_or_wrong_digest_after_pull_is_fatal(self):
+        for observation in (
+            self.missing,
+            self.cached(demo.IMAGE),
+            self.cached("linuxserver/sonarr@sha256:" + "f" * 64),
+        ):
+            responses = [
+                self.missing,
+                self.missing,
+                self.limited,
+                self.ready,
+                observation,
+            ]
+            with (
+                self.subTest(result=observation.stdout),
+                patch.object(demo, "docker", side_effect=responses),
+            ):
+                with self.assertRaisesRegex(
+                    RuntimeError, "cannot be inspected|does not match"
+                ):
+                    demo.ensure_image()
 
 
 class DemoOwnershipTests(unittest.TestCase):
