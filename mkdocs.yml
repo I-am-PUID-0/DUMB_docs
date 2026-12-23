@@ -82,6 +82,7 @@ nav:
     - Sonarr: services/core/sonarr.md
     - Radarr: services/core/radarr.md
     - Lidarr: services/core/lidarr.md
+    - Sportarr: services/core/sportarr.md
     - Prowlarr: services/core/prowlarr.md
     - Whisparr: services/core/whisparr.md
     - Cleanuparr: services/core/cleanuparr.md

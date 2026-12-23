@@ -31,6 +31,9 @@ flowchart TD
 | Automate a Debrid library | [Clyde (formerly CLI Debrid)](core/cli-debrid.md), [Riven](core/riven-backend.md), or [Decypharr](core/decypharr.md) | Provider credentials, mounts, and curated library paths |
 | Stream a Usenet library | [InfiniDysk](core/infinidysk.md), [AltMount](core/altmount.md), or [Decypharr](core/decypharr.md) | NNTP account limits, indexers, Arr clients, and import strategy |
 | Manage movies, TV, or music | [Radarr](core/radarr.md), [Sonarr](core/sonarr.md), [Lidarr](core/lidarr.md), [Whisparr](core/whisparr.md) | [Prowlarr](core/prowlarr.md), download clients, roots, and profiles |
+<!-- dev:start -->
+| Follow leagues and organize sports replays | [Sportarr](core/sportarr.md) | Indexers, a download client and a sports library |
+<!-- dev:end -->
 | Play an existing library | [Plex](core/plex-media-server.md), [Jellyfin](core/jellyfin.md), or [Emby](core/emby.md) | Readable media paths, accounts, and hardware acceleration |
 <!-- dev:start -->
 | Download complete Usenet files locally | [SABnzbd](optional/sabnzbd.md) | Manual NNTP, download folders, categories and the intended Arr client; does not replace streaming |

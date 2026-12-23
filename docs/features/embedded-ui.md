@@ -61,6 +61,9 @@ This listener has its own exposure and authentication requirements. Enabling DUM
 | Radarr | `/service/ui/radarr` | 7878 |
 | Sonarr | `/service/ui/sonarr` | 8989 |
 | Lidarr | `/service/ui/lidarr` | 8686 |
+<!-- dev:start -->
+| Sportarr | `/service/ui/sportarr` | 1867 |
+<!-- dev:end -->
 | Prowlarr | `/service/ui/prowlarr` | 9696 |
 | Whisparr | `/service/ui/whisparr` | 6969 |
 | Jellyfin | `/service/ui/jellyfin` | 8096 |

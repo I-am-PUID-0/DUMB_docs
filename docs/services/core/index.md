@@ -43,6 +43,9 @@ Several core services can run together. Check shared paths, provider connection 
 | [Sonarr](sonarr.md)                 | TV automation and organization                        |                                   | Prowlarr, Decypharr, InfiniDysk, AltMount  |
 | [Radarr](radarr.md)                 | Movie automation and organization                     |                                   | Prowlarr, Decypharr, InfiniDysk, AltMount  |
 | [Lidarr](lidarr.md)                 | Music automation and organization                     |                                   | Prowlarr, Decypharr, InfiniDysk, AltMount  |
+<!-- dev:start -->
+| [Sportarr](sportarr.md) | Sports monitoring and replay organization | | Prowlarr, Decypharr, InfiniDysk, AltMount |
+<!-- dev:end -->
 | [Prowlarr](prowlarr.md)             | Indexer manager for Arrs                              |                                   | Sonarr, Radarr, Lidarr, Whisparr |
 | [Whisparr](whisparr.md)             | Adult content automation and organization             |                                   | Prowlarr, Decypharr, InfiniDysk, AltMount  |
 <!-- dev:start -->

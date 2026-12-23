@@ -15,6 +15,9 @@ still allowing multiple instances of the same Arr service.
 | Config block | Purpose |
 |-------------|---------|
 | Arr instances (`sonarr`, `radarr`, `lidarr`, `whisparr`) | Selects the download workflow(s) to auto-wire. |
+<!-- dev:start -->
+| [Sportarr](../services/core/sportarr.md) | Connects the sports instance to the selected streaming clients. |
+<!-- dev:end -->
 | NeutArr instances | Filters which Arr instances are sent to NeutArr. |
 | Profilarr instances | Filters which Arr instances are auto-linked to Profilarr. |
 | rclone/zurg instances | Labels the instance for the workflow it supports. |
