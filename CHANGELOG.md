@@ -1,6 +1,24 @@
 # Changelog
 
 
+## [1.27.0](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.52...1.27.0) (2026-12-23)
+
+
+### ✨ Features
+
+* **media:** turn the DUMB walkthrough into a chaptered tour of real service actions ([1f935b8](https://github.com/I-am-PUID-0/DUMB_docs/commit/1f935b88d4195a5ef4004bf6c1f692e76adc3905))
+
+
+### 🐛 Bug Fixes
+
+* **media:** pull the pinned Sonarr image from Docker Hub when LSCR throttles ([08af1ea](https://github.com/I-am-PUID-0/DUMB_docs/commit/08af1eaeab6ccb7311b75b3e2f8cd3059ba82cad))
+
+
+### 📖 Documentation
+
+* add Sportarr setup and replay verification guide ([9c8fcc0](https://github.com/I-am-PUID-0/DUMB_docs/commit/9c8fcc010125dc257f77f67368a6e50c4159ea92))
+* refresh source-pinned frontend visuals ([#342](https://github.com/I-am-PUID-0/DUMB_docs/issues/342)) ([f7c4c93](https://github.com/I-am-PUID-0/DUMB_docs/commit/f7c4c9335181a504985b5028135e3c3353f9c6a5))
+
 ## [1.26.52](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.26.51...1.26.52) (2026-12-23)
 
 
