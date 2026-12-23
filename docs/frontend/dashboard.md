@@ -12,6 +12,8 @@ The dashboard shows configured services, their health, and start/stop/restart co
 
 ## Overview
 
+<!-- docs:visual scenario=dashboard type=image -->
+
 <!-- dev:start -->
 If the service list fails to load, select **Retry**. A failed refresh keeps the last known list visible. **No services are enabled** means the list loaded successfully but had no enabled entries.
 
@@ -29,7 +31,7 @@ Choose **Open live map** on the dashboard or **Live service map** in the sidebar
 
 Status updates and relationship checks are separate. After changing configuration, use **Refresh links**. If a refresh fails, the last successful relationships may remain visible; check the timestamp before relying on them.
 
-![Live service map with Show disabled selected and PostgreSQL connections highlighted](../assets/images/instance-setup/map.png)
+<!-- docs:visual scenario=live-service-map type=video -->
 
 ### Minimal mode
 
@@ -46,13 +48,6 @@ The dashboard displays service cards for each configured service, showing:
 - Health indicator
 - Auto-restart badge
 - Quick action and available-update buttons
-
-<!-- release:start -->
-<!-- docs:visual scenario=dashboard type=image -->
-<!-- release:end -->
-<!-- dev:start -->
-![Dashboard with the combined stack health header, Updates dialog launcher, Split View and compact service cards](../assets/images/instance-setup/dashboard.png)
-<!-- dev:end -->
 
 ---
 
@@ -99,6 +94,12 @@ If auto-restart is enabled for a service:
 - Indicates the auto-restart feature is active
 
 ### Expanded card policies
+
+<!-- dev:start -->
+Choose **Expand cards** in the stack health header to compare versions and policies without opening each service. Choose **Compact cards** to switch back.
+
+<!-- docs:visual scenario=dashboard-expanded type=video -->
+<!-- dev:end -->
 
 **Auto-update** shows Off, Notify only, or Install, the configured interval and the next scheduled check in browser-local time when available. **Media protection** on a media server shows its policy, not whether anyone is playing media. On a storage provider, **Last check** summarizes the most recent update protection review. Use **Updates → Review protection** for a fresh check. Expanding cards does not query individual media servers.
 

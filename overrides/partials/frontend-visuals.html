@@ -4,7 +4,7 @@
   <div class="showcase-frame">
     <picture data-ui-picture>
       <source data-ui-dark media="(prefers-color-scheme: dark)" srcset="{{ urls.showcase.dark.poster | e }}">
-      <img class="showcase-poster" src="{{ urls.showcase.light.poster | e }}" width="1920" height="1280" alt="DUMB's actual dashboard, service controls and settings, shown in a short interface preview." decoding="async" fetchpriority="high">
+      <img class="showcase-poster" src="{{ urls.showcase.light.poster | e }}" width="1920" height="1280" alt="DUMB service dashboard with the status of each example app." decoding="async" fetchpriority="high">
     </picture>
     <video id="dumb-showcase" data-showcase-video hidden controls muted loop playsinline preload="none" poster="{{ urls.showcase.light.poster | e }}" data-light-video="{{ urls.showcase.light.video | e }}" data-dark-video="{{ urls.showcase.dark.video | e }}" data-light-poster="{{ urls.showcase.light.poster | e }}" data-dark-poster="{{ urls.showcase.dark.poster | e }}" aria-label="Inside DUMB: a short preview of the actual interface" aria-describedby="showcase-caption">
       <source src="{{ urls.showcase.light.video | e }}" type="video/mp4">
@@ -13,6 +13,21 @@
       <p><a href="{{ urls.showcase.light.video | e }}">Open the interface preview</a>.</p>
     </video>
   </div>
+  {% if catalog.chapters %}
+  <nav class="showcase-chapters" aria-label="Interface preview chapters">
+    <strong>Inside DUMB</strong>
+    {%- for chapter in catalog.chapters %}
+    <span class="showcase-chapter">
+      <button type="button" data-showcase-seek="{{ chapter.start }}" aria-controls="dumb-showcase" hidden>
+        <span aria-hidden="true">{{ "%02d"|format(loop.index) }}</span> {{ chapter.label }}
+      </button>
+      <a href="{{ chapter.example }}" title="See the full example" aria-label="See the full example: {{ chapter.label }}">
+        <span>{{ chapter.label }}</span><span aria-hidden="true">↗</span>
+      </a>
+    </span>
+    {%- endfor %}
+  </nav>
+  {% endif %}
   <figcaption id="showcase-caption">
     <span>Frontend {{ catalog.frontend.version | e }} · DUMB {{ catalog.backend.version | e }} · Example data</span>
     <a href="{{ urls.gallery | e }}">Explore the interface <span aria-hidden="true">↗</span></a>
@@ -25,13 +40,34 @@
 </figure>
 {%- endmacro %}
 
-{% macro render_panel(panel, urls, catalog, show_caption=true) -%}
+{% macro render_video(panel, urls, catalog, show_caption=true) -%}
+{% set screens = urls.screens[panel.id] %}
+{% set videos = urls.videos[panel.id] %}
+<figure class="docs-frontend-demo">
+  <video class="docs-frontend-video" controls playsinline preload="none" width="1280" height="800"
+         poster="{{ screens.light }}" data-ui-video data-light-video="{{ videos.light }}" data-dark-video="{{ videos.dark }}"
+         data-light-poster="{{ screens.light }}" data-dark-poster="{{ screens.dark }}" aria-label="{{ panel.description }}">
+    <source src="{{ videos.light }}" type="video/webm">
+    <p><a href="{{ videos.light }}">Open the recording: {{ panel.title }}</a></p>
+  </video>
+  <figcaption class="docs-visual-caption">
+    {% if show_caption %}<span>{{ panel.description }} DUMB {{ catalog.backend.version }} · Frontend {{ catalog.frontend.version }} · Example data.</span>{% endif %}
+    <a href="{{ screens.light }}" data-showcase-zoom aria-label="View full-size screenshot: {{ panel.title }}">View full-size screenshot <span aria-hidden="true">↗</span></a>
+  </figcaption>
+</figure>
+{%- endmacro %}
+
+{% macro render_panel(panel, urls, catalog, gallery=false) -%}
+{% set recording = gallery and panel.id in urls.videos %}
 <section class="ui-example-panel" id="ui-{{ panel.id | e }}">
   <div class="ui-example-heading">
-    <h3>{{ panel.title | e }}</h3>
+    <h3>{{ panel.title | e }}{% if recording %} <span class="ui-recording-label"><span aria-hidden="true">▶</span> Video</span>{% endif %}</h3>
     {% if urls.guides.get(panel.id) %}<a href="{{ urls.guides[panel.id] | e }}">Read the guide <span aria-hidden="true">↗</span></a>{% endif %}
   </div>
   <p>{{ panel.description | e }}</p>
+  {% if recording %}
+  {{ render_video(panel, urls, catalog, show_caption=false) }}
+  {% else %}
   <a class="ui-example-image" data-showcase-zoom href="{{ urls.screens[panel.id].light | e }}" aria-label="Open full-size image: {{ panel.title | e }}">
     <picture data-ui-picture>
       <source data-ui-dark media="(prefers-color-scheme: dark)" srcset="{{ urls.screens[panel.id].dark | e }}">
@@ -39,17 +75,26 @@
     </picture>
     <span class="ui-example-enlarge" aria-hidden="true">View full size <span>↗</span></span>
   </a>
-  {% if show_caption %}<p class="ui-example-provenance">Frontend {{ catalog.frontend.version | e }} · DUMB {{ catalog.backend.version | e }} · {% if panel.id in ['onboarding-progress', 'onboarding-result', 'onboarding-error'] %}Example setup status.{% else %}Example data.{% endif %}</p>{% endif %}
+  {% endif %}
+  {% if not gallery %}<p class="ui-example-provenance">Frontend {{ catalog.frontend.version | e }} · DUMB {{ catalog.backend.version | e }} · {% if panel.id in ['onboarding-progress', 'onboarding-result', 'onboarding-error'] %}Example setup status.{% else %}Example data.{% endif %}</p>{% endif %}
 </section>
+{%- endmacro %}
+
+{% macro render_recordings(catalog, urls) -%}
+<nav class="ui-recordings" aria-label="Jump to a recording">
+  {%- for panel in catalog.panels if panel.status == 'captured' and panel.id in urls.videos %}
+    <a href="#ui-{{ panel.id }}"><span aria-hidden="true">▶</span> {{ panel.title }}</a>
+  {%- endfor %}
+</nav>
 {%- endmacro %}
 
 {% macro render_gallery(catalog, urls) -%}
 {% set groups = [
-  {"id": "dashboard", "title": "The dashboard", "description": "Find your services and inspect the installation at a glance.", "ids": ["dashboard", "disabled-services", "metrics"]},
+  {"id": "dashboard", "title": "The dashboard", "description": "Find your services and check how the stack is running.", "ids": ["dashboard", "live-service-map", "dashboard-expanded", "disabled-services", "metrics"]},
   {"id": "applications", "title": "Inside a service", "description": "Work with the selected app's controls, settings and connections.", "ids": ["service-controls", "configuration", "api-configuration", "embedded-sonarr", "dependencies", "auto-restart"]},
-  {"id": "maintenance", "title": "Logs and updates", "description": "Find the relevant messages and review a version before making a change.", "ids": ["service-logs", "realtime-logs", "updates"]},
+  {"id": "maintenance", "title": "Logs and updates", "description": "Find the relevant messages and review a version before making a change.", "ids": ["service-logs", "realtime-logs", "updates", "settings-service-policies"]},
   {"id": "library-tools", "title": "Library and database tools", "description": "Inspect the available controls, then follow the guide for the change you intend to make.", "ids": ["database-health", "library-protection", "symlink-tools", "rclone-optimizer", "infinidysk-v2-install", "infinidysk-namespace-migration", "postgres-migration"]},
-  {"id": "preferences", "title": "Your dashboard view", "description": "Choose how information and application pages are displayed.", "ids": ["settings-overview", "settings-appearance", "settings-log-timestamps", "settings-embedded-uis", "settings-onboarding", "settings-advanced", "settings-about", "settings-support", "settings-contributors"]},
+  {"id": "preferences", "title": "Your dashboard view", "description": "Choose how information and application pages are displayed.", "ids": ["settings-overview", "settings-dashboard", "settings-appearance", "settings-log-timestamps", "settings-embedded-uis", "settings-onboarding", "settings-advanced", "settings-about", "settings-service-artwork", "settings-support", "settings-contributors"]},
   {"id": "accounts", "title": "Accounts, integrations and alerts", "description": "Review the connections and access used by your installation.", "ids": ["login", "account-setup", "settings-tokens", "settings-authentication", "settings-auth-provider", "settings-notifications", "settings-backups", "ai-overview", "ai-provider", "ai-provider-openai", "ai-provider-gemini"]},
   {"id": "first-run", "title": "First-run setup", "description": "Choose services and review their options before completing the initial setup.", "ids": ["onboarding-services", "onboarding-preflight", "onboarding-provider", "onboarding-companions", "onboarding-options", "onboarding-embedded-uis", "onboarding-installation", "onboarding-review", "onboarding-progress", "onboarding-result", "onboarding-error", "setup-connections"]}
 ] %}
@@ -58,7 +103,7 @@
   <div class="ui-gallery-intro">
     <p class="ui-gallery-eyebrow">Inside DUMB</p>
     <h2 id="ui-examples">Explore the interface</h2>
-    <p>Find the screen for your task. Images match the site's light or dark theme. Open any image for a closer look.</p>
+    <p>Choose a topic, then play a recording or open a screenshot at full size. Switching the site theme also changes the examples.</p>
     <p class="ui-gallery-provenance">Frontend {{ catalog.frontend.version | e }} · DUMB {{ catalog.backend.version | e }} · Example data, including setup status</p>
     {% if catalog.get('notice') %}<p class="ui-gallery-notice">{{ catalog.notice | e }}</p>{% endif %}
   </div>
@@ -76,7 +121,8 @@
     {% if present.value %}
       <section class="ui-example-group" id="ui-group-{{ group.id }}">
         <div class="ui-example-group-heading"><h2>{{ group.title }}</h2><p>{{ group.description }}</p></div>
-        {% for id in group.ids %}{% for panel in catalog.panels if panel.id == id and panel.status == 'captured' %}{{ render_panel(panel, urls, catalog, show_caption=false) }}{% endfor %}{% endfor %}
+        {% for id in group.ids %}{% for panel in catalog.panels if panel.id == id and panel.status == 'captured' %}{{ render_panel(panel, urls, catalog, gallery=true) }}{% endfor %}{% endfor %}
+        <a class="ui-example-back" href="#ui-examples">Back to topics <span aria-hidden="true">↑</span></a>
       </section>
     {% endif %}
   {% endfor %}
@@ -85,7 +131,7 @@
   {% if other.value %}
     <section class="ui-example-group" id="ui-group-other">
       <div class="ui-example-group-heading"><h2>More interface views</h2><p>Explore more tools and settings.</p></div>
-      {% for panel in catalog.panels if panel.id not in known.ids and panel.status == 'captured' %}{{ render_panel(panel, urls, catalog, show_caption=false) }}{% endfor %}
+      {% for panel in catalog.panels if panel.id not in known.ids and panel.status == 'captured' %}{{ render_panel(panel, urls, catalog, gallery=true) }}{% endfor %}
     </section>
   {% endif %}
   {% set unavailable = namespace(value=false) %}

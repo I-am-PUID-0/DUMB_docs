@@ -217,7 +217,7 @@ DUMB login does not replace the application's own login. Root-relative APIs, ass
 InfiniDysk 2 currently opens at its own root URL. Use the direct local/public address until a validated embedded adapter is advertised; do not substitute a subpath URL into signed playback links.
 <!-- dev:end -->
 
-<!-- docs:visual scenario=embedded-sonarr type=image -->
+<!-- docs:visual scenario=embedded-sonarr type=video -->
 
 ### Service workers and browser notifications
 

@@ -23,6 +23,24 @@
       "title": "Service Dashboard"
     },
     {
+      "id": "dashboard-expanded",
+      "route": "/",
+      "profile": "standard",
+      "features": [
+        "frontend/dashboard"
+      ],
+      "required_capabilities": [],
+      "required_frontend_files": [
+        "components/StackOverview.vue"
+      ],
+      "kinds": [
+        "image",
+        "video"
+      ],
+      "description": "Expand the dashboard cards to inspect service versions, ports and recovery policies.",
+      "title": "Expanded service cards"
+    },
+    {
       "id": "live-service-map",
       "route": "/process-map",
       "profile": "standard",
@@ -31,9 +49,10 @@
       ],
       "required_capabilities": [],
       "kinds": [
-        "image"
+        "image",
+        "video"
       ],
-      "description": "Inspect the dependency between InfiniDysk and Sonarr.",
+      "description": "Select Sonarr on the live map, inspect its dependency paths and return to the highlighted connection.",
       "title": "Live service map",
       "required_frontend_files": [
         "pages/process-map.vue"
@@ -400,9 +419,10 @@
         "services/servicePolicies.js"
       ],
       "kinds": [
-        "image"
+        "image",
+        "video"
       ],
-      "description": "Review the service and instance policy overview without saving settings or starting operations.",
+      "description": "Find Sonarr and review its update, restart and logging policies without saving changes.",
       "settings_section": "service-policies",
       "settings_source": "pages/settings.vue",
       "title": "Service policies"

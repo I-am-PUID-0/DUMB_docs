@@ -10,7 +10,7 @@ The dashboard is where you set up and manage DUMB. Open `http://<host>:3005` in 
 
 You can follow the tasks below without editing files or running API commands.
 
-[Browse the actual interface](#ui-examples) or choose a task below.
+[Explore the interface](#ui-examples) · [Watch a task](#watch-a-task)
 
 
 ## Choose a task
@@ -36,17 +36,9 @@ Each task guide explains the controls to use, what to save, and how to check the
 
 ## Watch a task
 
-The guides below include short recordings with time to read the menus and controls. Choose Play when you are ready; these task videos do not start automatically. Each caption identifies the reviewed frontend version and example data. Your installed version and enabled services can change which tools appear.
+Jump to a recording, then press **Play** when you're ready. Use **View full-size screenshot** to study the controls or **Read the guide** for step-by-step instructions.
 
-| See how to… | Open the illustrated guide |
-| --- | --- |
-| Review the right configuration editor | [Configuration](../features/configuration.md) |
-| Filter logs and pause their refresh | [Service logs](service-pages.md#logs) |
-| Open Tools, check an update and review its version | [Check one service for updates](../features/auto-update.md#check-and-install-one-update) |
-| Inspect a service's dependencies | [Dependency graph](service-pages.md#dependency-graph-view) |
-| Review an automatic restart policy | [Auto-restart](../features/auto-restart.md) |
-| Choose a dashboard appearance | [Settings](settings.md) |
-| Find CPU, memory and disk information | [Metrics](metrics.md) |
+<!-- docs:visual-recordings -->
 
 <!-- docs:visual-gallery -->
 

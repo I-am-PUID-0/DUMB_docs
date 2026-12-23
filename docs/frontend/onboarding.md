@@ -158,7 +158,9 @@ Enable embedded UIs when offered to use proxied service tabs, split view, and di
 
 Review selected services, dependencies, credentials, instance paths, and custom options before applying. Confirmation can install, configure, and start services.
 
-<!-- docs:visual scenario=onboarding-review type=image -->
+The recording follows one example from service selection to review. It stops before **Start services**. Your choices determine which steps appear.
+
+<!-- docs:visual scenario=onboarding-review type=video -->
 
 <!-- dev:start -->
 **The apps you chose** lists your selected apps and what each one does. Open **Supporting services DUMB will manage** to distinguish required dependencies from optional companions. **Apps you already run elsewhere** are connection targets; DUMB does not install them.

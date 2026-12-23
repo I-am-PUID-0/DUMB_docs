@@ -164,6 +164,11 @@ export async function runScenario({ page, scenario, theme, ui, fixture, prerequi
       if (!fixture.state.calls.some(call => call.method === 'GET' && call.path === '/api/config/service-policies')) {
         throw new CaptureBlocked('The real service-policy panel did not load its read-only API')
       }
+      ui.chapter(page, 'Find the Sonarr instance')
+      const search = panel.getByRole('searchbox', { name: 'Search services or instances' })
+      await ui.focusControl(page, search)
+      await search.pressSequentially('Sonarr', { delay: 150 })
+      await rows.nth(1).waitFor({ state: 'detached' })
       ui.chapter(page, 'Review the Sonarr instance policy without saving changes')
       await ui.hoverClick(page, panel.getByRole('button', { name: 'Edit policies for Sonarr', exact: true }))
       const editor = panel.locator('[data-testid="service-policy-editor"]')
@@ -205,10 +210,34 @@ export async function runScenario({ page, scenario, theme, ui, fixture, prerequi
       await page.getByRole('heading', { name: 'Service Dashboard', exact: true }).waitFor()
       await page.locator('div[data-service-name="Sonarr"]').first().waitFor()
       return
+    case 'dashboard-expanded': {
+      const health = page.getByRole('region', { name: 'Stack health' })
+      await page.locator('[data-density="compact"] [data-service-name="Sonarr"]').waitFor()
+      ui.chapter(page, 'Expand service cards')
+      await ui.hoverClick(page, health.getByRole('button', { name: 'Expand cards', exact: true }), { after: 3200 })
+      await health.getByRole('button', { name: 'Compact cards', pressed: true }).waitFor()
+      const card = page.locator('[data-density="expanded"] [data-service-name="Sonarr"]')
+      await card.getByText(/^Port\s*8989$/).waitFor()
+      ui.chapter(page, 'Inspect the expanded Sonarr card')
+      await card.evaluate(element => element.scrollIntoView({ block: 'center', behavior: 'smooth' }))
+      return
+    }
     case 'live-service-map': {
       const map = page.getByRole('region', { name: 'Interactive map of all DUMB services' })
-      await map.getByRole('button', { name: /^Sonarr:/ }).click()
-      await map.locator('path.dependency-edge.edge-selected').filter({ hasText: 'InfiniDysk → Sonarr' }).first().waitFor()
+      const views = page.getByRole('group', { name: 'Map view', exact: true })
+      const edge = map.locator('path.dependency-edge.edge-selected').filter({ hasText: 'InfiniDysk → Sonarr' }).first()
+      const sonarr = map.getByRole('button', { name: /^Sonarr:/ })
+      await sonarr.waitFor()
+      ui.chapter(page, 'Trace Sonarr on the live map')
+      await ui.hoverClick(page, sonarr)
+      await edge.waitFor()
+      await page.getByLabel('Selected service details').getByRole('heading', { name: 'Sonarr', exact: true }).waitFor()
+      ui.chapter(page, 'Inspect dependency paths')
+      await ui.hoverClick(page, views.getByRole('button', { name: 'Dependency paths' }), { after: 4000 })
+      await page.getByRole('region', { name: 'Service connections' }).getByRole('button', { name: /InfiniDysk → Sonarr/ }).waitFor()
+      ui.chapter(page, 'Return to the live topology')
+      await ui.hoverClick(page, views.getByRole('button', { name: 'Live topology' }))
+      await edge.waitFor()
       return
     }
     case 'realtime-logs':
@@ -250,10 +279,14 @@ export async function runScenario({ page, scenario, theme, ui, fixture, prerequi
       await filter.pressSequentially('Example Series', { delay: 100 })
       await delay(1200)
       const levels = page.locator('select').filter({ has: page.locator('option[value="WARNING"]') }).first()
+      ui.chapter(page, 'Isolate a warning')
       await ui.focusControl(page, levels)
       await levels.selectOption('WARNING')
-      await delay(1800)
+      await page.getByText('Example Series: waiting for the download client connection', { exact: false }).first().waitFor()
+      await page.getByText('Example Series S01E01 imported successfully', { exact: false }).first().waitFor({ state: 'hidden' })
+      await delay(3600)
       await levels.selectOption('')
+      await page.getByText('Example Series S01E01 imported successfully', { exact: false }).first().waitFor()
       const refresh = page.locator('select').filter({ has: page.locator('option[value="5000"]') }).first()
       ui.chapter(page, 'Pause automatic refresh')
       await ui.focusControl(page, refresh)
@@ -278,6 +311,7 @@ export async function runScenario({ page, scenario, theme, ui, fixture, prerequi
       await ui.serviceTool(page, 'Dependencies')
       await page.getByText('Startup order:', { exact: true }).waitFor()
       await ui.focusControl(page, page.getByText('Startup order:', { exact: true }), 2200)
+      ui.chapter(page, 'Show the dependency flow')
       await ui.hoverClick(page, page.getByRole('button', { name: 'Flow', exact: true }))
       await page.getByTitle('Close Dependency graph panel.', { exact: true }).locator('..').locator('svg').first().waitFor()
       return
@@ -325,6 +359,7 @@ export async function runScenario({ page, scenario, theme, ui, fixture, prerequi
     case 'embedded-sonarr': {
       if (!prerequisites.sonarr) throw new CaptureBlocked('Actual isolated Sonarr application was not supplied; no replacement screen will be used')
       await ui.serviceReady(page)
+      ui.chapter(page, 'Open Sonarr inside DUMB')
       await ui.hoverClick(page, page.getByText('Embedded UI', { exact: true }).first())
       const iframe = page.frameLocator('iframe').first()
       await iframe.getByText('Series', { exact: true }).first().waitFor()

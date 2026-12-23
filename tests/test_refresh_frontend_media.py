@@ -651,6 +651,29 @@ class MediaRefreshTests(unittest.TestCase):
         with self.assertRaisesRegex(media.SyncError, "both planned"):
             media.verify_package(self.root, plan, directory, showcase=True)
 
+    def test_showcase_alternates_follow_source_support_not_the_supplied_manifest(self):
+        _, plan = self.plan()
+        spec = self.tools / "showcase-scenes.json"
+        scenes = media.load(spec)
+        scenes["scenes"][0].update(
+            scenario="live-service-map", when_unavailable={"scenario": "dashboard"}
+        )
+        media.dump(spec, scenes)
+        plan["scenarios"] = ["dashboard", "live-service-map"]
+        self.package(plan, self.root / "frontend")
+        _, manifest = self.package(plan, self.root / "example", showcase=True)
+        manifest["scenes"] = media.showcase_scenes(scenes["scenes"], plan)
+        self.assertEqual(manifest["scenes"][0], {"id": "0", "duration_seconds": 4, "scenario": "dashboard"})
+        media.verify_showcase(self.root, plan, manifest)
+        plan["required_scenarios"] = ["dashboard", "live-service-map"]
+        with self.assertRaisesRegex(media.SyncError, "scene plan"):
+            media.verify_showcase(self.root, plan, manifest)
+        manifest["scenes"][0]["scenario"] = "live-service-map"
+        media.verify_showcase(self.root, plan, manifest)
+        plan["required_scenarios"] = []
+        with self.assertRaisesRegex(media.SyncError, "alternate scene"):
+            media.verify_showcase(self.root, plan, manifest)
+
     def test_showcase_wrong_frame_duration_or_scene_plan_is_refused(self):
         _, plan = self.plan()
         channel = self.root / "artifacts/release"

@@ -863,6 +863,23 @@ def verify_package(root: Path, plan: dict, directory: Path, showcase=False) -> d
     return manifest
 
 
+def showcase_scenes(scenes: list[dict], plan: dict) -> list[dict]:
+    """Resolve from the trusted source plan, independently of the rendered clips."""
+    result = []
+    for entry in scenes:
+        scene = entry.copy()
+        alternate = scene.pop("when_unavailable", None)
+        if alternate is not None and scene["scenario"] not in plan["required_scenarios"]:
+            if (
+                scene["scenario"] not in plan["scenarios"]
+                or alternate["scenario"] not in plan["required_scenarios"]
+            ):
+                raise SyncError("Showcase has no supported alternate scene.")
+            scene = {**alternate, "id": scene["id"], "duration_seconds": scene["duration_seconds"]}
+        result.append(scene)
+    return result
+
+
 def verify_showcase(root: Path, plan: dict, manifest: dict) -> None:
     scene_path = root / TOOLS / "showcase-scenes.json"
     scenes = load(scene_path)
@@ -876,7 +893,7 @@ def verify_showcase(root: Path, plan: dict, manifest: dict) -> None:
         not isinstance(duration, (int, float))
         or not 20 <= duration <= 30
         or manifest.get("duration_seconds") != duration
-        or manifest.get("scenes") != scenes.get("scenes")
+        or manifest.get("scenes") != showcase_scenes(scenes["scenes"], plan)
         or manifest.get("showcase_plan_sha256") != digest(scene_path.read_bytes())
     ):
         raise SyncError(

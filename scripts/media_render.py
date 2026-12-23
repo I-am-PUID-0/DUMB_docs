@@ -17,7 +17,7 @@ if __package__:
 else:
     from refresh_frontend_media import validate_channel
 
-MARKER = re.compile(r"<!-- docs:(showcase|visual-gallery|visual\s+scenario=([a-z][a-z0-9-]*)\s+type=(image|video)) -->")
+MARKER = re.compile(r"<!-- docs:(showcase|visual-gallery|visual-recordings|visual\s+scenario=([a-z][a-z0-9-]*)\s+type=(image|video)) -->")
 URL_PREFIX = "dumb-docs-media:"
 URL_ATTRIBUTE = re.compile(r'(\b(?:href|src|srcset|poster|data-(?:light|dark)-(?:video|poster))=")([^"]+)(")')
 
@@ -25,6 +25,7 @@ URL_ATTRIBUTE = re.compile(r'(\b(?:href|src|srcset|poster|data-(?:light|dark)-(?
 # editorial changes do not invalidate the immutable screenshot packages.
 PANEL_DESCRIPTIONS = {
     "dashboard": "See which services are running and open the app you need.",
+    "dashboard-expanded": "Expand the cards to check versions, ports and restart settings without opening each app.",
     "live-service-map": "Select a service to trace the connections it depends on.",
     "service-controls": "Check a service's status and find its start, stop and restart controls.",
     "service-logs": "Filter a service's messages and pause refresh to read them at your own pace.",
@@ -45,7 +46,7 @@ PANEL_DESCRIPTIONS = {
     "settings-embedded-uis": "Choose whether supported apps open inside DUMB.",
     "settings-authentication": "Manage sign-in and local accounts for your installation.",
     "settings-auth-provider": "Choose local sign-in, an identity provider, or both.",
-    "settings-notifications": "Choose where alerts go and which events you want to receive.",
+    "settings-notifications": "Manage the notices and alerts you receive from DUMB.",
     "settings-backups": "Review your backup and restore options.",
     "settings-service-policies": "Review update, automatic-restart and logging policies for each service or instance.",
     "settings-advanced": "Enable Geek Mode to show additional service information and diagnostics.",
@@ -67,7 +68,7 @@ PANEL_DESCRIPTIONS = {
     "settings-contributors": "Meet the people who contribute to DUMB and its frontend.",
     "api-configuration": "Review the DUMB API's settings and find its temporary debug logging controls.",
     "onboarding-progress": "Follow the progress messages while your selected services start.",
-    "onboarding-result": "See the confirmation shown when guided setup finishes.",
+    "onboarding-result": "Check whether any connections still need your input after startup.",
     "onboarding-error": "Read the problem reported during setup before reviewing your settings.",
     "ai-provider-openai": "Choose an OpenAI model and add its API key for AI Assist.",
     "ai-provider-gemini": "Choose a Gemini model and add its API key for AI Assist.",
@@ -84,7 +85,7 @@ PANEL_TITLES = {
     "settings-advanced": "Advanced settings",
     "onboarding-provider": "Provider credentials",
     "onboarding-progress": "Setup progress",
-    "onboarding-result": "Setup complete",
+    "onboarding-result": "After startup",
     "onboarding-error": "Setup needs attention",
     "infinidysk-v2-install": "Install InfiniDysk 2",
     "infinidysk-namespace-migration": "Move from NzbDAV to InfiniDysk",
@@ -228,6 +229,17 @@ class MediaRenderer:
                 urls["showcase"].setdefault(row["theme"], {})[role] = asset("showcase", row)
             else:
                 urls["showcase"][role] = asset("showcase", row)
+        # Use the resolved scenes, not a second list of features or hard-coded
+        # timestamps. A release may demonstrate different controls than dev.
+        catalog["chapters"] = []
+        start = 0
+        for scene in self.media["showcase"].get("scenes", []):
+            catalog["chapters"].append({
+                "start": start,
+                "label": scene["label"],
+                "example": link("frontend/") + "#ui-" + scene["scenario"],
+            })
+            start += scene["duration_seconds"]
         return catalog, urls
 
     def render(self, text: str, relative: Path, *, for_build: bool = False) -> str:
@@ -240,6 +252,8 @@ class MediaRenderer:
                 return str(self.template.render_showcase(catalog, urls))
             if match[1] == "visual-gallery":
                 return str(self.template.render_gallery(catalog, urls))
+            if match[1] == "visual-recordings":
+                return str(self.template.render_recordings(catalog, urls))
             identifier, kind = match[2], match[3]
             panel = next((row for row in catalog["panels"] if row["id"] == identifier), None)
             if panel is None:
@@ -252,19 +266,7 @@ class MediaRenderer:
                 )
             if kind == "image":
                 return str(self.template.render_panel(panel, urls, catalog))
-            videos = urls["videos"][identifier]
-            screens = urls["screens"][identifier]
-            title = escape(panel["description"], quote=True)
-            return (
-                '<figure class="docs-frontend-demo"><video class="docs-frontend-video" controls playsinline preload="none" '
-                f'poster="{escape(screens["light"])}" data-ui-video data-light-video="{escape(videos["light"])}" '
-                f'data-dark-video="{escape(videos["dark"])}" data-light-poster="{escape(screens["light"])}" '
-                f'data-dark-poster="{escape(screens["dark"])}" aria-label="{title}">'
-                f'<source src="{escape(videos["light"])}" type="video/webm">'
-                f'<p><a href="{escape(videos["light"])}">Open the demonstration</a>.</p></video>'
-                f'<figcaption class="docs-visual-caption">{escape(panel["description"])} '
-                f'DUMB {escape(self.plan["backend"]["version"])} · Frontend {escape(self.plan["frontend"]["version"])} · Example data.</figcaption></figure>'
-            )
+            return str(self.template.render_video(panel, urls, catalog))
 
         result = MARKER.sub(lambda match: protect_urls(replace(match)) if for_build else replace(match), text)
         if "<!-- docs:showcase -->" in text:
@@ -273,7 +275,7 @@ class MediaRenderer:
             meta = yaml.safe_load(header)
             base = self.media["showcase_path"].parent.relative_to(self.root / "docs").as_posix()
             meta["overview_video"] = {
-                "name": "Inside DUMB", "description": "A short preview of DUMB's actual interface: dashboard, onboarding, service tools, settings and metrics, with example data.",
+                "name": "Inside DUMB", "description": "Follow Sonarr from the DUMB dashboard to its dependencies, embedded interface, logs, updates and recovery settings using example data.",
                 "content": base + "/light/hero.mp4", "thumbnail": base + "/light/poster.webp",
                 "duration": f'PT{self.media["showcase"]["duration_seconds"]}S',
                 "upload_date": self.media["showcase"]["captured_at"],

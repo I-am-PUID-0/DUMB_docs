@@ -88,7 +88,7 @@ const servicePolicyDefinitions = [
   {"name":"Riven Backend","key":"riven_backend"},
   {"name":"Riven Frontend","key":"riven_frontend"},
   {"name":"Radarr","key":"radarr","instance":"Default","level":null},
-  {"name":"Sonarr","key":"sonarr","instance":"Default","level":null},
+  {"name":"Sonarr","key":"sonarr","instance":"Default","level":null,"enabled":true},
   {"name":"Whisparr","key":"whisparr","instance":"Default","level":null},
   {"name":"Zilean","key":"zilean"},
   {"name":"Zurg w/ RealDebrid","key":"zurg","instance":"RealDebrid"},
@@ -110,7 +110,7 @@ export function servicePolicyExampleSnapshot(plan = {}) {
     const logging = { log_level: definition.level !== null, suppress_logging: definition.suppress !== null }
     const policies = { auto_restart: { enabled: false, configured: false, overrides: {},
       effective: { ...structuredClone(values), ...(definition.grace ? { grace_period_seconds: definition.grace } : {}) } } }
-    if (updates) policies.auto_update = { enabled: false, mode: 'install', interval_hours: 24, start_time: '04:00' }
+    if (updates) policies.auto_update = { enabled: false, mode: definition.key === 'sonarr' ? 'check_only' : 'install', interval_hours: 24, start_time: '04:00' }
     if (logging.log_level || logging.suppress_logging) policies.logging = {
       ...(logging.log_level ? { log_level: 'INFO' } : {}),
       ...(logging.suppress_logging ? { suppress_logging: false } : {}),

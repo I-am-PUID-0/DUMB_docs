@@ -7,6 +7,8 @@ import { runInNewContext } from 'node:vm'
 import { canonicalPlanHash, catalogHash, datasetHash, validatePlan, unavailableReason, settingsSourceHasSection, scenarioById, sha256 } from './capture-catalog.mjs'
 import { createFixture, FIXED_TIME, servicePolicyExampleSnapshot, fulfillCaptureStartupReadiness, nativeSignInExampleMetadata } from './fixture.mjs'
 import { utilityScenarios } from './utility-scenarios.mjs'
+import { resolveScenes } from './showcase-plan.mjs'
+import showcase from './showcase-scenes.json' with { type: 'json' }
 
 const identity = version => ({ repository: 'https://github.com/example/project', ref: 'dev', version, commit: 'a'.repeat(40) })
 const planFor = changes => {
@@ -31,6 +33,7 @@ const post = (fixture, pathname, body) => fetch(fixture.origin + pathname, {
 
 test('service policy capture is source and exact protocol gated with literal section coverage', () => {
   const scenario = scenarioById.get('settings-service-policies')
+  assert.deepEqual(scenario.kinds, ['image', 'video'])
   assert.equal(scenario.route, '/settings#service-policies')
   assert.equal(scenario.settings_section, 'service-policies')
   assert.deepEqual(scenario.required_capabilities, ['service_policies'])
@@ -102,6 +105,19 @@ test('policy fixture is read-only through both proxy aliases and requires source
     }
     assert.deepEqual(unsupported.state.exampleOperations, [])
   }
+})
+
+test('the tour follows the same enabled Sonarr instance from dashboard to policies', async t => {
+  const capabilities = { service_policies: true, service_policies_protocol: 1 }
+  const fixture = await open(t, { plan: planFor({ capabilities }) })
+  const inventory = await fetch(fixture.origin + '/api/process/processes').then(response => response.json())
+  const policies = await fetch(fixture.origin + '/api/config/service-policies').then(response => response.json())
+  const sonarr = inventory.processes.find(row => row.process_name === 'Sonarr')
+  const policy = policies.services.find(row => row.process_name === 'Sonarr')
+  assert.equal(sonarr.enabled, true)
+  assert.equal(policy.enabled, sonarr.enabled)
+  assert.equal(policy.policies.auto_update.mode, sonarr.config.auto_update_mode)
+  assert.equal(policy.constraints.update_effect, 'reschedule')
 })
 
 test('notice preference reads expose empty caller-scoped state through both proxy paths without accepting writes', async t => {
@@ -833,7 +849,11 @@ test('native proxy removes a repeated Sonarr UrlBase and refuses application wri
 })
 
 test('live map and settings captures are gated on the actual frontend surface', () => {
+  const expanded = scenarioById.get('dashboard-expanded')
+  assert.deepEqual(expanded.required_frontend_files, ['components/StackOverview.vue'])
+  assert.deepEqual(expanded.kinds, ['image', 'video'])
   const map = scenarioById.get('live-service-map')
+  assert.deepEqual(map.kinds, ['image', 'video'])
   assert.equal(map.route, '/process-map')
   assert.deepEqual(map.required_frontend_files, ['pages/process-map.vue'])
   for (const id of ['dashboard', 'service-artwork']) {
@@ -844,4 +864,31 @@ test('live map and settings captures are gated on the actual frontend surface', 
     assert.equal(settingsSourceHasSection('<SettingsSection section-id="' + id + '" />', id), true)
     assert.equal(settingsSourceHasSection('<SettingsSection section-id="about" />', id), false)
   }
+})
+
+test('the tour uses real clips in both themes and alternates only for absent features', () => {
+  const absent = new Set(['dashboard-expanded', 'live-service-map', 'settings-service-policies'])
+  const coverage = [...scenarioById.keys()].flatMap(id => ['dark', 'light'].map(theme =>
+    ({ id, theme, status: 'captured', required: true })))
+  const development = resolveScenes(showcase.scenes, coverage)
+  assert.deepEqual(development.map(row => row.scenario), [
+    'dashboard-expanded', 'live-service-map', 'embedded-sonarr', 'service-logs', 'updates', 'settings-service-policies',
+  ])
+  assert.ok(development.every(row => row.kind === 'video'))
+  const older = coverage.map(row => absent.has(row.id)
+    ? { ...row, status: 'skipped', required: false, availability: 'unavailable' } : row)
+  const release = resolveScenes(showcase.scenes, older)
+  assert.deepEqual(release.map(row => row.scenario), [
+    'dashboard', 'dependencies', 'embedded-sonarr', 'service-logs', 'updates', 'auto-restart',
+  ])
+  for (const scenes of [development, release]) {
+    assert.equal(scenes.reduce((seconds, row) => seconds + row.duration_seconds, 0), showcase.duration_seconds)
+    for (const scene of scenes) assert.ok(scenarioById.get(scene.scenario).kinds.includes(scene.kind))
+  }
+  for (const invalid of [
+    coverage.filter(row => row.id !== 'live-service-map'),
+    coverage.map(row => row.id === 'live-service-map' ? { ...row, status: 'blocked' } : row),
+    older.map(row => row.id === 'live-service-map' && row.theme === 'dark' ? { ...row, status: 'captured' } : row),
+    older.filter(row => row.id !== 'dependencies'),
+  ]) assert.throws(() => resolveScenes(showcase.scenes, invalid), /showcase/i)
 })

@@ -53,6 +53,8 @@ one overview of update, automatic-restart and logging policies for services and 
 ## Dashboard
 
 Use **Show stack health** and **Show service map** independently. Hiding the map removes both navigation links and stops the map from loading connections. It does not turn off service health checks. Choose **Compact** or **Expanded** service cards and **Graph** or **List** as the default map view. The dashboard card shortcut also changes the saved layout. These choices apply to this browser. [Minimal mode](dashboard.md#minimal-mode) temporarily shows a list instead of the graph without replacing the saved default.
+
+<!-- docs:visual scenario=settings-dashboard type=image -->
 <!-- dev:end -->
 
 ## Appearance
@@ -78,10 +80,6 @@ If shared appearance is unavailable, theme changes stay in this browser.
 
 The About section shows the installed API, frontend, and service versions. Select an **Update available** badge to open the **DUMB Updates** dialog. Where GitHub history includes the installed release, it also shows how many releases the component is behind. Moving development builds show **Dev build** instead of an invented release count.
 
-<!-- dev:start -->
-Open **Settings → About & support → Service artwork and licenses**, or search Settings for **icon attribution**. Select **Artwork sources and notices** for individual icon sources and credits. Services without a bundled logo use a generic symbol.
-<!-- dev:end -->
-
 For enabled services with a support link, select **Sponsor** to open the project’s sponsorship or donation page.
 
 Dismissing a banner does not remove the backend's update result from About.
@@ -93,6 +91,14 @@ Ordinary stable notices are suppressed when the installed version is equal to or
 <!-- dev:end -->
 
 <!-- docs:visual scenario=settings-about type=image -->
+
+<!-- dev:start -->
+### Service artwork and licenses
+
+Open **Settings → About & support → Service artwork and licenses**, or search Settings for **icon attribution**. Select **Artwork sources and notices** for individual icon sources and credits. Services without a bundled logo use a generic symbol.
+
+<!-- docs:visual scenario=settings-service-artwork type=image -->
+<!-- dev:end -->
 
 ### Launch Onboarding
 
@@ -212,6 +218,8 @@ Use **Settings → Services & setup → Service Policies** to review configured 
 without opening each service page. The list includes disabled services and
 individual instances; saving a disabled service's policy does not enable or start it.
 
+<!-- docs:visual scenario=settings-service-policies type=video -->
+
 1. Search for a service or instance and select its name.
 2. Under **Automatic updates**, choose **Notify only** or **Install updates**,
    the check interval, and the daily start time where supported. The time uses
@@ -243,7 +251,6 @@ cannot be confirmed, retry loading instead of assuming a policy was saved.
 For individual operations, use [Auto-update](../features/auto-update.md) and
 [Auto-restart](../features/auto-restart.md).
 
-<!-- docs:visual scenario=settings-service-policies type=image -->
 <!-- dev:end -->
 
 ## Advanced

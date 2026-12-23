@@ -95,6 +95,19 @@ and both themes, required still/clip kinds, source identities, file signatures,
 sizes and hashes. Missing controls, unexpected requests, partial local captures,
 changed source commits, or a changed documentation head stop the PR update.
 The homepage showcase is regenerated from the same accepted screen package.
+Each beat in the [tour](showcase-scenes.json) points to a recorded chapter or
+still. For example, a frontend with the live map shows Sonarr's dependency
+paths; an older one uses the service's **Flow** view. A `when_unavailable`
+alternative is allowed only when the source checks exclude the primary screen
+in both themes. A missing recording, failed selector or missing chapter still
+blocks the refresh. The verifier resolves the expected scenes independently
+from the capture plan. Chapter times, full-example links, captions and the
+transcript follow the selected scenes.
+
+When adding a recording, place its screen in a gallery group and give it
+reader-facing copy. The gallery and `<!-- docs:visual-recordings -->` index
+pick up supported clips from the channel package. Use a video marker in the
+task guide; its player also links to the matching full-size screenshot.
 
 Capture tooling, catalog, example dataset and native-application pins are
 fingerprinted. Changes to them trigger captures even when application commits

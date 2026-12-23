@@ -135,8 +135,9 @@ async function contextFor(origin, video = false, theme = 'dark', authenticated =
           Object.assign(highlight.style, { display: 'block', left: box.x - 4 + 'px', top: box.y - 4 + 'px', width: box.width + 8 + 'px', height: box.height + 8 + 'px' })
         }
         globalThis.__docsCapturePointerHidden = hidden => {
-          pointer.style.visibility = hidden ? 'hidden' : 'visible'
-          highlight.style.visibility = hidden ? 'hidden' : 'visible'
+          // Hide the entire cue, including descendants with their own visibility rules.
+          pointer.style.opacity = hidden ? '0' : '1'
+          highlight.style.opacity = hidden ? '0' : '1'
         }
       }
       if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount, { once: true })

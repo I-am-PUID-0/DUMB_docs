@@ -16,6 +16,7 @@ from urllib.parse import urljoin, urlsplit
 import yaml
 
 from scripts import media_render
+from scripts.build_docs import filter_content
 from scripts.refresh_frontend_media import SyncError
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -66,6 +67,12 @@ class MediaRendererTests(unittest.TestCase):
                 "description": "Choose Logs and inspect the example messages.",
                 "features": ["frontend/service-pages"],
                 "kinds": ["image", "video"],
+            },
+            {
+                "id": "service-controls",
+                "description": "Inspect one service.",
+                "features": ["frontend/service-pages"],
+                "kinds": ["image"],
             },
             {
                 "id": "settings-backups",
@@ -360,6 +367,74 @@ class MediaRendererTests(unittest.TestCase):
         self.assertNotIn("<script", rendered)
         self.assertNotIn("<!-- docs:", rendered)
 
+    def test_gallery_indexes_only_playable_clips_and_keeps_a_still_for_each(self):
+        for channel in ("release", "dev"):
+            with self.subTest(channel=channel):
+                renderer = self.renderer(channel)
+                index, gallery = renderer.render(
+                    "<!-- docs:visual-recordings -->\n---\n<!-- docs:visual-gallery -->",
+                    Path("frontend/index.md"),
+                ).split("\n---\n")
+                self.assertEqual(
+                    [attrs["href"] for tag, attrs in HTML(index).elements if tag == "a"],
+                    ["#ui-service-logs"],
+                )
+                elements = HTML(gallery).elements
+                videos = [attrs for tag, attrs in elements if tag == "video"]
+                self.assertEqual(len(videos), 1)
+                video = videos[0]
+                self.assertIn("controls", video)
+                self.assertIn("playsinline", video)
+                self.assertIn("data-ui-video", video)
+                self.assertEqual(video["preload"], "none")
+                self.assertNotIn("autoplay", video)
+                self.assertEqual(video["poster"], video["data-light-poster"])
+                for theme in ("dark", "light"):
+                    suffix = f"/channels/{channel}/immutable-pair/{theme}/service-logs"
+                    self.assertTrue(video[f"data-{theme}-video"].endswith(suffix + ".webm"))
+                    self.assertTrue(video[f"data-{theme}-poster"].endswith(suffix + ".webp"))
+                self.assertTrue(any(
+                    tag == "source" and attrs.get("src") == video["data-light-video"]
+                    for tag, attrs in elements
+                ))
+                self.assertTrue(any(
+                    tag == "a" and "data-showcase-zoom" in attrs and attrs["href"] == video["poster"]
+                    for tag, attrs in elements
+                ))
+                self.assertFalse(any(
+                    tag == "img" and attrs["src"] == video["poster"] for tag, attrs in elements
+                ))
+                self.assertIn('id="ui-service-logs"', gallery)
+
+    def test_current_gallery_groups_all_screens_and_guides_match_recorded_tasks(self):
+        self.catalog = json.loads(
+            (ROOT / "scripts/frontend-visuals/capture-catalog.json").read_text()
+        )["scenarios"]
+        renderer = self.renderer("dev")
+        renderer.catalog["scenarios"] = self.catalog
+        page = Path("frontend/index.md")
+        gallery = renderer.render(filter_content((ROOT / "docs" / page).read_text(), True), page)
+        self.assertNotIn("<!-- docs:", gallery)
+        self.assertNotIn('id="ui-group-other"', gallery)
+        self.assertLess(gallery.index('id="ui-dashboard"'), gallery.index('id="ui-live-service-map"'))
+        self.assertLess(gallery.index('id="ui-live-service-map"'), gallery.index('id="ui-disabled-services"'))
+        for entry in self.catalog:
+            if "video" in entry["kinds"]:
+                self.assertIn(f'href="#ui-{entry["id"]}"', gallery)
+                self.assertEqual(gallery.count(f'id="ui-{entry["id"]}"'), 1)
+        for guide, scenario, dev_only in (
+            ("dashboard", "live-service-map", True),
+            ("dashboard", "dashboard-expanded", True),
+            ("settings", "settings-service-policies", True),
+            ("onboarding", "onboarding-review", False),
+            ("service-pages", "embedded-sonarr", False),
+        ):
+            with self.subTest(scenario=scenario):
+                source = (ROOT / f"docs/frontend/{guide}.md").read_text()
+                marker = f"<!-- docs:visual scenario={scenario} type=video -->"
+                self.assertIn(marker, filter_content(source, True))
+                self.assertEqual(marker in filter_content(source, False), not dev_only)
+
     def test_unavailable_feature_slot_explains_versions_without_fabricated_image(self):
         rendered = self.renderer().render(
             "<!-- docs:visual scenario=settings-backups type=image -->",
@@ -389,6 +464,27 @@ class MediaRendererTests(unittest.TestCase):
         self.assertEqual(video["preload"], "none")
         self.assertNotIn("autoplay", video)
         self.assertIn("poster", video)
+
+    def test_showcase_chapter_controls_and_examples_follow_resolved_channel_scenes(self):
+        source = "---\ntitle: Home\n---\n<!-- docs:showcase -->"
+        for channel, scenario in (("release", "service-controls"), ("dev", "service-logs")):
+            with self.subTest(channel=channel):
+                media = self.media(channel)
+                media["showcase"]["scenes"] = [
+                    {"scenario": "dashboard", "duration_seconds": 4.5, "label": "Check the stack"},
+                    {"scenario": scenario, "duration_seconds": 5, "label": "Inspect Sonarr"},
+                ]
+                rendered = self.renderer(channel, media).render(source, Path("index.md"))
+                elements = HTML(rendered).elements
+                jumps = [attrs for tag, attrs in elements if "data-showcase-seek" in attrs]
+                self.assertEqual([item["data-showcase-seek"] for item in jumps], ["0", "4.5"])
+                for item in jumps:
+                    self.assertIn("hidden", item)
+                    self.assertEqual(item["aria-controls"], "dumb-showcase")
+                self.assertEqual(
+                    [attrs["href"] for tag, attrs in elements if tag == "a" and "#ui-" in attrs["href"]],
+                    ["frontend/#ui-dashboard", f"frontend/#ui-{scenario}", "frontend/#ui-examples"],
+                )
 
     def test_showcase_updates_seo_from_actual_media_identity_and_capture_date(self):
         source = "---\ntitle: Home\ndescription: Existing SEO description\n---\n# DUMB\n\n<!-- docs:showcase -->"
@@ -442,6 +538,10 @@ class MediaRendererTests(unittest.TestCase):
                 docs = project / "docs"
                 docs.mkdir(parents=True)
                 media = self.media(channel)
+                media["showcase"]["scenes"] = [
+                    {"scenario": "dashboard", "duration_seconds": 4.5, "label": "Check the stack"},
+                    {"scenario": "service-logs", "duration_seconds": 5, "label": "Inspect Sonarr"},
+                ]
                 renderer = self.renderer(channel, media)
                 for kind in ("package", "showcase"):
                     asset_base = media[kind + "_path"].parent.relative_to(
@@ -473,7 +573,8 @@ class MediaRendererTests(unittest.TestCase):
                         f"![Authored diagram]({authored_prefix}assets/authored.svg)\n\n"
                         "<!-- docs:visual scenario=dashboard type=image -->\n\n"
                         "<!-- docs:visual scenario=service-logs type=video -->\n\n"
-                        "<!-- docs:showcase -->\n\n"
+                        '<div class="docs-home" markdown>\n\n<!-- docs:showcase -->\n\n</div>\n\n'
+                        "<!-- docs:visual-recordings -->\n\n"
                         "<!-- docs:visual-gallery -->\n"
                     )
                     rendered = renderer.render(source, relative, for_build=True)
@@ -490,6 +591,7 @@ class MediaRendererTests(unittest.TestCase):
                     "site_url": site_url,
                     "docs_dir": "docs",
                     "site_dir": "site",
+                    "markdown_extensions": ["attr_list", "md_in_html"],
                     "theme": {
                         "name": "material",
                         "custom_dir": str(self.root / "overrides"),
@@ -538,6 +640,19 @@ class MediaRendererTests(unittest.TestCase):
                     generated = site / route / "index.html"
                     html = generated.read_text()
                     parsed = HTML(html).elements
+                    self.assertEqual(
+                        [attrs["data-showcase-seek"] for tag, attrs in parsed if "data-showcase-seek" in attrs],
+                        ["0", "4.5"],
+                        "Markdown must not turn indented chapters into code samples",
+                    )
+                    self.assertEqual(
+                        sum(tag == "video" and "data-ui-video" in attrs for tag, attrs in parsed),
+                        2,
+                        "Both guide and gallery players must survive Markdown rendering",
+                    )
+                    self.assertTrue(any(
+                        tag == "a" and attrs.get("href") == "#ui-service-logs" for tag, attrs in parsed
+                    ))
                     current_url = site_url + route
                     canonical = [
                         attrs["href"]

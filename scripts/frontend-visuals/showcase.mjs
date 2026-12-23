@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os'
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
 import { setTimeout as delay } from 'node:timers/promises'
+import { resolveScenes } from './showcase-plan.mjs'
 
 const frame = { width: 1920, height: 1280 }
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex')
@@ -151,12 +152,26 @@ function textArtifacts(plan) {
 function html(plan, theme, frontend) {
   const payload = JSON.stringify(plan).replace(/</g, '\\u003c')
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inside DUMB</title><link rel="icon" href="data:,"><style>
-  *{box-sizing:border-box}html,body{margin:0;width:1920px;height:1280px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;background:${theme === 'dark' ? '#101923' : '#eef3f6'};color:${theme === 'dark' ? '#eff7fb' : '#142c3f'}}header{position:absolute;top:0;left:0;right:0;height:72px;display:flex;align-items:center;padding:0 30px;gap:25px;border-bottom:1px solid ${theme === 'dark' ? '#35505e' : '#cad9e1'}}.brand{font-weight:800;font-size:26px;letter-spacing:1px}.divider{height:25px;width:1px;background:${theme === 'dark' ? '#3e5c6b' : '#b6c9d4'}}#feature{font-size:31px;font-weight:600;letter-spacing:-.4px}.identity{margin-left:auto;font-size:20px;color:${theme === 'dark' ? '#b4cbd7' : '#4e6676'}}main{position:absolute;left:0;top:72px;width:1920px;height:1200px;overflow:hidden;isolation:isolate;background:${theme === 'dark' ? '#111b28' : '#f8fafc'}}main img,main video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 650ms ease;transform-origin:50% 35%;will-change:transform,opacity}.progress{position:absolute;bottom:0;left:0;right:0;height:8px;background:${theme === 'dark' ? '#263d4c' : '#d6e3e9'}}.progress span{display:block;height:100%;width:100%;transform-origin:left;background:${theme === 'dark' ? '#67d6d5' : '#087f8c'}}
-  </style></head><body><header><span class="brand">DUMB</span><span class="divider"></span><span id="feature"></span><span class="identity">${theme === 'dark' ? 'Dark' : 'Light'} · Frontend ${frontend.version} · Example data</span></header><main id="screens"></main><div class="progress"><span id="progress"></span></div><script>
+  *{box-sizing:border-box}
+  html,body{margin:0;width:1920px;height:1280px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;background:${theme === 'dark' ? '#0b1321' : '#eef4fb'};color:${theme === 'dark' ? '#eff7fb' : '#122b49'}}
+  header{height:72px;display:flex;align-items:center;padding:0 30px;gap:26px;border-bottom:1px solid ${theme === 'dark' ? '#304462' : '#ccdcea'}}
+  .steps{display:flex;gap:10px;color:${theme === 'dark' ? '#6be6d9' : '#076c76'};font-size:27px;font-weight:700;font-variant-numeric:tabular-nums}
+  .divider{height:32px;width:2px;background:${theme === 'dark' ? '#3e5c6b' : '#b6c9d4'}}
+  #feature{font-size:37px;font-weight:700;letter-spacing:-.6px}
+  .identity{margin-left:auto;font-size:22px;color:${theme === 'dark' ? '#b4cbd7' : '#4e6676'}}
+  main{position:absolute;left:0;top:72px;width:1920px;height:1200px;overflow:hidden;isolation:isolate}
+  main img,main video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity 180ms ease;transform-origin:50% 35%;will-change:transform,opacity}
+  .progress{position:absolute;bottom:0;left:0;right:0;height:8px;background:${theme === 'dark' ? '#263d4c' : '#d6e3e9'}}
+  .progress span{display:block;height:100%;width:100%;transform-origin:left;transform:scaleX(0);background:linear-gradient(90deg,${theme === 'dark' ? '#50dfcd,#80adff' : '#087f8c,#386ac3'})}
+  </style></head><body><header>
+    <div class="steps"><span id="step"></span> / ${String(plan.scenes.length).padStart(2, '0')}</div>
+    <span class="divider"></span><span id="feature"></span>
+    <span class="identity">DUMB · Frontend ${frontend.version} · Example data</span>
+  </header><main id="screens"></main><div class="progress"><span id="progress"></span></div><script>
   const plan=${payload};const media=new Map();let first=true;
   const event=(element,name)=>new Promise((resolve,reject)=>{const timeout=setTimeout(()=>reject(new Error('Timed out waiting for '+name)),12000);element.addEventListener(name,()=>{clearTimeout(timeout);resolve()},{once:true});element.addEventListener('error',()=>{clearTimeout(timeout);reject(new Error('Actual capture media failed to load'))},{once:true})});
   window.__ready=(async()=>{for(const scene of plan.scenes){const element=document.createElement(scene.kind==='video'?'video':'img');if(scene.kind==='video'){element.muted=true;element.playsInline=true;element.preload='auto';element.playbackRate=1;element.src='/media/'+scene.scenario+'.webm';document.getElementById('screens').append(element);await event(element,'loadeddata');if(Math.abs(element.currentTime-scene.source_start_seconds)>.02){const seeked=event(element,'seeked');element.currentTime=scene.source_start_seconds;await seeked}}else{element.alt=scene.description;element.src='/media/'+scene.scenario+'.webp';document.getElementById('screens').append(element);await element.decode()}media.set(scene.id,element)}await document.fonts.ready;return true})();
-  window.__scene=async(id)=>{await window.__ready;const scene=plan.scenes.find(row=>row.id===id);for(const element of media.values()){element.style.opacity='0';if(element.tagName==='VIDEO')element.pause()}const element=media.get(id);if(first){element.style.transition='none';first=false}element.style.opacity='1';document.getElementById('feature').textContent=scene.label;if(scene.kind==='video'){element.playbackRate=1;await element.play()}else{const transform=value=>'translate3d('+value[0]+'px,'+value[1]+'px,0) scale('+value[2]+')';element.animate([{transform:transform(scene.camera.from)},{transform:transform(scene.camera.to)}],{duration:scene.duration_seconds*1000,easing:'linear',fill:'forwards'})}await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));element.style.transition='opacity 650ms ease';return true};
+  window.__scene=async(id)=>{await window.__ready;const scene=plan.scenes.find(row=>row.id===id);for(const element of media.values()){element.style.opacity='0';if(element.tagName==='VIDEO')element.pause()}const element=media.get(id);if(first){element.style.transition='none';first=false}element.style.opacity='1';document.getElementById('step').textContent=String(plan.scenes.indexOf(scene)+1).padStart(2,'0');document.getElementById('feature').textContent=scene.label;if(scene.kind==='video'){element.playbackRate=1;await element.play()}else{const transform=value=>'translate3d('+value[0]+'px,'+value[1]+'px,0) scale('+value[2]+')';element.animate([{transform:transform(scene.camera.from)},{transform:transform(scene.camera.to)}],{duration:scene.duration_seconds*1000,easing:'linear',fill:'forwards'})}await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));element.style.transition='opacity 180ms ease';return true};
   window.__observed=id=>{const element=media.get(id);return element.tagName==='VIDEO'?{current_time:element.currentTime,playback_rate:element.playbackRate,ended:element.ended}:null};
   window.__progress=value=>document.getElementById('progress').style.transform='scaleX('+value+')';
   </script></body></html>`
@@ -265,6 +280,7 @@ async function main() {
   const builtPackage = JSON.parse((await regularFile(path.join(frontendRoot, '.output/server/package.json'))).toString('utf8'))
   if (frontendPackage.version !== source.frontend.version || builtPackage.version !== source.frontend.version) throw new Error('Isolated source/build versions differ from the verified media package')
   const planBytes = await regularFile(args['--plan']), plan = JSON.parse(planBytes.toString('utf8'))
+  plan.scenes = resolveScenes(plan.scenes, source.coverage)
   validatePlan(plan)
   const themes = args['--theme'] === 'both' ? ['dark', 'light'] : [args['--theme']], media = new Map(), inputRows = []
   for (const theme of themes) {
@@ -315,7 +331,7 @@ async function main() {
   }
   const manifest = {
     schema_version: 2, complete: true, kind: 'product-showcase', channel: source.channel, frontend: source.frontend, backend: source.backend, captured_at: source.captured_at,
-    scope: 'Actual source-pinned frontend screenshots and recorded log/dependency actions with example API data. Action clips play at their captured speed. Minimal image camera motion and transitions; no reconstructed UI, AI imagery, narration or implied live operation.',
+    scope: 'Actual source-pinned frontend with example API data and an isolated Sonarr. Recorded actions play at their captured speed. No reconstructed UI, narration or implied live operation.',
     viewport: frame, duration_seconds: plan.duration_seconds, themes,
     input_package_manifest_sha256: sha256(rawManifest), plan_sha256: source.plan_sha256, showcase_plan_sha256: sha256(planBytes), catalog_sha256: source.catalog_sha256, dataset_sha256: source.dataset_sha256, tooling_sha256: source.tooling_sha256, renderer_sha256: sha256(await fs.readFile(fileURLToPath(import.meta.url))),
     scenes: plan.scenes, inputs: inputRows, recordings, files, errors: [],
