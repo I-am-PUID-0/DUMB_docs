@@ -114,7 +114,7 @@ TOML
   export GIT_DIR GIT_WORK_TREE="$tmp/worktree"
   cd "$GIT_WORK_TREE"
   "$tmp/gitleaks" git --config "$tmp/rules.toml" --gitleaks-ignore-path "$tmp" \
-    --ignore-gitleaks-allow --redact=100 --no-banner --verbose --exit-code 3 \
+    --ignore-gitleaks-allow --redact=100 --no-banner --no-color --log-level error --verbose --exit-code 3 \
     --log-opts="--diff-merges=first-parent $range" . >"$tmp/scan.log" 2>&1 || {
     status=$?
     details "$tmp/scan.log"
@@ -125,6 +125,12 @@ TOML
     fi
     exit "$status"
   }
+  # Gitleaks can return zero after Git cannot read the requested history.
+  # Error-level output on a nominal success is not a clean scan.
+  if [[ -s "$tmp/scan.log" ]]; then
+    echo "History scan logged errors. No clean result is available." >&2
+    exit 2
+  fi
 }
 
 if [[ ${GITHUB_EVENT_NAME:-} == pull_request || -n ${BASE_SHA:-}${HEAD_SHA:-} ]]; then
@@ -137,6 +143,8 @@ if [[ ${GITHUB_EVENT_NAME:-} == pull_request || -n ${BASE_SHA:-}${HEAD_SHA:-} ]]
       exit 2
     }
     BASE_SHA=$(git rev-parse HEAD^1)
+    # Include the verified synthetic merge as well as every proposed commit.
+    HEAD_SHA=$(git rev-parse --verify HEAD)
   fi
   git cat-file -e "$BASE_SHA^{commit}"
   git cat-file -e "$HEAD_SHA^{commit}"
