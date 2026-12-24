@@ -101,10 +101,15 @@ containers against the same configuration or data directories. The diagnostic
 image uses a snapshot of an already published DUMB image and adds a local
 command, not a new port, dashboard or remote telemetry service.
 
-With the test container named `dumb-test`, run:
+The sampler needs no published ports. Omit the normal stack’s port mappings,
+or choose an unused host port if you need the test dashboard (for example,
+`127.0.0.1:13005:3005` instead of `3005:3005`).
+
+With the test container named `dumb-test`, run the following. Omit `sudo` if
+your account can already run Docker commands directly.
 
 ```bash
-docker exec dumb-test dumb-snapshot --samples 6 --interval 5
+sudo docker exec dumb-test dumb-snapshot --samples 6 --interval 5
 ```
 
 Each line shows startup phase, expected service and startup failure counts,
