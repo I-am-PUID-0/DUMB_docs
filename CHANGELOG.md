@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.14](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.13...1.27.14) (2026-12-24)
+
+
+### 🐛 Bug Fixes
+
+* **ci:** require proof of Git history scan completion ([#368](https://github.com/I-am-PUID-0/DUMB_docs/issues/368)) ([5973257](https://github.com/I-am-PUID-0/DUMB_docs/commit/5973257368a6b6b0a49851f976de938d416d2443))
+
 ## [1.27.13](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.12...1.27.13) (2026-12-24)
 
 
