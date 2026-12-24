@@ -180,6 +180,21 @@ checks remain in that view. Choose **All tasks** to include completed work, or
 **Checked or confirmed** to review checked tasks and manual confirmations.
 Manual confirmation remains distinct from a passed connection check.
 
+On supporting development builds, the saved checklist compares its recorded
+managed services and instances with the current inventory. Missing or disabled
+services, or an inventory that cannot be compared, leave the saved results
+historical. Use **Retry comparison** to refresh the inventory. If it has changed,
+**Review current setup** opens the arrangement review for a fresh plan; it does
+not delete the old run or automatically start services.
+
+A matching inventory does not verify connections. Deliberately opening the
+checklist or walkthrough permits one automatic, read-only task recheck per
+saved run when inventory matches; merely displaying the collapsed dashboard panel does not trigger it. Task
+statuses change only in response to that backend check. If it fails, the
+saved results remain historical until you choose **Retry task check** or
+perform another deliberate recheck. An active setup or installation recovery
+hold prevents automatic rechecking until it finishes.
+
 Tasks are grouped by app, with each app group collapsed initially. Choose an
 app from **App** to focus and open its group, or use **All apps** to browse the
 groups. Service pages already scope the checklist to that service or instance.
