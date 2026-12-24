@@ -2,7 +2,7 @@
   "channels": {
     "dev": {
       "backend": {
-        "commit": "6001ed7655707690b2d165ecff42ef987f241d16",
+        "commit": "f7fd9c8bec5d430eb8557b6ada546d917d2584b8",
         "ref": "dev",
         "repository": "https://github.com/I-am-PUID-0/DUMB",
         "tag": null,
@@ -11,16 +11,16 @@
       "catalog_sha256": "5291ed23519645f646c7b6c67cfa5ddaac4550049e3940cd29f241d7eb497b2a",
       "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
       "frontend": {
-        "commit": "81c3bb957984d4d2d241ae83d589354ae7317590",
+        "commit": "8e8c735104ccd549e1f7f0fcb556bbe29538329e",
         "ref": "dev",
         "repository": "https://github.com/nicocapalbo/dmbdb",
         "tag": null,
         "version": "1.94.0"
       },
-      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/6001ed765570-81c3bb957984-30756f01ac69/manifest.json",
+      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/f7fd9c8bec5d-8e8c735104cc-37a79ccef845/manifest.json",
       "plan": {
         "backend": {
-          "commit": "6001ed7655707690b2d165ecff42ef987f241d16",
+          "commit": "f7fd9c8bec5d430eb8557b6ada546d917d2584b8",
           "ref": "dev",
           "repository": "https://github.com/I-am-PUID-0/DUMB",
           "tag": null,
@@ -258,12 +258,12 @@
           "transactional_service_installs": true,
           "update_timing_metrics": true
         },
-        "capability_source_sha256": "3738990bbccdf06040dff14662666c253f1eb583330af041db1f5a66d432f11c",
+        "capability_source_sha256": "8e5e992930c77ae9387e7d998dabbfb648bc276e46bfb04d0269489df0c7b861",
         "catalog_sha256": "5291ed23519645f646c7b6c67cfa5ddaac4550049e3940cd29f241d7eb497b2a",
         "channel": "dev",
         "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
         "frontend": {
-          "commit": "81c3bb957984d4d2d241ae83d589354ae7317590",
+          "commit": "8e8c735104ccd549e1f7f0fcb556bbe29538329e",
           "ref": "dev",
           "repository": "https://github.com/nicocapalbo/dmbdb",
           "tag": null,
@@ -518,7 +518,7 @@
             "version": "4.0.20.3014"
           }
         },
-        "plan_sha256": "ea92992a6c611ef86c21d327aafe705a74ff7b9a28c096b15e0a661520e65849",
+        "plan_sha256": "f375e50be3ffdcf1974024d7d50dc28719c63b87e0916929ac6fdd3202450394",
         "required_scenarios": [
           "dashboard",
           "dashboard-expanded",
@@ -645,8 +645,8 @@
           "installation_backup_zstd"
         ]
       },
-      "plan_sha256": "ea92992a6c611ef86c21d327aafe705a74ff7b9a28c096b15e0a661520e65849",
-      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/6001ed765570-81c3bb957984-30756f01ac69/manifest.json",
+      "plan_sha256": "f375e50be3ffdcf1974024d7d50dc28719c63b87e0916929ac6fdd3202450394",
+      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/f7fd9c8bec5d-8e8c735104cc-37a79ccef845/manifest.json",
       "tooling_sha256": "b7aa9a336207c6ba66dde95b6d21dd63f359b79a2fd88a4e4d12af8a666f2308"
     },
     "release": {
