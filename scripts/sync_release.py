@@ -22,7 +22,7 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 BACKEND = "I-am-PUID-0/DUMB"
-FRONTEND = "nicocapalbo/dmbdb"
+FRONTEND = "I-am-PUID-0/dmbdb"
 DOCS = "I-am-PUID-0/DUMB_docs"
 METADATA_PATH = "docs-versions.json"
 SHA = re.compile(r"[0-9a-f]{40}\Z")

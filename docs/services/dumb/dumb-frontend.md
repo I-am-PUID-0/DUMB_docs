@@ -203,7 +203,7 @@ This block is nested at `dumb.frontend` in `/config/dumb_config.json`:
 "frontend": {
     "enabled": true,
     "process_name": "DUMB Frontend",
-    "repo_owner": "nicocapalbo",
+    "repo_owner": "I-am-PUID-0",
     "repo_name": "dmbdb",
     "release_version_enabled": false,
     "release_version": "v1.2.0",
@@ -331,5 +331,5 @@ For UI walkthroughs, use the frontend section:
 
 ## Resources
 
-- [DUMB Frontend GitHub Repository](https://github.com/nicocapalbo/dmbdb)
-- [DUMB Frontend CHANGELOG](https://github.com/nicocapalbo/dmbdb/blob/main/CHANGELOG.md)
+- [DUMB Frontend GitHub Repository](https://github.com/I-am-PUID-0/dmbdb)
+- [DUMB Frontend CHANGELOG](https://github.com/I-am-PUID-0/dmbdb/blob/main/CHANGELOG.md)

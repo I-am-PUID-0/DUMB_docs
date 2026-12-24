@@ -30,7 +30,7 @@ flowchart TD
 ```
 
 - [Backend issues](https://github.com/I-am-PUID-0/DUMB/issues)
-- [Dashboard issues](https://github.com/nicocapalbo/dmbdb/issues)
+- [Dashboard issues](https://github.com/I-am-PUID-0/dmbdb/issues)
 - [Documentation issues](https://github.com/I-am-PUID-0/DUMB_docs/issues)
 - [Community discussion](https://discord.gg/8dqKUBtbp5)
 
@@ -42,7 +42,7 @@ flowchart TD
 | Change | Repository | Normal pull request target |
 |---|---|---|
 | Backend API, service installation, process lifecycle, container image | [DUMB](https://github.com/I-am-PUID-0/DUMB) | `dev` |
-| Dashboard, onboarding UI, embedded proxy, browser behavior | [dmbdb](https://github.com/nicocapalbo/dmbdb) | `dev` |
+| Dashboard, onboarding UI, embedded proxy, browser behavior | [dmbdb](https://github.com/I-am-PUID-0/dmbdb) | `dev` |
 | This documentation site | [DUMB_docs](https://github.com/I-am-PUID-0/DUMB_docs) | `master` |
 
 DUMB's release branch is `master`; dmbdb's release branch is `main`. Normal fixes and features go to `dev`. Release work and approved hotfixes may target the release branch.

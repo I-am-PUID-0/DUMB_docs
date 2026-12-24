@@ -34,7 +34,7 @@ The retained [setup checklist](features/setup-checklist.md) shows automatic, man
 | Resource | Where to go |
 |---|---|
 | Backend and container source | [I-am-PUID-0/DUMB](https://github.com/I-am-PUID-0/DUMB) |
-| Dashboard source | [nicocapalbo/dmbdb](https://github.com/nicocapalbo/dmbdb) |
+| Dashboard source | [I-am-PUID-0/dmbdb](https://github.com/I-am-PUID-0/dmbdb) |
 | Documentation source | [I-am-PUID-0/DUMB_docs](https://github.com/I-am-PUID-0/DUMB_docs) |
 | Container images | [GitHub Container Registry](https://github.com/I-am-PUID-0/DUMB/pkgs/container/dumb); also available on [Docker Hub](https://hub.docker.com/r/iampuid0/dumb) |
 | Bugs and feature requests | [GitHub issues](https://github.com/I-am-PUID-0/DUMB/issues) |
