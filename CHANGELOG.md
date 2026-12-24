@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.9](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.8...1.27.9) (2026-12-24)
+
+
+### 🐛 Bug Fixes
+
+* **ci:** verify pull requests with the base scanner and include merge patches ([#360](https://github.com/I-am-PUID-0/DUMB_docs/issues/360)) ([7bb73b9](https://github.com/I-am-PUID-0/DUMB_docs/commit/7bb73b9d67c688df6d65a92e8f4b5471b18c2482))
+
 ## [1.27.8](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.7...1.27.8) (2026-12-24)
 
 
