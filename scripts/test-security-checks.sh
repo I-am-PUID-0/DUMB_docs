@@ -24,6 +24,7 @@ cat >"$tmp/bin/git" <<'SH'
 #!/usr/bin/env bash
 for arg; do
   if [[ "$arg" == log ]]; then
+    if [[ ${PROBE:-} == silent ]]; then exit 128; fi
     if [[ ${PROBE:-} == error ]]; then
       echo 'fatal: cannot read object: Permission denied' >&2
       exit 128
@@ -36,11 +37,13 @@ exec "$REAL_GIT" "$@"
 SH
 chmod +x "$tmp/bin/git"
 PATH="$tmp/bin:$PATH" PROBE=warning bash "$scanner" secrets
-status=0
-PATH="$tmp/bin:$PATH" PROBE=error bash "$scanner" secrets >result 2>&1 || status=$?
-[[ $status == 2 ]]
-grep -q 'No clean result is available' result
-if grep -q 'Permission denied' result; then exit 1; fi
+for probe in error silent; do
+  status=0
+  PATH="$tmp/bin:$PATH" PROBE=$probe bash "$scanner" secrets >result 2>&1 || status=$?
+  [[ $status == 2 ]]
+  grep -q 'No clean result is available' result
+  if grep -q 'Permission denied' result; then exit 1; fi
+done
 mkdir -p .github/workflows
 workflow=.github/workflows/check.yml
 cat >"$workflow" <<'YAML'
