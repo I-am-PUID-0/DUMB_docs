@@ -113,7 +113,7 @@ TOML
   mkdir "$tmp/worktree"
   export GIT_DIR GIT_WORK_TREE="$tmp/worktree"
   cd "$GIT_WORK_TREE"
-  "$tmp/gitleaks" git --config "$tmp/rules.toml" --gitleaks-ignore-path "$tmp" \
+  GIT_TRACE2_EVENT="$tmp/git-events" "$tmp/gitleaks" git --config "$tmp/rules.toml" --gitleaks-ignore-path "$tmp" \
     --ignore-gitleaks-allow --redact=100 --no-banner --no-color --log-level error --verbose --exit-code 3 \
     --log-opts="--diff-merges=first-parent $range" . >"$tmp/scan.log" 2>&1 || {
     status=$?
@@ -129,6 +129,18 @@ TOML
   # Error-level output on a nominal success is not a clean scan.
   if [[ -s "$tmp/scan.log" ]]; then
     echo "History scan logged errors. No clean result is available." >&2
+    exit 2
+  fi
+  # The pinned scanner may swallow a failed git log without stderr. Require
+  # Git's own completion record for each log session, not auxiliary commands
+  # (e.g. ls-remote can legitimately fail in a local repository).
+  if ! jq -es '
+    . as $events
+    | [.[] | select(.event == "cmd_name" and .name == "log") | .sid]
+    | length > 0 and all(.[]; . as $id |
+        [$events[] | select(.event == "exit" and .sid == $id) | .code] == [0])
+  ' "$tmp/git-events" >/dev/null 2>&1; then
+    echo "Incomplete Git history traversal. No clean result is available." >&2
     exit 2
   fi
 }
