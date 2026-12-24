@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.10](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.9...1.27.10) (2026-12-24)
+
+
+### 📖 Documentation
+
+* explain community votes and isolated diagnostic images ([#356](https://github.com/I-am-PUID-0/DUMB_docs/issues/356)) ([55cb04d](https://github.com/I-am-PUID-0/DUMB_docs/commit/55cb04d9e2f9c852411f1c91eb8184acffe5fada))
+
 ## [1.27.9](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.8...1.27.9) (2026-12-24)
 
 
