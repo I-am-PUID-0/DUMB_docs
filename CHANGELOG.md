@@ -1,6 +1,27 @@
 # Changelog
 
 
+## [1.27.15](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.14...1.27.15) (2026-12-24)
+
+
+### 📖 Documentation
+
+* refresh source-pinned frontend visuals ([#372](https://github.com/I-am-PUID-0/DUMB_docs/issues/372)) ([c38208a](https://github.com/I-am-PUID-0/DUMB_docs/commit/c38208acd2d1fc2c7628be9f2de6eee50ec0eefc))
+
+## [1.27.14](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.13...1.27.14) (2026-12-24)
+
+
+### 🐛 Bug Fixes
+
+* **ci:** require proof of Git history scan completion ([#368](https://github.com/I-am-PUID-0/DUMB_docs/issues/368)) ([5973257](https://github.com/I-am-PUID-0/DUMB_docs/commit/5973257368a6b6b0a49851f976de938d416d2443))
+
+## [1.27.13](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.12...1.27.13) (2026-12-24)
+
+
+### 📖 Documentation
+
+* refresh source-pinned frontend visuals ([#367](https://github.com/I-am-PUID-0/DUMB_docs/issues/367)) ([89379c8](https://github.com/I-am-PUID-0/DUMB_docs/commit/89379c8b4a4f36e33157e12a68f81335b21281c8))
+
 ## [1.27.12](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.11...1.27.12) (2026-12-24)
 
 
