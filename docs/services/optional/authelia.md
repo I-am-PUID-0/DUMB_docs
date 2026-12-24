@@ -229,6 +229,12 @@ route was skipped. Step 2 also performs this prerequisite check before linking
 DUMB authentication, because OIDC discovery cannot succeed until the public
 Authelia issuer route is reachable.
 
+When the DUMB authentication settings page links managed Authelia, it performs
+the status and portal-route checks again at save time. A temporary status or
+discovery failure stops the link and leaves the operation retryable; it is not
+treated as proof that TPA is disabled. Retry after the integration reports a
+healthy status and its public route is available.
+
 The optional route controls in Steps 2 and 3 use the same safety model:
 
 | Application | Default public hostname | Loopback target | TPA service authentication |

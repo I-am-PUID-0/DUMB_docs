@@ -297,7 +297,7 @@ https://dumb.example.com/api/auth/oidc/callback
 
 Opening Settings through localhost or an IP address leaves the callback blank. Enter the real HTTPS FQDN and register the exact value at the provider. Select **Check discovery**, correct any reported error, then select **Save provider**. Keep Hybrid mode while testing provider sign-in in a separate private browser window.
 
-For bootstrapped DUMB-managed Authelia, **Link managed Authelia** creates/reuses a dedicated client and transfers its secret without displaying it. Use the [Authelia wizard](../services/optional/authelia.md) for bootstrap and route setup.
+For bootstrapped DUMB-managed Authelia, **Link managed Authelia** creates/reuses a dedicated client and transfers its secret without displaying it. At save time, DUMB rechecks the current Authelia and TPA state and verifies the portal-route prerequisite before linking. If that status or route discovery cannot be refreshed, linking stops with a retryable error instead of treating an unavailable integration as disabled. Use the [Authelia wizard](../services/optional/authelia.md) for bootstrap and route setup.
 
 Provider TLS verification stays enabled by default. **Allow private endpoint IPs** and **Allow HTTP** are explicit outbound connection exceptions for a trusted provider; changing presets resets them. The full [authentication guide](../features/authentication.md#configure-an-oidc-provider) covers claim mapping and provider restrictions.
 
