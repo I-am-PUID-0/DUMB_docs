@@ -39,6 +39,7 @@ flowchart TD
 | [SABnzbd](sabnzbd.md) | Complete local Usenet downloads; manual server, storage and Arr setup | Explicitly chosen local-download consumers |
 | [Audiobookshelf](audiobookshelf.md) | Audiobook and podcast libraries with basic ebook reading | Standalone media libraries |
 | [Chaptarr](chaptarr.md) | Audiobook and ebook acquisition and organization | Manually connected indexers, download clients, and book libraries |
+| [Autobrr](autobrr.md) | Monitor tracker announcements and run manually configured release actions | Operator-configured trackers, filters and download clients |
 <!-- dev:end -->
 | [Bazarr](../optional/bazarr.md) | Subtitle search and management                              | Sonarr, Radarr                 |
 | [Pulsarr](../optional/pulsarr.md) | Plex watchlist request automation                         | Plex, Sonarr, Radarr           |
@@ -72,6 +73,7 @@ flowchart TD
 | Download and unpack complete Usenet files locally | [SABnzbd](sabnzbd.md); configure its connections manually |
 | Serve books and podcasts | [Audiobookshelf](audiobookshelf.md) |
 | Find and organize audiobook or ebook files | [Chaptarr](chaptarr.md); connect acquisition and playback separately |
+| Automate private-tracker release workflows | [Autobrr](autobrr.md); review each filter and action before enabling it |
 <!-- dev:end -->
 | Aggregate Stremio addons | [AIOStreams](aiostreams.md) |
 | Add identity and protected application routes | [Authelia](authelia.md), [Traefik Proxy Admin](traefik-proxy-admin.md), and optionally [Cloudflared](cloudflared.md) |

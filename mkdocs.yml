@@ -103,6 +103,7 @@ nav:
     - SABnzbd: services/optional/sabnzbd.md
     - Audiobookshelf: services/optional/audiobookshelf.md
     - Chaptarr: services/optional/chaptarr.md
+    - Autobrr: services/optional/autobrr.md
     - Navidrome: services/optional/navidrome.md
     - Kavita: services/optional/kavita.md
     - Kometa: services/optional/kometa.md

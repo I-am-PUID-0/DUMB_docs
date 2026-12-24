@@ -87,6 +87,7 @@ These defaults refer to the first configured instance. A second Sonarr or Radarr
 | [Kavita](../services/optional/kavita.md) | 5000 | Reader; base path `/kavita/` |
 | [Kometa](../services/optional/kometa.md) | None | Scheduled process; no listener or embedded UI |
 | Audiobookshelf | 13378 | `/audiobookshelf/`; reverse proxies must support WebSockets |
+| [Autobrr](../services/optional/autobrr.md) | 7474 | Loopback listener; publish browser access only through an intentionally configured trusted route |
 <!-- dev:end -->
 | Traefik Proxy Admin | 3004 | Web UI/API |
 | Authelia | 9091 | Identity portal/API |

@@ -42,6 +42,7 @@ flowchart TD
 | Update Plex collections and metadata | [Kometa](optional/kometa.md) | Plex credentials, library rules and schedules |
 | Serve books or podcasts | [Audiobookshelf](optional/audiobookshelf.md) | Book/podcast folders and library access |
 | Acquire and organize books | [Chaptarr](optional/chaptarr.md) | Manual indexers, download client, profiles, roots, and optional Audiobookshelf connection |
+| Automate private-tracker releases | [Autobrr](optional/autobrr.md) | Manually configured trackers, filters, download client and reviewed actions |
 <!-- dev:end -->
 | Take requests | [Seerr](core/seerr.md) or [Pulsarr](optional/pulsarr.md) | Exact media-server and Arr connections, approvals, and quotas |
 | Use Stremio addons | [AIOStreams](optional/aiostreams.md) | Sources and a dedicated public HTTPS addon address |
@@ -88,6 +89,7 @@ Follow the [setup checklist](../features/setup-checklist.md) after starting your
 | [SABnzbd](optional/sabnzbd.md) | Local Usenet downloader; manually configured connections and storage |
 | [Audiobookshelf](optional/audiobookshelf.md) | Books and podcasts |
 | [Chaptarr](optional/chaptarr.md) | Audiobook and ebook acquisition and organization |
+| [Autobrr](optional/autobrr.md) | Tracker release announcements and manually configured actions |
 <!-- dev:end -->
 | [Bazarr](optional/bazarr.md) | Subtitles for Sonarr/Radarr libraries |
 | [Pulsarr](optional/pulsarr.md) | Plex watchlist requests |
