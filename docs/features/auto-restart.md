@@ -40,11 +40,14 @@ An empty service list monitors nothing, even when the global switch is enabled. 
 flowchart LR
     Ready[Stack ready/degraded] --> Grace[Wait service grace period]
     Grace --> Check[Check service health]
-    Check -->|Consecutive unhealthy threshold| Limit{Within retry limit?}
+    Check -->|Unhealthy or degraded with healthy=false| Count[Count consecutive failures]
+    Count -->|Below threshold| Next[Wait for next health check]
+    Count -->|Threshold reached| Limit{Within retry limit?}
     Limit -->|Yes| Restart[Wait backoff, restart]
     Restart --> Grace
     Limit -->|No| Hold[Wait for attempts to age out]
-    Check -->|Healthy, degraded, or starting| Check
+    Check -->|Healthy, degraded with healthy=true, or starting| Next
+    Next --> Check
 ```
 
 DUMB checks the tracked process, configured ports, and an allowlisted read-only application endpoint where available. Monitoring pauses while the stack is starting. After a restart, DUMB records success only when health checks pass.
