@@ -93,6 +93,11 @@ process tiles show running processes while this phase also checks their configur
 endpoints. The startup banner exposes pending readiness checks and their reasons
 so a launch delay, an unopened port and the stabilization window can be distinguished.
 
+If an application health probe is already in progress, concurrent readiness
+checks wait for its result. A waiter that reaches its bounded wait first remains
+**Starting**; it is neither marked ready nor counted as an unhealthy probe until
+the original check settles.
+
 <!-- dev:end -->
 
 If the deadline expires, DUMB enters `degraded` instead of shutting down the

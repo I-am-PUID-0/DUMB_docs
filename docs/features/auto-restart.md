@@ -55,11 +55,13 @@ DUMB checks the tracked process, configured ports, and an allowlisted read-only 
 | State | Meaning | Restart behavior |
 | --- | --- | --- |
 | Healthy | Process, ports, and applicable probe passed | Reset consecutive failures |
-| Degraded | Reachable, with a warning or an unsupported/protected optional probe | Keep running; show the reason |
-| Starting | Application reports initialization or migration | Wait without counting a failure |
+| Degraded | Process is running, but an application probe warns, times out, or is unavailable | Show the reason; an explicit `healthy: false` probe result counts toward the configured threshold |
+| Starting | Application reports initialization or migration, or a shared health probe is still pending | Wait without counting a failure |
 | Unhealthy | Process/port failure or a restart-relevant application failure | Count toward the threshold |
 
 Indexer/provider warnings, missing articles, and content-health failures are not restart signals. Check the provider, storage, or application error first; restarting a healthy application will not usually repair them.
+
+When a health probe is already in progress, another caller waits for that result instead of starting a duplicate probe. A caller whose bounded wait expires remains **Starting** until the original probe settles; it does not add an unhealthy count. If a non-Silo application probe itself times out, DUMB keeps checking the process and ports, reports **Degraded** with `healthy: false`, and counts that explicit failed health result toward the configured threshold.
 
 <details class="geek-details" markdown="1">
 <summary>Technical details: application probes</summary>
