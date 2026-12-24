@@ -80,7 +80,26 @@ secrets() {
   local range=--all
   if [[ -n ${BASE_SHA:-} ]]; then range="$BASE_SHA..$HEAD_SHA"; fi
   # Ignore repository-provided suppressions, including inline allow comments.
-  printf '[extend]\nuseDefault = true\n' >"$tmp/rules.toml"
+  cat >"$tmp/rules.toml" <<'TOML'
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Truncated nonfunctional JWT shown in HTTP and websocket documentation"
+targetRules = ["generic-api-key", "curl-auth-header"]
+condition = "AND"
+paths = ['^(docs|release-overrides/2\.23\.0)/api/(auth|websocket)\.md$']
+regexTarget = "secret"
+regexes = ['^eyJhbGciOiJIUzI1NiIs\.\.\.$']
+
+[[allowlists]]
+description = "Known dummy credential shared only by isolated media fixtures"
+targetRules = ["generic-api-key"]
+condition = "AND"
+paths = ['^scripts/frontend-visuals/(fixture\.mjs|capture\.test\.mjs|demo-service\.py)$']
+regexTarget = "secret"
+regexes = ['^(0123456789abcdef){2}$']
+TOML
   "$tmp/gitleaks" git --config "$tmp/rules.toml" --gitleaks-ignore-path "$tmp" \
     --ignore-gitleaks-allow --redact=100 --no-banner --verbose --exit-code 3 \
     --log-opts="$range" . >"$tmp/scan.log" 2>&1 || {
@@ -97,6 +116,15 @@ secrets() {
 
 if [[ ${GITHUB_EVENT_NAME:-} == pull_request || -n ${BASE_SHA:-}${HEAD_SHA:-} ]]; then
   [[ ${BASE_SHA:-} =~ ^[0-9a-f]{40}$ && ${HEAD_SHA:-} =~ ^[0-9a-f]{40}$ ]] || exit 2
+  if [[ ${GITHUB_ACTIONS:-} == true && ${GITHUB_EVENT_NAME:-} == pull_request ]]; then
+    # The base can advance while checkout fetches the PR merge ref.
+    # Never attribute that change to this PR or accept a different head.
+    [[ $(git rev-parse HEAD^2) == "$HEAD_SHA" ]] || {
+      echo "Unexpected PR merge head; rerun validation on the current revision." >&2
+      exit 2
+    }
+    BASE_SHA=$(git rev-parse HEAD^1)
+  fi
   git cat-file -e "$BASE_SHA^{commit}"
   git cat-file -e "$HEAD_SHA^{commit}"
 fi
