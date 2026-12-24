@@ -90,6 +90,37 @@ Use the [lockout recovery procedure](authentication.md#i-forgot-my-password-how-
 
 ## Services
 
+<!-- dev:start -->
+### How do I collect a startup or memory sample without sharing my logs?
+
+If a maintainer asks for a diagnostic run, use the exact `dumb-diagnostics` image
+and digest they provide in a **separate test stack**. Use the [Docker setup
+guide](../deployment/docker.md) with separate test volumes, no production
+credentials or live databases, and a different container name. Never start two
+containers against the same configuration or data directories. The diagnostic
+image uses a snapshot of an already published DUMB image and adds a local
+command, not a new port, dashboard or remote telemetry service.
+
+The sampler needs no published ports. Omit the normal stack’s port mappings,
+or choose an unused host port if you need the test dashboard (for example,
+`127.0.0.1:13005:3005` instead of `3005:3005`).
+
+With the test container named `dumb-test`, run the following. Omit `sudo` if
+your account can already run Docker commands directly.
+
+```bash
+sudo docker exec dumb-test dumb-snapshot --samples 6 --interval 5
+```
+
+Each line shows startup phase, expected service and startup failure counts,
+process and thread counts and summed resident memory in MiB. Shared memory can
+be counted more than once; compare trends, not the total against a hard limit.
+An unknown phase means no recognised startup state was available. Review the
+output before sharing just those lines and the diagnostic image digest. Do not
+attach environment dumps, complete logs or configuration files. Stop the test
+stack afterwards; keep your usual image for normal use.
+<!-- dev:end -->
+
 ### How do I access service UIs?
 
 Open the service page's **Embedded UI** tab. The dashboard selects the route for that exact service instance. Direct native-port access requires an explicitly published Docker port; a configured listener alone is not reachable from the host.

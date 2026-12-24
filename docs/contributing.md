@@ -15,6 +15,10 @@ You can help with code, documentation, reproducible bug reports, or testing a pr
 - **Help another user:** join the [community discussion](https://discord.gg/8dqKUBtbp5).
 - **Support the DUMB maintainer:** use [GitHub Sponsors](https://github.com/sponsors/I-am-PUID-0). Integrated applications have their own maintainer links in the service guides.
 
+## Vote on a feature
+
+On an existing DUMB or dashboard feature request, add a thumbs-up reaction to the opening post. Remove the reaction to withdraw your vote. Comments, replies and other reactions do not count. The [Community Requests view](https://github.com/users/I-am-PUID-0/projects/7/views/7) shows the latest synced totals, not a delivery schedule.
+
 ## Report a problem
 
 Include the DUMB image/version, relevant application version, what you expected, what happened, and the smallest steps that reproduce it. For UI issues, include the browser and a screenshot if useful.
