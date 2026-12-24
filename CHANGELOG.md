@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.11](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.10...1.27.11) (2026-12-24)
+
+
+### 🐛 Bug Fixes
+
+* **ci:** isolate history scans and audit the first workflow ([#363](https://github.com/I-am-PUID-0/DUMB_docs/issues/363)) ([9c50f45](https://github.com/I-am-PUID-0/DUMB_docs/commit/9c50f45038d748e2b2d32e02e8fef3e51c1954e2))
+
 ## [1.27.10](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.9...1.27.10) (2026-12-24)
 
 
