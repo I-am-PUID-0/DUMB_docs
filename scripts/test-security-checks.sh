@@ -4,15 +4,30 @@
 set -euo pipefail
 scanner=$(realpath "$(dirname "$0")/security-checks.sh")
 tmp=$(mktemp -d)
+tmp=$(realpath "$tmp")
 trap 'rm -rf -- "$tmp"' EXIT
-GIT_AUTHOR_NAME=$(git config user.name)
-GIT_AUTHOR_EMAIL=$(git config user.email)
-export GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL
-export GIT_COMMITTER_NAME="$GIT_AUTHOR_NAME" GIT_COMMITTER_EMAIL="$GIT_AUTHOR_EMAIL"
+# Retain only the configured identity. Git exports checkout-specific state
+# from hooks (including GIT_DIR, GIT_PREFIX and indexed config overrides).
+author_name=$(git config --get user.name)
+author_email=$(git config --get user.email)
+[[ -n "$author_name" && -n "$author_email" ]]
+unset "${!GIT_@}"
+export GIT_AUTHOR_NAME="$author_name" GIT_AUTHOR_EMAIL="$author_email"
+export GIT_COMMITTER_NAME="$author_name" GIT_COMMITTER_EMAIL="$author_email"
+export GIT_CONFIG_NOSYSTEM=1 GIT_CONFIG_GLOBAL=/dev/null GIT_CEILING_DIRECTORIES="$tmp"
+
+# Use a new directory below the discovery ceiling, not the caller's worktree.
+repo="$tmp/repository"
+mkdir "$repo"
+cd "$repo"
+git -c core.hooksPath=/dev/null init -q --template=
+refs=$(git for-each-ref --count=1)
+[[ -d "$repo/.git" && ! -L "$repo/.git" && ! -e "$repo/.git/index" &&
+   -z "$refs" && "$(git rev-parse --absolute-git-dir)" == "$repo/.git" &&
+   "$(git rev-parse --show-toplevel)" == "$repo" ]] || exit 2
+git config --local core.hooksPath /dev/null
 export GH_TOKEN='' GITHUB_ACTIONS=true SECURITY_DETAILS=1
 unset GITHUB_EVENT_NAME BASE_SHA HEAD_SHA
-cd "$tmp"
-git init -q
 git commit --allow-empty -qm "no workflow history"
 empty=$(git rev-parse HEAD)
 # Gitleaks 8.30.1 can return 0 after git log fails. Exercise both
