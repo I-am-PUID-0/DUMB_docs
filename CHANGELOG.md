@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.7](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.6...1.27.7) (2026-12-24)
+
+
+### 📖 Documentation
+
+* follow the transferred dashboard repository ([#353](https://github.com/I-am-PUID-0/DUMB_docs/issues/353)) ([c135e14](https://github.com/I-am-PUID-0/DUMB_docs/commit/c135e143f27ca2c5a0e9805e380e2c7595195093))
+
 ## [1.27.6](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.5...1.27.6) (2026-12-24)
 
 
