@@ -29,7 +29,12 @@ details() {
 audit_tree() (
   cd "$1"
   local flags=(--offline)
-  if [[ -n ${GH_TOKEN:-} ]]; then flags=(); fi
+  if [[ -n ${GH_TOKEN:-} ]]; then
+    flags=()
+  else
+    # GitHub sets empty strings for disabled expressions; offline zizmor rejects them.
+    unset GH_TOKEN
+  fi
   "$tmp/zizmor" --strict-collection --no-config --no-ignores --no-exit-codes \
     --cache-dir "$tmp/cache" --format json --collect all "${flags[@]}" -- .github \
     >"$tmp/$2.json" 2>"$tmp/$2.log" || {
