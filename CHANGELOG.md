@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.8](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.7...1.27.8) (2026-12-24)
+
+
+### 🚀 CI/CD Pipeline
+
+* audit workflows and secrets and measure documentation test coverage ([#357](https://github.com/I-am-PUID-0/DUMB_docs/issues/357)) ([beed15a](https://github.com/I-am-PUID-0/DUMB_docs/commit/beed15a3abc99a23fe8eaeb607fed47903fd741a))
+
 ## [1.27.7](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.6...1.27.7) (2026-12-24)
 
 
