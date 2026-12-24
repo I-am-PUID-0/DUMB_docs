@@ -57,9 +57,16 @@ audit() {
   install_scanner zizmor 1.33.1 zizmorcore/zizmor "$sha" "zizmor-$(uname -m)-unknown-linux-gnu.tar.gz"
   : >"$tmp/base.keys"
   if [[ -n ${BASE_SHA:-} ]]; then
-    mkdir "$tmp/base"
-    git archive "$BASE_SHA" .github | tar -x -C "$tmp/base"
-    audit_tree "$tmp/base" base
+    # A first workflow has no baseline. Distinguish absence from a failed
+    # lookup or a non-directory entry instead of swallowing Git errors.
+    local entry
+    entry=$(git ls-tree "$BASE_SHA" -- .github)
+    if [[ -n "$entry" ]]; then
+      [[ "$entry" == "040000 tree "* ]] || exit 2
+      mkdir "$tmp/base"
+      git archive "$BASE_SHA" .github | tar -x -C "$tmp/base"
+      audit_tree "$tmp/base" base
+    fi
   fi
   audit_tree . current
   comm -13 "$tmp/base.keys" "$tmp/current.keys" >"$tmp/findings"
@@ -100,6 +107,12 @@ paths = ['^scripts/frontend-visuals/(fixture\.mjs|capture\.test\.mjs|demo-servic
 regexTarget = "secret"
 regexes = ['^(0123456789abcdef){2}$']
 TOML
+  # Gitleaks also looks in its source directory for local ignore entries.
+  # Supply the real Git history but an empty work tree; leave checkout intact.
+  GIT_DIR=$(git rev-parse --absolute-git-dir)
+  mkdir "$tmp/worktree"
+  export GIT_DIR GIT_WORK_TREE="$tmp/worktree"
+  cd "$GIT_WORK_TREE"
   "$tmp/gitleaks" git --config "$tmp/rules.toml" --gitleaks-ignore-path "$tmp" \
     --ignore-gitleaks-allow --redact=100 --no-banner --verbose --exit-code 3 \
     --log-opts="--diff-merges=first-parent $range" . >"$tmp/scan.log" 2>&1 || {
