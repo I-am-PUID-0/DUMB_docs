@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.12](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.11...1.27.12) (2026-12-24)
+
+
+### 🐛 Bug Fixes
+
+* **ci:** reject incomplete history scans and include verified PR merges ([#365](https://github.com/I-am-PUID-0/DUMB_docs/issues/365)) ([cbe405e](https://github.com/I-am-PUID-0/DUMB_docs/commit/cbe405ec29b2db00c26e51b3c36c6ec74fd05bf7))
+
 ## [1.27.11](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.10...1.27.11) (2026-12-24)
 
 
