@@ -3,6 +3,8 @@
 Source for [dumbarr.com](https://dumbarr.com), covering the DUMB backend and
 dmbdb dashboard. The documentation uses [Zensical](https://zensical.org/).
 
+Before starting, follow the [coordination and handoff guide](docs/contributing.md#coordinate-before-coding). Open documentation PRs against `master`.
+
 ## Preview and verify
 
 Use the repository's development container, or Python 3.11 or newer with Poetry:
