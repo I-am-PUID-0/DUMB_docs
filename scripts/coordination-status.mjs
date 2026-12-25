@@ -10,15 +10,44 @@ const title = 'DUMB coordination v1';
 const digest = data => createHash('sha256').update(JSON.stringify(data)).digest('hex');
 const root = repo => 'repos/' + owner + '/' + repo;
 
-async function github(path, token, target) {
-  const response = await fetch('https://api.github.com/' + path, {
-    redirect: 'error', signal: AbortSignal.timeout(20000),
-    headers: { Accept: 'application/vnd.github+json', ...(token && { Authorization: 'Bearer ' + token }),
-      ...(target && { 'Content-Type': 'application/json' }) },
-    ...(target && { method: 'PATCH', body: JSON.stringify({ status: target }) }),
-  });
-  if (!response.ok) throw Error('GitHub request failed (' + response.status + ')');
-  return response.json();
+// Prefer the job's built-in token: anonymous requests share the hosted
+// runner's IP quota. A repository token may be denied access to public
+// companion metadata. Only those reads get one anonymous fallback.
+export function localClient(repo, token, send = fetch) {
+  if (!['dmbdb', 'DUMB_docs'].includes(repo) || !token) throw Error('Expected local issue credentials');
+  async function request(path, status) {
+    const [, source, family] = /^repos\/I-am-PUID-0\/(DUMB|dmbdb|DUMB_docs)\/(actions|branches|check-runs|issues|pulls)\//.exec(path) || [];
+    const write = status !== undefined;
+    if (!family || path.includes('..') || (write && (source !== repo || !statuses.has(status) ||
+        !/^issues\/[1-9]\d*$/.test(path.slice(root(repo).length + 1))))) throw Error('Unexpected coordination request');
+    const method = write ? 'PATCH' : 'GET';
+    const context = 'GitHub ' + method + ' ' + family;
+    const attempt = async authenticated => {
+      try {
+        return await send('https://api.github.com/' + path, {
+          method, redirect: 'error', signal: AbortSignal.timeout(20000),
+          headers: { Accept: 'application/vnd.github+json', ...(authenticated && { Authorization: 'Bearer ' + token }),
+            ...(write && { 'Content-Type': 'application/json' }) },
+          ...(write && { body: JSON.stringify({ status }) }),
+        });
+      } catch {
+        throw Error(context + ' request failed');
+      }
+    };
+    let response = await attempt(true);
+    if (!write && source !== repo && [403, 404].includes(response.status)) {
+      await response.body?.cancel();
+      response = await attempt(false);
+    }
+    if (!response.ok) {
+      const remaining = response.headers.get('x-ratelimit-remaining');
+      const quota = /^\d+$/.test(remaining) ? ', remaining=' + remaining : '';
+      throw Error(context + ' failed (' + response.status + quota + ')');
+    }
+    try { return await response.json(); }
+    catch { throw Error(context + ' returned invalid JSON'); }
+  }
+  return { get: path => request(path), patch: (path, status) => request(path, status) };
 }
 
 // One bounded annotation avoids per-step annotation limits. All URLs below
@@ -29,19 +58,33 @@ export function publish(rows, log = console.log) {
   log('::notice title=' + title + '::coord-v1:' + message);
 }
 
-export async function readBatch(repo, get = github, now = Date.now()) {
+export async function readBatch(repo, get, now = Date.now()) {
   if (!Object.hasOwn(branches, repo)) throw Error('Unexpected source');
   const branch = branches[repo];
   const jobName = repo === 'DUMB' ? 'register' : 'status';
   const file = 'coordination-' + jobName + '.yml';
   const api = root(repo);
   const path = api + '/actions/workflows/' + file + '/runs?branch=' + branch + '&per_page=20';
-  const latest = async () => (await get(path)).workflow_runs.find(r =>
+  const trusted = async () => (await get(path)).workflow_runs.filter(r =>
     ['schedule', 'workflow_dispatch'].includes(r.event));
-  const run = await latest();
-  // Do not fall back to older work while the latest run is pending or failed.
+  const runs = await trusted();
+  if (repo === 'DUMB') {
+    // Proposals are live instructions. Never consider an earlier run.
+    return readRun(runs[0], { api, get, branch, file, jobName, now, trusted, repo });
+  }
+  // Receipts are historical evidence, not instructions. Keep a bounded
+  // history even if a subsequent run had nothing to do. The register
+  // also requires the precise issue revision, intent and target to match.
+  const rows = [];
+  for (const run of runs.slice(0, 8)) {
+    rows.push(...await readRun(run, { api, get, branch, file, jobName, now, trusted, repo }));
+  }
+  return rows;
+}
+
+async function readRun(run, { api, get, branch, file, jobName, now, trusted, repo }) {
   const age = now - Date.parse(run?.created_at);
-  if (!run || !(age >= 0 && age <= 55 * 60000) || !positive(run.id) || run.run_attempt !== 1 ||
+  if (!run || !(age >= 0 && age <= (repo === 'DUMB' ? 55 : 240) * 60000) || !positive(run.id) || run.run_attempt !== 1 ||
       run.path !== '.github/workflows/' + file || run.status !== 'completed' || run.conclusion !== 'success' ||
       run.head_branch !== branch || run.repository?.full_name !== owner + '/' + repo ||
       run.head_repository?.full_name !== run.repository.full_name ||
@@ -61,8 +104,15 @@ export async function readBatch(repo, get = github, now = Date.now()) {
   const rows = JSON.parse(Buffer.from(note.message.slice('coord-v1:'.length), 'base64url').toString('utf8'));
   if (!Array.isArray(rows) || rows.length > 100) throw Error('Invalid coordination batch');
   if (!rows.length) return [];
+  if (repo !== 'DUMB') {
+    // Only accept evidence from the original successful attempt. A newer
+    // branch head or a later no-op is not itself a revocation.
+    const original = await get(api + '/actions/runs/' + run.id);
+    return original.id === run.id && original.run_attempt === 1 && original.conclusion === 'success' &&
+      original.status === 'completed' && original.head_sha === run.head_sha ? rows : [];
+  }
   const head = await get(api + '/branches/' + branch);
-  const currentRun = await latest();
+  const [currentRun] = await trusted();
   if (head.commit.sha !== run.head_sha || currentRun?.id !== run.id || currentRun?.run_attempt !== 1 ||
       currentRun.status !== 'completed' || currentRun.conclusion !== 'success') return [];
   return rows;
@@ -89,7 +139,8 @@ async function current(order, get) {
   const matches = row => row.node_id === order.id && row.state === 'open' && !row.pull_request &&
     row.user?.id === author && row.user.type === 'User' && row.user.login !== owner &&
     row.status?.name === before && !row.labels.some(l =>
-      ['Merged to dev', 'Available in dev image', 'Pushed to Dev Branch'].includes(l.name));
+      ['Merged to dev', 'Available in dev image', 'Pushed to Dev Branch'].includes(l.name) ||
+      l.name.toLowerCase() === 'manual status');
   if (!matches(issue) || !Number.isSafeInteger(issue.comments) || issue.comments < 0 || issue.comments > 300) return;
   const comments = [];
   for (let i = 0; i < issue.comments; i += 100) {
@@ -111,21 +162,28 @@ async function current(order, get) {
   if (matches(latest) && latest.updated_at === issue.updated_at) return path;
 }
 
-export async function applyBatch(repo, rows, get, patch) {
+export async function applyBatch(repo, rows, get, patch, warn = console.warn) {
   if (!['dmbdb', 'DUMB_docs'].includes(repo)) throw Error('Unexpected destination');
   const local = rows.filter(row => row?.repo === repo);
   const receipts = [];
   for (const row of local) {
     if (local.filter(other => other.number === row.number).length !== 1) continue;
-    const path = await current(row, get);
-    if (!path) continue;
-    const saved = await patch(path, row.after);
-    const now = await get(path);
-    if (![saved, now].every(v => v.node_id === row.id && v.state === 'open' && !v.pull_request &&
-        v.status?.name === row.after && v.updated_at && v.updated_at === saved.updated_at)) {
-      throw Error('Native status not confirmed');
+    try {
+      const path = await current(row, get);
+      if (!path) continue;
+      const saved = await patch(path, row.after);
+      const now = await get(path);
+      if (![saved, now].every(v => v.node_id === row.id && v.state === 'open' && !v.pull_request &&
+          v.status?.name === row.after && v.updated_at && v.updated_at === saved.updated_at)) {
+        throw Error('Native status not confirmed');
+      }
+      receipts.push({ id: row.id, origin: row.origin, updated: saved.updated_at, after: row.after });
+    } catch {
+      // A later error cannot invalidate earlier confirmed writes. Do not
+      // repeat an ambiguous mutation or expose arbitrary response data.
+      warn('::warning::Unconfirmed local issue ' + (positive(row.number) ? '#' + row.number : 'number') +
+        '; compare native status with the register before recovery.');
     }
-    receipts.push({ id: row.id, origin: row.origin, updated: saved.updated_at, after: row.after });
   }
   return receipts;
 }
@@ -142,10 +200,9 @@ export function destination(env) {
 if (import.meta.main) {
   const env = process.env;
   const repo = destination(env);
-  const rows = await readBatch('DUMB');
-  const changes = await applyBatch(repo, rows,
-    path => github(path, path.startsWith(root(repo) + '/') ? env.ISSUES_TOKEN : undefined),
-    (path, status) => github(path, env.ISSUES_TOKEN, status));
+  const { get, patch } = localClient(repo, env.ISSUES_TOKEN);
+  const rows = await readBatch('DUMB', get);
+  const changes = await applyBatch(repo, rows, get, patch);
   publish(changes);
   console.log('Confirmed issue transitions: ' + changes.length);
 }
