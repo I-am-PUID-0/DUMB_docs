@@ -133,6 +133,12 @@ Use the PR template even from a CLI. Include a non-closing `Refs #123` line
 local evidence from hosted checks. Do not copy a green result from another
 revision. Leave completion trailers to maintainers.
 
+Use plain, visible handoff lines, not hidden comments or sample blocks.
+In `Checks:` write the actual command followed by `passed`, `failed`, `skipped`,
+`blocked`, `pending` or `exit N` (the numeric result). Separate runs with
+semicolons. The advisory looks for explicit terms, not arbitrary prose.
+It checks field presence, not the truth of a result or issue reference.
+
 The **Contribution evidence (advisory)** Actions summary flags missing details
 and highlights sensitive changes for manual review. The workflow normally loads the reviewer
 from the base branch. Review workflow changes themselves before relying on
