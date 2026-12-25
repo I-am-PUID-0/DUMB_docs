@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.22](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.21...1.27.22) (2026-12-25)
+
+
+### 🐛 Bug Fixes
+
+* **ci:** harden docs workflow dependencies and changelog handoff ([#392](https://github.com/I-am-PUID-0/DUMB_docs/issues/392)) ([c9aea8a](https://github.com/I-am-PUID-0/DUMB_docs/commit/c9aea8ab49de5d8a284c250deeb69d06080cffc1))
+
 ## [1.27.21](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.20...1.27.21) (2026-12-25)
 
 
