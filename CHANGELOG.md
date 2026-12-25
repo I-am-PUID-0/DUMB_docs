@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.19](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.18...1.27.19) (2026-12-25)
+
+
+### 🐛 Bug Fixes
+
+* **ci:** authenticate coordination reads with bounded public fallback ([#387](https://github.com/I-am-PUID-0/DUMB_docs/issues/387)) ([c00f298](https://github.com/I-am-PUID-0/DUMB_docs/commit/c00f298b0a3d124b9519087a9016e11f782728f5))
+
 ## [1.27.18](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.17...1.27.18) (2026-12-25)
 
 
