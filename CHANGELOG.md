@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.17](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.16...1.27.17) (2026-12-25)
+
+
+### 🚀 CI/CD Pipeline
+
+* reconcile local issue progress from coordinated contributions ([#383](https://github.com/I-am-PUID-0/DUMB_docs/issues/383)) ([cd5f0a8](https://github.com/I-am-PUID-0/DUMB_docs/commit/cd5f0a8badb98b1a6fb628852db6921450697568))
+
 ## [1.27.16](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.15...1.27.16) (2026-12-25)
 
 
