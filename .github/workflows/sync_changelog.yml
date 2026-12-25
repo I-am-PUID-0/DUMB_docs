@@ -1,7 +1,7 @@
 name: Sync Changelog
 
 on:
-  workflow_dispatch:  
+  workflow_dispatch:
   schedule:
     - cron: '0 0 * * *'
   pull_request:
@@ -10,10 +10,13 @@ on:
     branches:
       - master
     paths:
-      - 'pyproject.toml'      
+      - 'pyproject.toml'
 
 jobs:
   update-changelog:
+    if: >-
+      github.repository == 'I-am-PUID-0/DUMB_docs' && github.ref == 'refs/heads/master' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.merged == true)
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -21,7 +24,9 @@ jobs:
 
     steps:
       - name: Checkout MkDocs Repo
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Fetch Changelog
         run: |
@@ -38,40 +43,45 @@ jobs:
         id: check_changes
         run: |
           if git diff --quiet docs/changelog.md; then
-            echo "changed=false" >> $GITHUB_OUTPUT
+            echo "changed=false" >> "$GITHUB_OUTPUT"
           else
-            echo "changed=true" >> $GITHUB_OUTPUT
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Create Pull Request
         if: steps.check_changes.outputs.changed == 'true'
         id: cpr
-        uses: peter-evans/create-pull-request@v8
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           commit-message: "docs: sync DUMB changelog"
+          base: master
           branch: changelog-update
+          add-paths: docs/changelog.md
           title: "docs: sync DUMB changelog"
           body: "This PR updates the changelog from the upstream repo."
           delete-branch: true
 
-      - name: Extract PR Number
-        if: steps.cpr.outputs.pull-request-url != ''
-        id: extract_pr
+      - name: Validate generated PR metadata
+        if: steps.cpr.outputs.pull-request-number != ''
+        env:
+          PR_NUMBER: ${{ steps.cpr.outputs.pull-request-number }}
+          PR_HEAD: ${{ steps.cpr.outputs.pull-request-head-sha }}
         run: |
-          echo "pull_request_number=$(echo "${{ steps.cpr.outputs.pull-request-url }}" | awk -F/ '{print $NF}')" >> $GITHUB_OUTPUT
+          [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]]
+          [[ "$PR_HEAD" =~ ^[0-9a-f]{40}$ ]]
 
       - name: Auto Approve PR
-        if: success() && steps.extract_pr.outputs.pull_request_number != ''
-        uses: hmarr/auto-approve-action@v4
+        if: steps.cpr.outputs.pull-request-number != ''
+        uses: hmarr/auto-approve-action@f0939ea97e9205ef24d872e76833fa908a770363 # v4.0.0
         with:
           github-token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
-          pull-request-number: ${{ steps.extract_pr.outputs.pull_request_number }}
+          pull-request-number: ${{ steps.cpr.outputs.pull-request-number }}
 
       - name: Enable Auto-Merge via gh CLI
-        if: success() && steps.extract_pr.outputs.pull_request_number != ''
-        run: |
-          pr_number=${{ steps.extract_pr.outputs.pull_request_number }}
-          gh pr merge "$pr_number" --squash --auto
+        if: steps.cpr.outputs.pull-request-number != ''
         env:
           GH_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
+          PR_NUMBER: ${{ steps.cpr.outputs.pull-request-number }}
+          PR_HEAD: ${{ steps.cpr.outputs.pull-request-head-sha }}
+        run: gh pr merge "$PR_NUMBER" --squash --auto --match-head-commit "$PR_HEAD"

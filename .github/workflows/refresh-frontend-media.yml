@@ -49,7 +49,7 @@ jobs:
       changed: ${{ steps.attempt.outputs.capture || 'false' }}
       matrix: ${{ steps.sources.outputs.matrix }}
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
@@ -64,7 +64,7 @@ jobs:
             /frontend-media.json
             /mkdocs.yml
             /docs/**/*.md
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: '3.11'
       - name: Skip a superseded queued source check
@@ -101,7 +101,7 @@ jobs:
         run: python scripts/media_refresh_attempts.py identity --selection selection.json
       - name: Restore the most recent attempt receipt
         if: steps.sources.outputs.changed == 'true' && github.event_name == 'schedule'
-        uses: actions/cache/restore@v6
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         continue-on-error: true
         with:
           path: ${{ runner.temp }}/docs-media-attempt
@@ -118,12 +118,12 @@ jobs:
       # schedule retries are held by it; explicit manual retries remain available.
       - name: Remember this capture attempt
         if: steps.attempt.outputs.recorded == 'true'
-        uses: actions/cache/save@v6
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         continue-on-error: true
         with:
           path: ${{ runner.temp }}/docs-media-attempt
           key: docs-media-attempt-v1-${{ steps.candidate.outputs.key }}-${{ github.run_id }}-${{ github.run_attempt }}
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.attempt.outputs.capture == 'true'
         with:
           name: media-source-selection
@@ -143,27 +143,27 @@ jobs:
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: media-source-selection
           path: selection
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: I-am-PUID-0/dmbdb
           ref: ${{ matrix.frontend_commit }}
           path: sources/frontend
           persist-credentials: false
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: I-am-PUID-0/DUMB
           ref: ${{ matrix.backend_commit }}
           path: sources/backend
           persist-credentials: false
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: '3.11'
       - name: Verify source versions and extract backend capabilities without execution
@@ -204,7 +204,7 @@ jobs:
           python scripts/refresh_frontend_media.py verify --plan result/plan.json --package result/frontend
           python scripts/refresh_frontend_media.py verify --plan result/plan.json --package result/showcase --showcase
       - name: Retain complete media proposals
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: frontend-media-${{ matrix.channel }}
           path: result/
@@ -212,7 +212,7 @@ jobs:
           retention-days: 7
       - name: Retain failure diagnostics without raw service state
         if: failure()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: frontend-media-failure-${{ matrix.channel }}
           path: raw-captures/manifest.json
@@ -229,15 +229,15 @@ jobs:
     steps:
       # A fresh trusted checkout validates downloaded data. No upstream source,
       # dependency lifecycle, generated script or browser is executed here.
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-python@v6
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
         with:
           python-version: '3.11'
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: media-source-selection
           path: selection
@@ -245,14 +245,14 @@ jobs:
       # even with merge-multiple:false. Named downloads keep channel paths fixed.
       - name: Download release media into its channel directory
         if: contains(fromJSON(needs.discover.outputs.matrix).include.*.channel, 'release')
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: frontend-media-release
           path: proposals/release
           digest-mismatch: error
       - name: Download development media into its channel directory
         if: contains(fromJSON(needs.discover.outputs.matrix).include.*.channel, 'dev')
-        uses: actions/download-artifact@v8
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: frontend-media-dev
           path: proposals/dev
@@ -274,7 +274,7 @@ jobs:
           PY
       - name: Open or update the generated media PR
         id: media_pr
-        uses: peter-evans/create-pull-request@v8
+        uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         with:
           token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
           base: master
@@ -293,7 +293,7 @@ jobs:
       # and downloaded packages. Never check out candidate PR code here.
       - name: Restore trusted source history after PR creation
         if: steps.media_pr.outputs.pull-request-number != ''
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           fetch-depth: 0
