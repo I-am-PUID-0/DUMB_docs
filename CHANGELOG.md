@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.20](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.19...1.27.20) (2026-12-25)
+
+
+### 🐛 Bug Fixes
+
+* **docs:** keep contributor guidance current in both channels ([#389](https://github.com/I-am-PUID-0/DUMB_docs/issues/389)) ([eb4eb50](https://github.com/I-am-PUID-0/DUMB_docs/commit/eb4eb507b2b81e2ac6db55e61aa1ccb3a1bb0624))
+
 ## [1.27.19](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.18...1.27.19) (2026-12-25)
 
 
