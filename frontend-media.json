@@ -2,7 +2,7 @@
   "channels": {
     "dev": {
       "backend": {
-        "commit": "bf3824eca4022b56fab35ae564180fcd09afff0a",
+        "commit": "0ae712e01aeed31721e8d6ceb2936d02d34aa6b0",
         "ref": "dev",
         "repository": "https://github.com/I-am-PUID-0/DUMB",
         "tag": null,
@@ -11,16 +11,16 @@
       "catalog_sha256": "5291ed23519645f646c7b6c67cfa5ddaac4550049e3940cd29f241d7eb497b2a",
       "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
       "frontend": {
-        "commit": "9f7458425e4c6e64856032e05688ade4840e0787",
+        "commit": "f0d54b76bae39a174b21cb8fe2ee7cf169e2f81f",
         "ref": "dev",
         "repository": "https://github.com/I-am-PUID-0/dmbdb",
         "tag": null,
         "version": "1.94.0"
       },
-      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/bf3824eca402-9f7458425e4c-59e7cfbf5636/manifest.json",
+      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/0ae712e01aee-f0d54b76bae3-d326f9849b99/manifest.json",
       "plan": {
         "backend": {
-          "commit": "bf3824eca4022b56fab35ae564180fcd09afff0a",
+          "commit": "0ae712e01aeed31721e8d6ceb2936d02d34aa6b0",
           "ref": "dev",
           "repository": "https://github.com/I-am-PUID-0/DUMB",
           "tag": null,
@@ -263,7 +263,7 @@
         "channel": "dev",
         "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
         "frontend": {
-          "commit": "9f7458425e4c6e64856032e05688ade4840e0787",
+          "commit": "f0d54b76bae39a174b21cb8fe2ee7cf169e2f81f",
           "ref": "dev",
           "repository": "https://github.com/I-am-PUID-0/dmbdb",
           "tag": null,
@@ -518,7 +518,7 @@
             "version": "4.0.20.3014"
           }
         },
-        "plan_sha256": "a83cce4560b47a33a1ff54f71cb76a9fafcc3b9a14089cbcdb5eb343c6b1765e",
+        "plan_sha256": "edcacdaf3183b5a9aa0142d565dd4a0d3d2a10b9dec62ce0d313bbce6f3c1e31",
         "required_scenarios": [
           "dashboard",
           "dashboard-expanded",
@@ -645,8 +645,8 @@
           "installation_backup_zstd"
         ]
       },
-      "plan_sha256": "a83cce4560b47a33a1ff54f71cb76a9fafcc3b9a14089cbcdb5eb343c6b1765e",
-      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/bf3824eca402-9f7458425e4c-59e7cfbf5636/manifest.json",
+      "plan_sha256": "edcacdaf3183b5a9aa0142d565dd4a0d3d2a10b9dec62ce0d313bbce6f3c1e31",
+      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/0ae712e01aee-f0d54b76bae3-d326f9849b99/manifest.json",
       "tooling_sha256": "b7aa9a336207c6ba66dde95b6d21dd63f359b79a2fd88a4e4d12af8a666f2308"
     },
     "release": {
