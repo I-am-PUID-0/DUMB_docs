@@ -9,9 +9,9 @@ Companions: <!-- Related backend, dashboard or docs PRs and order, or explain wh
 
 Tested SHA: <!-- Full commit tested, from git rev-parse HEAD. -->
 
-Checks: <!-- Replace with commands and results, including unittest discover; build_docs.py; audit_seo.py site; audit_seo.py site/dev; audit_reader_paths.py site. -->
+Checks: <!-- unittest discover: pass; build_docs.py: pass; audit_seo.py site: pass; audit_seo.py site/dev: pass; audit_reader_paths.py: pass -->
 
-<!-- Use passed, failed, skipped, blocked, pending or exit N per command; separate runs with semicolons. -->
+<!-- Use one result per key: pass, fail, blocked, skipped or pending. Put commands and counts below. -->
 
 Blockers: <!-- Failures, skips, environment limits and help needed; otherwise None. -->
 
