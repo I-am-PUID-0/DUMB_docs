@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.18](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.17...1.27.18) (2026-12-25)
+
+
+### 📖 Documentation
+
+* coordinate contributor claims and review evidence ([#380](https://github.com/I-am-PUID-0/DUMB_docs/issues/380)) ([739c506](https://github.com/I-am-PUID-0/DUMB_docs/commit/739c5062792ecc9dd068cd0644028664efedd524))
+
 ## [1.27.17](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.16...1.27.17) (2026-12-25)
 
 
