@@ -74,3 +74,31 @@ test('do not assess stale, superseded, truncated or mismatched data', async () =
   let calls = 0;
   await assert.rejects(inspect(event, async () => [pr, [{ filename: 'x' }], { ...pr, title: 'edited' }][calls++]), /changed/);
 });
+
+test('template comments neither count as evidence nor join unrelated text', () => {
+  const pr = fixture().pull_request;
+  pr.body = 'Re<!-- ignored -->fs #12\nScope: <!-- explain -->\n<!--\nChecks: make verify passed\n-->';
+  const gaps = assess(pr, []).gaps.join();
+  assert.match(gaps, /Refs/);
+  assert.match(gaps, /Scope/);
+  assert.match(gaps, /Checks/);
+});
+
+test('inline code delimiters do not consume later fields or HTML instructions', () => {
+  const pr = fixture().pull_request;
+  pr.body = pr.body.replace('saved setup', 'document the ' + '\x60<!--\x60' + ' marker')
+    .replace('make verify', '\x60make verify\x60') + '\n<!-- Instructions: fill the fields -->';
+  assert.deepEqual(assess(pr, []).gaps, []);
+});
+
+test('explicit success words and complete gate tokens are accepted on both channels', () => {
+  const pr = fixture('DUMB_docs',
+    'python -m unittest discover; scripts/build_docs.py; scripts/audit_seo.py site; scripts/audit_seo.py site/dev --development; scripts/audit_reader_paths.py site').pull_request;
+  for (const word of ['succeeded', 'success', 'successful', 'OK', 'exit 0']) {
+    assert.deepEqual(assess({ ...pr, body: pr.body.replace('passed', word) }, []).gaps, []);
+  }
+  for (const missing of ['scripts/audit_seo.py site;', 'scripts/audit_seo.py site/dev --development;']) {
+    assert.match(assess({ ...pr, body: pr.body.replace(missing, '') }, []).gaps.join(), /full gate/);
+  }
+  assert.match(assess(fixture('DUMB', 'make verify-lite').pull_request, []).gaps.join(), /full gate/);
+});
