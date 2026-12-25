@@ -269,6 +269,21 @@ def apply_release_overrides(
     return [relative for _, _, relative in replacements]
 
 
+def apply_guide_updates(channel: str, version: str, docs: Path) -> None:
+    """Update existing site and project guides without advancing application prose."""
+    if channel == "release":
+        relative = Path("reference/doc-versions.md")
+        if (docs / relative).is_file():
+            shutil.copy2(ROOT / "docs" / relative, docs / relative)
+    apply_release_overrides(channel, version, docs)
+
+    # The contribution process belongs to the docs checkout, not an application
+    # version. Use it even over historical overrides, before HTML and agent exports.
+    contributing = docs / "contributing.md"
+    if contributing.is_file():
+        shutil.copy2(ROOT / "docs" / "contributing.md", contributing)
+
+
 def build_channel(
     channel: str, metadata: dict, scratch: Path, output: Path, site_url: str
 ) -> list[str]:
@@ -283,13 +298,7 @@ def build_channel(
     shutil.copytree(ROOT / "overrides", work / "overrides")
     docs = work / "docs"
     media_renderer = MediaRenderer(ROOT, channel, settings)
-    # This guide describes the documentation site's current controls and update
-    # policy, independently of the selected DUMB application's frozen guides.
-    if channel == "release":
-        relative = Path("reference/doc-versions.md")
-        if (docs / relative).is_file():
-            shutil.copy2(ROOT / "docs" / relative, docs / relative)
-    apply_release_overrides(channel, settings["version"], docs)
+    apply_guide_updates(channel, settings["version"], docs)
     include_dev = channel == "dev" or settings.get("include_development", False)
     if channel == "release":
         metadata["_released_dev_blocks"] = {}
