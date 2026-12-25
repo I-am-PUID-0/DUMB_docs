@@ -113,6 +113,11 @@ Existing external Radarr, Sonarr, Lidarr and Whisparr servers can be registered 
 
 Lists such as external servers and indexers have individual entries with guided fields. Choosing an installed indexer definition refreshes its advertised settings, including masked credential inputs. Entries omitted from a later draft do not authorize deleting native settings.
 
+If you deselect an external Arr connection, its registration and native settings
+remain intact, but the checklist recalculates required connection tasks from the
+current arrangement. A previously selected external service does not remain a
+blocking requirement just because its registration is retained.
+
 Choices refresh as you select targets. Some profiles, roots or generated keys are
 discoverable only after first start or initial account setup. An unavailable menu
 explains what must be ready first. Use **Do this later** to retain the unfinished
