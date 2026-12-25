@@ -53,22 +53,54 @@ DUMB's release branch is `master`; dmbdb's release branch is `main`. Normal fixe
 
 A change can span repositories. An API change may need a dashboard capability check and a docs update; a dashboard workflow change may need revised user instructions.
 
+## Coordinate before coding
+
+For people and coding agents: search the [shared DUMB project](https://github.com/users/I-am-PUID-0/projects/7)
+and open PRs across DUMB, dmbdb and DUMB_docs. Reuse the issue that describes
+the work, or open one in the repository that owns the problem. Post **one
+comment** there, starting with `Claim:`, before editing. For example:
+
+```text
+Claim: distinguish intentionally skipped setup choices from unresolved inputs
+Component: setup review, optional service selection
+Repositories: DUMB, dmbdb, DUMB_docs
+Acceptance: turning off an optional service no longer blocks a saved run
+Dependencies: confirm the backend status contract before changing the UI
+```
+
+Name the specific area, not an entire repository. Coordinate any overlaps on
+the issue. Link companion PRs as they open, and post `Release claim` on its
+own to withdraw your claim. Anyone can declare scope; only invited accounts'
+claims are recognised automatically. Otherwise wait for the maintainer to
+confirm the claim. Check the **Coordination** and **Review queue** views in
+the shared project. Assignment tracks maintainer responsibility, not who is
+coding. Contributors need no project write access.
+
+The maintainer controls risk, acceptance, approvals and merges. A claim is
+not permission to change a sensitive design.
+
+Discuss service lifecycle, startup, updates and configuration before coding.
+Get explicit maintainer agreement before changing authentication, credentials,
+backups, migrations, destructive operations or privileged workflows. Use private
+reporting for suspected vulnerabilities. Keep credentials and personal data
+out of issues, logs and examples.
+
 ## Develop and validate
 
 Use the selected repository's devcontainer and checked-in instructions. For the backend, fork the repo, create a feature branch from `dev`, and run focused tests while iterating.
 
-Before opening a backend pull request:
+For a backend handoff, check the hooks and run the full verification gate:
 
 ```bash
-make format
+make check-hooks
 make verify
 ```
 
 `make format` applies formatting; `make verify` checks metadata, the lockfile, formatting, lint, syntax, tests, and security. Run it in a disposable development environment rather than against a live media library.
 
-For the dashboard, use the pinned package manager, a frozen lockfile installation, the relevant test scripts, and a production build. Embedded routing changes need the repository's browser checks as well.
+For the dashboard, use Node 24 and the pinned pnpm 10 release. After a frozen lockfile install, follow the [dashboard setup instructions](https://github.com/I-am-PUID-0/dmbdb/blob/dev/CONTRIBUTING.md#required-checks) and run `pnpm hooks:check` and `pnpm verify`, including both browser suites.
 
-For docs, use the [repository README](https://github.com/I-am-PUID-0/DUMB_docs#readme) for the current build and validation commands. Check both release and development output when changing channel-specific content.
+For docs, use the [repository README](https://github.com/I-am-PUID-0/DUMB_docs#readme) for the current build and validation commands. Run the tooling tests, build both channels, audit SEO for each and check reader paths. Document a dev-only feature as such; a merged PR does not mean a release shipped.
 
 ### Service installer and updater regressions
 
@@ -84,6 +116,28 @@ make regression-service-updates REGRESSION_JOBS=2
 Two workers are the default because source builds can be resource-intensive. To focus a run, pass `REGRESSION_ARGS="--case <case-id>"`; use `--include-pending` while qualifying a pending entry. `--use-gh-auth-token` uses the current GitHub CLI token without printing it.
 
 The matrix is `scripts/service_update_regression_matrix.json`. Qualified entries run by default. Pending entries still need prior versions, dependency fixtures, or disposable credentials. Reports go to ignored `.regression-reports/`; the separate verified install cache is retained for reuse checks.
+
+## Handoff to the maintainer
+
+Open a draft for early coordination. Focused tests are useful while iterating;
+do not bypass installed hooks. Before requesting review, run the full gate on
+the clean revision you intend to submit. If blocked, keep the PR in draft and
+explain the environment, checks that passed, failure and help needed. Refresh
+the evidence after each push or rebase. A pending approval is not a test result.
+
+Use the PR template even from a CLI. Include a non-closing `Refs #123` line
+(or `Refs I-am-PUID-0/DUMB#123` for a backend issue), then one line per field:
+`Scope:`, `Companions:` (PR links or why none), `Tested SHA:` (full output of
+`git rev-parse HEAD`), `Checks:` (commands and results), and `Blockers:`
+(what failed, was skipped or remains to verify; otherwise `None`). Separate
+local evidence from hosted checks. Do not copy a green result from another
+revision. Leave completion trailers to maintainers.
+
+The **Contribution evidence (advisory)** Actions summary flags missing details
+and highlights sensitive changes for manual review. It reads the base branch's
+policy, not the proposed code. It cannot prove a local test ran or authorize
+execution, merging or publication. Maintainers independently check the issue,
+changed files and CI. Fork checks may require approval before they start.
 
 ## Submit a pull request
 
