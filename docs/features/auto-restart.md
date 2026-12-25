@@ -64,7 +64,7 @@ DUMB checks the tracked process, configured ports, and an allowlisted read-only 
 
 Indexer/provider warnings, missing articles, and content-health failures are not restart signals. Check the provider, storage, or application error first; restarting a healthy application will not usually repair them.
 
-When a health probe is already in progress, another caller waits for that result instead of starting a duplicate probe. A caller whose bounded wait expires remains **Starting** until the original probe settles; it does not add an unhealthy count. If a non-Silo application probe itself times out, DUMB keeps checking the process and ports, reports **Degraded** with `healthy: false`, and counts that explicit failed health result toward the configured threshold.
+When a health probe is already in progress, another caller waits for that result instead of starting a duplicate probe. A caller whose bounded wait expires remains **Starting** until the original probe settles; it does not add an unhealthy count. These are separate timeout cases: if the underlying non-Silo HTTP probe reaches its deadline, DUMB reports **Unhealthy** for that check and counts it toward the configured threshold.
 
 <details class="geek-details" markdown="1">
 <summary>Technical details: application probes</summary>
