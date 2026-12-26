@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.30](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.29...1.27.30) (2026-12-26)
+
+
+### 🐛 Bug Fixes
+
+* **deps:** update 2 linked dependencies ([#395](https://github.com/I-am-PUID-0/DUMB_docs/issues/395)) ([c78eb0a](https://github.com/I-am-PUID-0/DUMB_docs/commit/c78eb0a270958c16789956f01a01b788e6a01d60))
+
 ## [1.27.29](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.28...1.27.29) (2026-12-26)
 
 
