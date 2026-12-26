@@ -27,6 +27,10 @@ required.
 
 The native helper keeps DUMB and its managed applications in one LXC. Applications in another LXC need an explicit storage-sharing plan.
 
+<!-- dev:start -->
+[Security monitoring](../features/security.md#understand-network-scope) covers processes DUMB can attribute to this installation. Do not expect an inventory of all LXC or Proxmox host processes.
+<!-- dev:end -->
+
 ```mermaid
 flowchart TD
     Host["Proxmox host: run the reviewed helper"] --> LXC["Dedicated DUMB LXC"]
@@ -341,8 +345,13 @@ DUMB_CONTROLLER_BRANCH=dev update
 ```
 
 The branch choice is saved only after the candidate starts and passes the API
-health check, so later `update` runs continue following it. Return to the stable
-release channel with:
+health check, so later `update` runs continue following it.
+
+<!-- dev:start -->
+**Before switching to a controller that predates Security**, stop DUMB and [move its private monitoring directory out of the configuration tree](../features/security.md#before-downgrading-dumb). Disabling monitoring does not prevent older controllers from changing ownership at startup.
+<!-- dev:end -->
+
+Return to the stable release channel with:
 
 ```bash
 DUMB_CONTROLLER_BRANCH=latest update

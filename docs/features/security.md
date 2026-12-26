@@ -1,0 +1,174 @@
+---
+development_only: true
+title: Security monitoring
+description: Turn on DUMB security monitoring, review process and connection history, investigate findings and control who can see the data.
+icon: lucide/shield-check
+---
+
+# Security monitoring
+
+Open **Workspace → Security** to see which apps are listening for connections, investigate unusual activity and review what changed while the dashboard was closed. DUMB records observations and raises findings. It does **not** block traffic, stop processes or change file permissions.
+
+## Turn on monitoring
+
+1. Enable [DUMB authentication](authentication.md) and sign in. A login to Plex or another embedded app is not a DUMB login.
+2. Open **Security → Settings**. Monitoring starts **Disabled**, including after an upgrade from a version without this feature.
+3. Choose **Standard** for regular process and connection history, or **Minimal** to reduce background work. Review retention and alert settings, then select **Save settings**.
+4. Check **Overview** for the active profile, collection health and the time of the latest scan. Open **Processes** and compare a running service with its entry on the dashboard.
+5. On **Network**, check a known listener against the service's configured port. With **Minimal**, use **Scan now** for a current snapshot. Wait at least five seconds between manual scans. A snapshot cannot reconstruct earlier connections.
+
+No host agent, Docker socket, new container privileges or external reputation service is needed. Collection runs on the backend; leaving this page does not stop monitoring.
+
+!!! warning "Who can see the data?"
+
+    All accepted DUMB users, including local and OpenID Connect (OIDC) users, have management access. They can inspect activity and change monitoring settings. Restrict who can sign in. Disabling DUMB authentication suspends monitoring and blocks access to the detailed views; it does not delete saved data.
+
+## Choose a profile
+
+| Profile | Use it when… |
+| --- | --- |
+| **Disabled** | You want no additional security collection. Ordinary authentication, service logs and [Metrics](../frontend/metrics.md) remain separate. |
+| **Minimal** | You need periodic checks and audit records, but no background connection history. |
+| **Standard** | You want to compare activity across restarts or investigate an event after it happened. |
+| **Enhanced** | You need more frequent samples and can afford more processing and storage. |
+| **Custom** | You want different collection, retention or notification settings, or want to receive events from a trusted sensor. |
+
+### Choose frequency and history
+
+All three active presets include administrative auditing. Notifications and incoming sensor events are off by default.
+
+| Target or limit | Minimal | Standard | Enhanced |
+| --- | --- | --- | --- |
+| Processes | 30 sec | 5 sec | 2 sec |
+| Listeners | 30 sec | 10 sec | 2 sec |
+| Connections | On demand | 10 sec | 2 sec |
+| Accounts and groups | 15 min | 5 min | 1 min |
+| Posture | 6 hr | 1 hr | 15 min |
+| File integrity | Off | Daily | Every 6 hr, expanded |
+| Open files | Off | Off | 15 sec |
+| Activity history | Off | 7 days | 30 days |
+| Findings and audit | 30 days | 90 days | 180 days |
+| Storage budget | 25 MB | 150 MB | 500 MB |
+
+To adapt a preset, select it first, then edit a field. The profile becomes **Custom**. For example, start with **Standard** and change the network interval to `30` seconds for fewer connection and listener samples without reducing the activity history period. Set a collection interval to `0` to switch off that collector. **Integrity scan window** uses UTC, not your browser's local time.
+
+**Minimal** checks listeners with processes even though connections are on demand. Once you switch to **Custom**, a zero network interval turns off both scheduled listener and connection checks. Set a nonzero network interval if you need them.
+
+Review the limits before you **Save settings**. A shorter policy can expire existing records. Switching to **Minimal** or setting activity history to zero discards earlier activity history. To restore a preset, select it again and save.
+
+More frequent scans reduce the time between observations but can still miss brief activity. A smaller history budget can shorten the time you have to investigate. Check collection health after changing the profile, particularly on a busy host or a small NAS.
+
+## Look up an earlier connection
+
+1. Select **Network → View history**. In **Activity**, select **24 hours** under **Period**, or use **Custom range** for a specific time in your local time zone.
+2. Enter the exact **Service instance**, or enter part of an address or port in **Search records**. Select **Search history**.
+3. Expand a matching record and compare the local address, peer, direction and process ID. Use **Related activity** to look at the same service around that observation. Choose **Return to previous filters** to go back.
+
+**Refresh snapshot** refreshes current data, not a saved history search. Run **Search history** again for newer observations. Check **Last scan**, not just the time your browser retrieved the snapshot.
+
+## Investigate a DUMB sign-in
+
+1. Open **Security → Audit**. Select the local **Period** to check and leave **Service instance** blank.
+2. In **Search records**, enter `login` for a local password sign-in or `oidc` for an external identity provider. Select **Search history**.
+3. Expand a record and check **Operation**, **Outcome**, **Actor** and **Provider**. An accepted `login` or `exchange_oidc_code` indicates that DUMB accepted the sign-in. A redirected `oidc_callback` alone does not; look for the code exchange. A rejected attempt can show an unverified actor. Do not assume that a named user made the attempt.
+4. To investigate repeated failures, open **Findings**, enter `repeated-signin-failure` under **Rule** and select **Search history**. Compare times with the identity provider's own records before changing account access.
+
+OIDC actors appear as pseudonyms beginning with `identity-`, not as raw provider identities. Use the pseudonym to group events within DUMB. Compare timestamps with your identity provider’s records, not the identity strings themselves. A pseudonym is still sensitive.
+
+DUMB groups rejected requests from unverified actors by operation and hour. Check the record's **Count**, **First seen** and **Last seen** rather than counting rows or assuming all attempts came from one person.
+
+Audit history requires **Administrative audit** to have been enabled at the time. It cannot reconstruct sign-ins to embedded apps, or attempts rejected by an upstream proxy before reaching DUMB. **Accounts** lists operating system identities instead.
+
+## Investigate a finding
+
+For example, suppose a database starts listening on all interfaces after a restart.
+
+1. In **Findings**, open the finding and check the service instance, rule, severity and evidence. A **listener** is a socket waiting for connections; it does not mean anyone successfully connected.
+2. Use **Related activity** to review nearby events. Check **Audit** for a configuration change or restart, then **Processes** and **Network** for the owning process and address. An event at a similar time is a lead, not proof of who changed the file.
+3. In **Posture**, review the configuration risk and suggested fix. If only local apps need the database, check whether its bind address can be restricted to loopback. Confirm remote clients do not depend on it first.
+4. After making an intentional change, wait for a new scan and verify the new listener. **Resolve** the finding when you're satisfied; resolving a record does not fix the service.
+
+**Acknowledge** marks a finding as seen and quiets repeat alerts for that record. Higher severity can reopen it. Use **Reopen** if it needs further review. If the activity is expected, prefer a narrow, time-limited **Add exception** for that rule and instance over turning the whole collector off. An exception applies to the whole rule for that service, not just one address. Record why and how long it should apply without including secrets. Choose **Overview → Review exceptions**, expand the record and select **Remove exception** to end it early.
+
+### Read the evidence
+
+| View | What to check |
+| --- | --- |
+| **Activity** | Compare observations over the same interval. First and last seen are sample times, not exact start or end times. Repeated observations can describe the same socket. |
+| **Processes** | Check the parent, service and operating system identity. An unrecognized process is one DUMB could not match, not necessarily malware. Helpers such as transcoders can be legitimate. |
+| **Accounts** | Review changes to Linux users and groups separately from dashboard accounts. A shared user ID alone does not identify which app acted. |
+| **Integrity** | A changed fingerprint indicates different content, not who wrote it or whether the original was safe. Seeing a file open does not prove the process read it. |
+| **Audit** | Review DUMB actions and their outcomes. An accepted request is not proof that the underlying operation finished. The audit cannot reconstruct every action inside a separate app. |
+| **Posture** | Review current settings and exposure. An unavailable check is not a pass, and a warning is not proof of compromise. |
+
+For service configuration, search **Audit** for `read_service_config` to find requests to view settings or `write_service_config` to find requests with updates. Check **Outcome** too: a rejected write is not a saved change.
+
+**Detection sensitivity** controls which rules produce findings. **Balanced** starts at medium severity. **Strict** includes low severity, while **High only** starts at high. This is distinct from which findings send a notification.
+
+Open **Overview → Review baseline** to see learned process identities and public peers. Learning requires activity history. Learned patterns describe previous observations; they do not grant trust. For example, a new content delivery address after an update can be normal. Verify the update and its source before dismissing an unexpected executable change.
+
+### What file checks cover
+
+DUMB checks selected controller files, managed executables and sensitive settings. **Expanded integrity targets** adds eligible application configuration files. It does not walk media libraries or download folders. Files on unsupported or remote mounts, symlinks, or files beyond the scan budget can have limited or no coverage.
+
+DUMB can fingerprint local executables and selected controller code. For sensitive settings it compares metadata such as identity, owner and modification time instead of hashing credentials. With open-file sampling enabled, **Integrity** also shows processes holding selected files open. Check integrations that legitimately share settings before treating this as unexpected access.
+
+## Understand network scope
+
+Security focuses on processes in this DUMB installation. A connection can show a remote peer without making that peer's other traffic part of the report. An address can belong to a proxy rather than the original client. Direction may be inferred or unknown. A UDP endpoint is not an established session.
+
+| Deployment | How to interpret the result |
+| --- | --- |
+| Docker bridge | A listener inside DUMB does not prove Docker published that port. Check the [port mappings](../deployment/networking.md). |
+| Host networking | A wildcard bind such as `0.0.0.0` or `::` can expose a service on host interfaces, subject to routing and firewall rules. Loopback can reach unrelated services on the host. |
+| VPN or shared network | DUMB can show a connection to a proxy without knowing the proxy's upstream destination. [Interface totals](../frontend/metrics.md) may include other traffic; they are not per-app bandwidth. |
+| macvlan or ipvlan | Check routing to the container address itself. Missing Docker port mappings do not establish isolation. |
+| Native [Proxmox LXC](../deployment/proxmox.md), shared process namespace or restricted container | When the process boundary is uncertain, DUMB follows its own process tree and skips system account inventory. This is not a host inventory. Do not grant extra privileges just to fill a gap. |
+
+## Alerts and optional sensors
+
+To get only urgent alerts without reducing collection, choose **Critical** under **Minimum notification severity** in **Security → Settings**. Leave **Detection sensitivity** unchanged and select **Save settings**. Configure a destination in [Settings → Notifications](notifications.md), check its event and severity filters and review delivery history. A successful test message bypasses normal routing; check a real finding before relying on delivery.
+
+To receive events from a trusted external sensor, configure its credential on the server first. Keep **Processes** at a nonzero interval, select **Accept external sensor events** and save. DUMB does not install the sensor or grant it control over the host. Treat a sensor report as a claim from that source, not independent confirmation. See the [sensor API](../api/security.md#send-an-optional-sensor-event) for authentication, accepted data and limits.
+
+## Retention and privacy
+
+Security history and settings are stored next to the main configuration, normally in `/config/.dumb-security/history.sqlite3`. Keep the configuration volume persistent and restrict this directory to the DUMB controller. Process identities, remote endpoints and account activity are sensitive even without passwords. Redact them before sharing screenshots or logs. The parent configuration directory can be writable by managed services. DUMB blocks access to the security store when it detects relocation, but no internal collector is tamper-proof. For independent evidence, keep separate records outside DUMB, such as logs from a trusted host sensor.
+
+Age and size limits both apply. Under storage pressure, older observations can expire before the requested number of days; even findings and audits may be discarded. Use **Security → Settings → Collector health** to check the current state. Expiry can run when the monitor starts or when you access saved data, even if background collection is off.
+
+Selecting **Disabled** stops monitoring but keeps the previous retention limits. You can still view retained history with DUMB authentication. The latest account and integrity comparison data is kept separately, even with monitoring disabled or activity history set to zero.
+
+**Reset baseline** clears learned patterns, not account and file comparisons or the activity log. **Purge history** removes activity, audit records, findings, patterns, comparisons and exceptions. Review what you need to keep first. Deleting local history cannot recall copies in snapshots, older archives or delivered notifications.
+
+### Require the original security store
+
+After first setup, you can pin the security store to this installation. Copy the `installation_id` UUID from the [Security overview](../api/security.md#read-and-change-settings) into `DUMB_SECURITY_EXPECTED_INSTALLATION_ID` in the controller's deployment environment, **outside the managed volume**. Restart DUMB and verify that Security opens with the expected history.
+
+With this setting, a missing or mismatched store makes Security unavailable instead of starting fresh. Check the original storage and mount before retrying. A move to another host with this setting requires retaining the original private store; an installation archive alone is not enough.
+
+## Backups and restores
+
+DUMB excludes the entire `.dumb-security` directory from new [installation backups](installation-backups.md#what-an-installation-backup-contains). Restoring an installation preserves the destination's local security settings, installation ID and history. An older archive cannot replace them. A fresh destination does not inherit monitoring from the source. A restore can replace DUMB authentication settings, changing who can see the retained history. Before allowing access, verify sign-in settings and **Security → Settings** on the destination.
+
+If you need a separate copy, stop DUMB first and protect the entire directory as controller-only data. A host or volume snapshot can include this directory even though DUMB's installation archive does not.
+
+## Before downgrading DUMB
+
+!!! danger "Disabling monitoring does not protect saved data on an older version"
+
+    A DUMB controller that predates Security can change the ownership of files under the configuration directory at startup. This can make private monitoring data accessible to managed apps. Complete these steps **before** starting the older image or controller, even if you disabled monitoring.
+
+1. Stop DUMB and verify that it stays stopped. For Docker, identify the host storage mapped to `/config`. For native installations, work inside the DUMB LXC.
+2. If `/config/.dumb-security` exists, move the entire directory, including hidden files, outside the configuration tree to independent private storage accessible only to the controller. Keep its ownership and restrictive permissions. Do not leave a symlink behind.
+3. Verify that the private copy is complete, the original path is absent and managed services cannot access the destination. If any check fails, leave the older controller stopped.
+4. Only then start the older DUMB version. Keep the private copy outside its configuration directory.
+
+## If data is missing
+
+- **Security is absent or unavailable:** check both versions in **Settings → About**, then confirm DUMB authentication is enabled and sign in again. A dashboard update alone cannot add the backend feature.
+- **No connection history:** check the selected profile and time range. Minimal only scans connections on request. Activity before monitoring started, between samples or beyond retention may be missing.
+- **Partial or stale results:** check the latest successful scan, permissions and storage. A **backoff** state means DUMB has increased the time between scans. Check skipped, dropped and error counts in **Collector health**, reduce the collection frequency and recheck. An empty result during a gap is not evidence that nothing happened.
+- **The installation or settings changed:** reload **Security**, confirm the installation and review its current settings or finding before trying again. Do not repeat a purge or other action against a different installation.
+- **Storage unavailable:** check free space, backup or recovery activity and controller ownership. DUMB requires a private history directory and file. Do not grant group or public access to work around a permission error.
+- **No alerts:** check the finding threshold, active exceptions, cooldown and destination filters. Review local findings separately from outbound delivery.

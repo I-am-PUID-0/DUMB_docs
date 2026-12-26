@@ -188,6 +188,10 @@ Bundling the tools does not enable conversion profiles or change existing librar
 
 ## Update or stop
 
+<!-- dev:start -->
+**Before switching to an image that predates Security**, stop DUMB and [move its private monitoring directory out of the configuration tree](../features/security.md#before-downgrading-dumb). Disabling monitoring does not prevent older images from changing ownership at startup.
+<!-- dev:end -->
+
 To adopt a new DUMB image while preserving bind-mounted data:
 
 ```bash
