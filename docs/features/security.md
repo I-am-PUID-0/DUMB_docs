@@ -75,6 +75,8 @@ More frequent scans reduce the time between observations but can still miss brie
 
 OIDC actors appear as pseudonyms beginning with `identity-`, not as raw provider identities. Use the pseudonym to group events within DUMB. Compare timestamps with your identity provider’s records, not the identity strings themselves. A pseudonym is still sensitive.
 
+DUMB groups rejected requests from unverified actors by operation and hour. Check the record's **Count**, **First seen** and **Last seen** rather than counting rows or assuming all attempts came from one person.
+
 Audit history requires **Administrative audit** to have been enabled at the time. It cannot reconstruct sign-ins to embedded apps, or attempts rejected by an upstream proxy before reaching DUMB. **Accounts** lists operating system identities instead.
 
 ## Investigate a finding
@@ -131,13 +133,19 @@ To receive events from a trusted external sensor, configure its credential on th
 
 ## Retention and privacy
 
-Security history and settings are stored next to the main configuration, normally in `/config/.dumb-security/history.sqlite3`. Keep the configuration volume persistent and restrict this directory to the DUMB controller. Process identities, remote endpoints and account activity are sensitive even without passwords. Redact them before sharing screenshots or logs. Anyone with sufficient control over the installation could change local history; it is not an independent audit archive.
+Security history and settings are stored next to the main configuration, normally in `/config/.dumb-security/history.sqlite3`. Keep the configuration volume persistent and restrict this directory to the DUMB controller. Process identities, remote endpoints and account activity are sensitive even without passwords. Redact them before sharing screenshots or logs. The parent configuration directory can be writable by managed services. DUMB blocks access to the security store when it detects relocation, but no internal collector is tamper-proof. For independent evidence, keep separate records outside DUMB, such as logs from a trusted host sensor.
 
 Age and size limits both apply. Under storage pressure, older observations can expire before the requested number of days; even findings and audits may be discarded. Use **Security → Settings → Collector health** to check the current state. Expiry can run when the monitor starts or when you access saved data, even if background collection is off.
 
 Selecting **Disabled** stops monitoring but keeps the previous retention limits. You can still view retained history with DUMB authentication. The latest account and integrity comparison data is kept separately, even with monitoring disabled or activity history set to zero.
 
 **Reset baseline** clears learned patterns, not account and file comparisons or the activity log. **Purge history** removes activity, audit records, findings, patterns, comparisons and exceptions. Review what you need to keep first. Deleting local history cannot recall copies in snapshots, older archives or delivered notifications.
+
+### Require the original security store
+
+After first setup, you can pin the security store to this installation. Copy the `installation_id` UUID from the [Security overview](../api/security.md#read-and-change-settings) into `DUMB_SECURITY_EXPECTED_INSTALLATION_ID` in the controller's deployment environment, **outside the managed volume**. Restart DUMB and verify that Security opens with the expected history.
+
+With this setting, a missing or mismatched store makes Security unavailable instead of starting fresh. Check the original storage and mount before retrying. A move to another host with this setting requires retaining the original private store; an installation archive alone is not enough.
 
 ## Backups and restores
 
