@@ -56,6 +56,7 @@ Choose a task to find its controls, configuration, and recovery steps. For a lis
 <!-- dev:start -->
 ## Development additions
 
+- [Security monitoring](security.md) shows live connections, reviews unexpected activity and keeps local history.
 - [Setup checklist and automation](setup-checklist.md) retains missing inputs, verified connections, and manual work.
 - [Backup storage](backup-storage.md) registers mounted archive destinations.
 - [Installation backup and restore](installation-backups.md) protects managed installation state.

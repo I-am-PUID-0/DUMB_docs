@@ -33,6 +33,10 @@ flowchart TD
 | `PUID` | `1000` | Managed-service user ID; must be greater than `0` |
 | `PGID` | `1000` | Managed-service group ID; must be greater than `0` |
 | `TZ` | unset | Time zone (for example `America/New_York`) |
+<!-- dev:start -->
+| `DUMB_SECURITY_EXPECTED_INSTALLATION_ID` | unset | Optional [security store identity](../features/security.md#require-the-original-security-store). Set the installation UUID outside the managed volume after first setup. |
+| `DUMB_SECURITY_SENSOR_TOKEN` | unset | Dedicated backend environment credential for [optional sensor events](../api/security.md#send-an-optional-sensor-event). Not a dashboard token or a normal configuration override. |
+<!-- dev:end -->
 | `DUMB_PNPM_STORE_ROOT` | `/config/.pnpm-store` | Persistent pnpm package store root used during service setup/builds. Override only if `/config` is not suitable. |
 | `DUMB_BUN_CACHE_ROOT` | `/config/.bun-cache` | Persistent Bun package cache root used during Bun-based service setup/builds, such as Pulsarr. Override only if `/config` is not suitable. |
 | `DUMB_YARN_CACHE_ROOT` | `/config/.yarn-cache` | Persistent Yarn package cache root used during source builds, such as Maintainerr. Override when `/config` is on slower network storage. |

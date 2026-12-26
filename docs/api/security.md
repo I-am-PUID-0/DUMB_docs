@@ -1,0 +1,139 @@
+---
+development_only: true
+title: Security monitoring API
+description: Check DUMB security monitoring availability, query local history, manage findings and authenticate optional sensor submissions.
+icon: lucide/shield-check
+---
+
+# Security monitoring API
+
+Use the [Security guide](../features/security.md) to choose a profile and interpret findings. Detailed records and management actions require [DUMB authentication](auth.md), even on a trusted network. Send a valid DUMB bearer token; do not put credentials or search terms in the URL.
+
+## Dashboard and backend routes
+
+The table uses backend-native paths. Through the dashboard, replace `/security/` with `/api/dumb-security/`. Submit sensor events directly to the backend, not to the dashboard gateway.
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/security/status` | Check support, availability and whether monitoring is enabled. |
+| `GET` | `/security/overview` | Read the current inventory, health, policy, installation ID and settings revision. |
+| `POST` | `/security/history` | Query retained records using a JSON body, not query parameters. |
+| `PUT` | `/security/settings` | Save the selected profile and policy. |
+| `POST` | `/security/action` | Apply an explicit action such as acknowledging a finding. |
+| `POST` | `/security/sensor` | Submit an external observation with a separate sensor credential. |
+
+For example, check the dashboard gateway from the machine running DUMB:
+
+```bash
+curl --fail -H "Authorization: Bearer $DUMB_ACCESS_TOKEN" \
+  http://localhost:3005/api/dumb-security/status
+```
+
+Check for `security_monitoring=true` and numeric `security_monitoring_protocol=1` in [process capabilities](process.md). On `/security/status`, check `version`, `available`, `enabled` and `reason` before requesting detail. Treat an unsupported version or missing route as unavailable, not as a healthy system with no findings. The dashboard refreshes snapshots over HTTP; security monitoring is separate from the Metrics WebSocket.
+
+## Search history
+
+To read the most recently observed connections, send this JSON body to `POST /security/history`:
+
+```json
+{"section": "network", "limit": 50, "offset": 0}
+```
+
+Use `total` and `items` to page through results. `limit` accepts 1–200 (default 50); `offset` starts at zero. Order is most recently seen first. New observations can move entries between pages. The row's `count` measures observations, not distinct connection attempts.
+
+- Use exact `section`, `service`, `severity`, `rule` or `status` filters. Use `q` for a substring such as a port number.
+- Set `since` and `until` to Unix timestamps in seconds. Rows whose observation period overlaps the requested interval can match.
+- For `section` use `processes`, `network`, `accounts`, `integrity`, `files`, `posture`, `audit`, `findings`, `exceptions`, `baseline`, `sensor` or `intelligence`.
+
+## Read and change settings
+
+Read `GET /security/overview` before editing. Keep `installation_id` and `revision` from the same response as `settings` and `presets`. The installation ID and revision are strings. Treat the revision as an opaque value, not a sequence number.
+
+Send three fields to `PUT /security/settings`: copy `installation_id` into `expected_installation_id`, copy `revision` into `expected_revision`, and put the policy in `settings`. For example, to enable Standard **for the first time**, when the overview reports an empty installation ID and revision `initial`, send:
+
+```json
+{
+  "expected_installation_id": "",
+  "expected_revision": "initial",
+  "settings": {"profile": "standard"}
+}
+```
+
+Do not reuse these initial values for an existing installation. Use an explicit `profile` for every update. For a preset, the profile alone is sufficient **inside** `settings`. For individual changes, copy the full current policy into `settings`, set its `profile` to `custom` and edit the intended keys. This is not a partial update.
+
+The response is the effective policy. Re-read the overview for the current installation ID and revision before another change. Changing profiles can shorten retention or switch off external event ingestion.
+
+| Custom fields | Accepted values |
+| --- | --- |
+| `processes_sec`, `network_sec` | 0 to disable, otherwise at least 2 seconds. |
+| `accounts_sec`, `posture_sec` | 0 or at least 60 seconds. |
+| `integrity_sec`, `files_sec` | 0 or at least 300 and 15 seconds respectively. |
+| `integrity_hour` | −1 for any hour or 0–23 UTC. |
+| `audit`, `baseline`, `expanded`, `sensors` | Booleans. `sensors: true` requires a nonzero `processes_sec`. |
+| `sensitivity` | `balanced`, `strict` or `high_only`. |
+| `notify`, `cooldown_min` | `off`, `medium`, `high` or `critical`; 1–1440 minutes. |
+| `history_days`, `audit_days`, `findings_days` | 1–365 days. Activity history also accepts 0. |
+| `max_mb` | 10–1024 MB. |
+
+All collection intervals use whole seconds up to 604800. In Custom, `network_sec` controls scheduled listener and connection scans together. Minimal is a special case: listeners are checked with the process inventory without retaining connection history. Set `settings` to `{"profile":"disabled"}` to stop monitoring, not a Custom configuration with zero intervals.
+
+## Act on a record
+
+Send a JSON object to `POST /security/action`. **Every action**, including a scan, baseline reset or purge, requires `expected_installation_id` from the overview you reviewed. For actions on records, also use the numeric `id` from that installation's history, not a process ID. Replace the example UUID with the overview's `installation_id` and `42` with the finding's ID:
+
+```json
+{
+  "expected_installation_id": "00000000-0000-4000-8000-000000000000",
+  "action": "acknowledge",
+  "id": 42
+}
+```
+
+| `action` | Input and effect |
+| --- | --- |
+| `acknowledge`, `resolve`, `reopen` | Supply the finding `id` to change its review status. |
+| `suppress` | Supply the finding `id`, a non-sensitive `reason` (3–120 characters) and `hours` (1–8760). Replaces an exception for that service and rule. |
+| `remove_exception` | Supply the exception record's `id`, not the original finding's ID. |
+| `scan_network` | Request an on-demand snapshot at most once every five seconds. No connection history is written. |
+| `reset_baseline` | Forget learned patterns. |
+| `purge` | Permanently remove retained activity, audits, findings, exceptions and learned patterns. Settings remain. |
+
+Confirm destructive actions in your client before submitting. If a request times out, check current state before retrying. Do not log response bodies containing operator activity.
+
+## Send an optional sensor event
+
+1. Configure a dedicated, randomly generated `DUMB_SECURITY_SENSOR_TOKEN` of 32–512 printable, non-whitespace ASCII characters in the backend environment. Restart DUMB with the updated environment. Keep the token separate from dashboard tokens. The controller reads the token once at startup and removes it from the environment inherited by managed services. Protect the deployment environment too: do not commit tokens, and rotate a compromised token by replacing it and restarting the controller.
+2. Enable DUMB authentication and monitoring. Opt into external sensors in **Security → Settings** and save. Read the installation ID and the exact service name from the current process inventory. Process collection must be active and have completed a scan. Set nonzero activity retention to keep sensor history.
+3. Send JSON to `POST /security/sensor` with `Authorization: Bearer <sensor-token>`. For the default [Docker deployment](index.md#connect-through-the-dashboard), run the trusted event forwarder in DUMB's network namespace and use `http://127.0.0.1:8000/security/sensor`. For example, a separate Compose forwarder can share that namespace with `network_mode: "service:DUMB"` when the Compose service is named `DUMB`. This gives the forwarder access to other loopback services too. Only share the namespace with software you trust.
+
+    A sensor on a different host or bridge network cannot use its own loopback address to reach DUMB. Use a private, authenticated and encrypted connection to a local forwarder, or leave sensors off. Do not publish the backend port to make this work.
+
+4. Check for the event in **Security → Activity**, under **Intelligence** for advisories and reputation reports or **Sensor** for other reports. Use a heartbeat to verify the link without reporting an incident. Check the installation ID, clock, service name and token if the report is rejected.
+
+| Field | Requirement |
+| --- | --- |
+| `installation_id` | UUID for this installation. |
+| `event_id` | A new canonical lowercase UUID. Replays are rejected. |
+| `timestamp` | Integer Unix time in seconds, within five minutes of the backend clock. |
+| `service` | Exact, case-sensitive service name from the current process inventory. |
+| `kind` | `execution`, `file_access`, `connection`, `advisory`, `reputation` or `heartbeat`. |
+| `severity` | `info`, `low`, `medium`, `high` or `critical`. |
+| `indicator` | IP address for `reputation`; CVE identifier for `advisory`. Required for those event types. |
+| `pid` | Optional positive process ID. |
+| `operation` | Optional: `open`, `read`, `write`, `execute` or `connect`. |
+| `target` | Optional category: `configuration`, `credential`, `executable`, `media` or `other`. |
+
+The monitor limits ingestion to 120 attempts per minute; a report that passes authentication but fails validation can still count against the budget. **Collector health** reports the sensor stale or offline after five minutes without an accepted event. Local monitoring continues independently.
+
+Do not send raw sensor logs, file contents, command lines or free text. A provider needs to translate its events into this restricted format. An advisory does not prove that an installed version is vulnerable, and a reported IP does not establish that a connection occurred. DUMB does not submit destinations to an external reputation service.
+
+## Handle failures
+
+| HTTP status | Check |
+| --- | --- |
+| 401 / 403 | Verify DUMB authentication and the credential for this route. A sensor token does not grant dashboard access. |
+| 404 | Check support and refresh history; the requested record may no longer exist. |
+| 409 | The installation or settings revision changed. Fetch the overview, confirm the target and review the latest policy or record again. Do not automatically replay an old change with new identifiers. |
+| 413 / 422 | Keep JSON bodies within 16 KiB. Check field types, scope, timestamps, duplicate IDs and policy limits. |
+| 429 | Back off. Collection or persistence may be busy or paused, or sensor events may be arriving too quickly. |
+| 503 | Check controller storage permissions, free space and recovery state. Do not loosen permissions on the history database. |

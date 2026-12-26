@@ -200,7 +200,11 @@ Authentication can be toggled at any time through the Settings page.
 
 !!! danger "Security warning"
 
-    Disabling authentication exposes all DUMB functionality to anyone who can reach the API. Only disable authentication in trusted, isolated environments.
+    Disabling authentication exposes DUMB management controls to anyone who can reach the API. Only disable authentication in trusted, isolated environments.
+
+<!-- dev:start -->
+[Security monitoring](security.md) requires DUMB authentication. Turning authentication off suspends monitoring and blocks access to the detailed security views. It does not erase saved history.
+<!-- dev:end -->
 
 ---
 
