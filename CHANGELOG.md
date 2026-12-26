@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.31](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.30...1.27.31) (2026-12-26)
+
+
+### 📖 Documentation
+
+* explain dedicated LXC monitoring and dashboard selection ([#413](https://github.com/I-am-PUID-0/DUMB_docs/issues/413)) ([ea96099](https://github.com/I-am-PUID-0/DUMB_docs/commit/ea96099439377fa42036e82d430f08f221aae551))
+
 ## [1.27.30](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.29...1.27.30) (2026-12-26)
 
 
