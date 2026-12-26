@@ -17,7 +17,7 @@ Open **Workspace → Security** to see which apps are listening for connections,
 4. Check **Overview** for the active profile, collection health and the time of the latest scan. Open **Processes** and compare a running service with its entry on the dashboard.
 5. On **Network**, check a known listener against the service's configured port. With **Minimal**, use **Scan now** for a current snapshot. Wait at least five seconds between manual scans. A snapshot cannot reconstruct earlier connections.
 
-No host agent, Docker socket, new container privileges or external reputation service is needed. Collection runs on the backend; leaving this page does not stop monitoring.
+No host agent, Docker socket, new container privileges or external reputation service is needed. Collection runs on the backend; leaving this page does not stop monitoring. On native Proxmox, monitoring starts with the controller and its child processes. [Monitoring the dedicated guest](#monitor-a-dedicated-lxc) is a separate choice.
 
 !!! warning "Who can see the data?"
 
@@ -123,7 +123,22 @@ Security focuses on processes in this DUMB installation. A connection can show a
 | Host networking | A wildcard bind such as `0.0.0.0` or `::` can expose a service on host interfaces, subject to routing and firewall rules. Loopback can reach unrelated services on the host. |
 | VPN or shared network | DUMB can show a connection to a proxy without knowing the proxy's upstream destination. [Interface totals](../frontend/metrics.md) may include other traffic; they are not per-app bandwidth. |
 | macvlan or ipvlan | Check routing to the container address itself. Missing Docker port mappings do not establish isolation. |
-| Native [Proxmox LXC](../deployment/proxmox.md), shared process namespace or restricted container | When the process boundary is uncertain, DUMB follows its own process tree and skips system account inventory. This is not a host inventory. Do not grant extra privileges just to fill a gap. |
+| Native [Proxmox LXC](../deployment/proxmox.md#security-in-a-native-lxc) | By default only DUMB's process tree is in scope. A verified, dedicated guest has an optional wider scope. Neither mode monitors the Proxmox host. |
+| Shared process namespace or restricted container | When unsure of the boundary, DUMB follows its own process tree and skips system account inventory. Do not grant extra privileges just to fill a gap. |
+
+## Monitor a dedicated LXC
+
+Use **Include this dedicated LXC** only when the **entire guest** belongs to this DUMB installation. Leave it off on a shared guest. DUMB can verify technical boundaries, not who owns the workloads. No preset or upgrade opts you in.
+
+1. In **Workspace → Security → Settings**, choose an active profile. **Standard** includes scheduled process, connection and account checks.
+2. Under **Monitoring scope**, select **Include this dedicated LXC** and **Save settings**. If the option is missing, check [native prerequisites and dashboard selection](../deployment/proxmox.md#security-in-a-native-lxc).
+3. After the next scans, open **Overview → Monitoring coverage**. Check **Processes**, **Network** and **Accounts**. Confirm **Scope** reports a dedicated LXC, then look for a known guest service and a local Linux account. A skipped or unavailable check is not a clean result.
+
+Enabled collectors can now see guest processes outside the DUMB service, including other system services, their attributable sockets and local users and groups. Integrity checks also cover metadata for `/etc/passwd`, `/etc/group` and `/etc/crontab`. This does not turn on collectors you disabled. Processes labeled **LXC guest** run in this guest but are not attributed to a managed app. The scope does not include nested containers with their own process namespaces.
+
+To return to the DUMB process tree, clear the checkbox and save. Changing between active profiles keeps your choice; saving **Disabled** clears it. Earlier guest observations remain subject to [retention](#retention-and-privacy).
+
+If DUMB loses proof of the guest boundary, it stops guest-wide sampling, follows only the controller's process tree and marks system accounts unavailable. The saved selection can remain visible and wider checks can resume if eligibility returns. Clear the unavailable selection before saving other changes or repurposing the guest.
 
 ## Alerts and optional sensors
 
@@ -166,7 +181,7 @@ If you need a separate copy, stop DUMB first and protect the entire directory as
 
 ## If data is missing
 
-- **Security is absent or unavailable:** check both versions in **Settings → About**, then confirm DUMB authentication is enabled and sign in again. A dashboard update alone cannot add the backend feature.
+- **Security is absent or unavailable:** check both versions in **Settings → About**, then confirm DUMB authentication is enabled and sign in again. An existing installation can retain an older dashboard even after a controller update. [Check the dashboard selection](../services/dumb/dumb-frontend.md#choose-a-dashboard-with-security). A dashboard update alone cannot add the backend feature.
 - **No connection history:** check the selected profile and time range. Minimal only scans connections on request. Activity before monitoring started, between samples or beyond retention may be missing.
 - **Partial or stale results:** check the latest successful scan, permissions and storage. A **backoff** state means DUMB has increased the time between scans. Check skipped, dropped and error counts in **Collector health**, reduce the collection frequency and recheck. An empty result during a gap is not evidence that nothing happened.
 - **The installation or settings changed:** reload **Security**, confirm the installation and review its current settings or finding before trying again. Do not repeat a purge or other action against a different installation.

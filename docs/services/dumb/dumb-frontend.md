@@ -39,6 +39,28 @@ Open `http://<host>:3005` using your DUMB host address and published frontend po
     - [Service pages](../../frontend/service-pages.md) - Per-service controls, logs, and config
     - [Metrics](../../frontend/metrics.md) - System monitoring
 
+<!-- dev:start -->
+## Choose a dashboard with Security
+
+A fresh configuration with the updated frontend default selects a specific
+dashboard commit with **Workspace → Security**. Monitoring still starts
+**Disabled** and requires [DUMB authentication](../../features/authentication.md).
+
+Updating the controller preserves your saved frontend selection, even if it
+matches an earlier default. An older commit, branch, release or fork may lack
+the Security page or its [dedicated LXC option](../../features/security.md#monitor-a-dedicated-lxc).
+An explicitly empty commit stays empty; it does not request a new default.
+On native Proxmox, selecting the controller's `dev` branch does not select
+the dashboard branch.
+
+1. Open **DUMB Frontend → DUMB Config** and record your current repository and source settings. Keep a deliberate selection if it already provides Security.
+2. If you want the default from your installed controller, look up `dumb.frontend.commit_sha` in the shipped template: `/opt/dumb/utils/dumb_config.json` in a native LXC or `/utils/dumb_config.json` inside Docker. Check that the repository matches your selection. Copy that full 40-character commit into `commit_sha`, set `release_version_enabled` and `branch_enabled` to `false` and select **Save to File**. Do not overwrite a custom repository or copy the whole template over your configuration.
+3. Check [startup overrides](../../reference/environment-variables.md#sources-and-precedence), particularly `DUMB_FRONTEND_COMMIT_SHA`. If you manage the source there, update that value too. A nonblank override can restore the old selection on the next start.
+4. Open **Tools → Updates**, select **Install configured commit** if offered and wait for the dashboard to return. Reload the page and verify the installed source under **Tools → Updates**. Check **Workspace → Security** after signing in.
+
+The dashboard also needs a compatible [Security API](../../api/security.md). If you keep an older dashboard, you can update the controller without gaining this page. Docker's build workflow still defaults to **Latest release** for the frontend baked into the image. [Image source synchronization](../../deployment/docker.md#keep-or-replace-the-configured-frontend-source) is a separate opt-in that can replace a saved selection. [Check the image and runtime choices](#frontend-pin) before changing either.
+<!-- dev:end -->
+
 ---
 
 <details class="geek-details" markdown="1">

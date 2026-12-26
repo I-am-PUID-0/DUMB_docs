@@ -31,6 +31,16 @@ curl --fail -H "Authorization: Bearer $DUMB_ACCESS_TOKEN" \
 
 Check for `security_monitoring=true` and numeric `security_monitoring_protocol=1` in [process capabilities](process.md). On `/security/status`, check `version`, `available`, `enabled` and `reason` before requesting detail. Treat an unsupported version or missing route as unavailable, not as a healthy system with no findings. The dashboard refreshes snapshots over HTTP; security monitoring is separate from the Metrics WebSocket.
 
+## Check native guest scope
+
+On a compatible native controller, `GET /security/overview` reports `lxc_guest_available` (current eligibility) separately from `settings.lxc_guest` (saved consent). Check both and inspect `coverage` for actual results. If the availability field is missing, omit the scope field when saving: older protocol 1 controllers do not support it.
+
+For a [dedicated LXC](../features/security.md#monitor-a-dedicated-lxc), opt in only after operator review and when `lxc_guest_available` is true. In the [settings request](#read-and-change-settings), set `lxc_guest` inside `settings` alongside an active preset or the Custom policy. For example, the policy portion alone can be `{"profile":"standard","lxc_guest":true}`. Pass the reviewed scope explicitly when saving settings. Omitting it defaults to false. For Disabled, omit it or send false to clear consent; true is invalid.
+
+With guest monitoring active, `coverage.scope` identifies the dedicated guest. Processes outside DUMB's tree can report `ownership: guest`. A socket with `scope: guest` has both ends observed inside the guest; it is not necessarily a connection between two managed services.
+
+If eligibility is lost, the controller can report saved consent with availability false. It refuses a new opt-in and falls back to the controller's process tree. Do not submit a new true value while unavailable.
+
 ## Search history
 
 To read the most recently observed connections, send this JSON body to `POST /security/history`:
