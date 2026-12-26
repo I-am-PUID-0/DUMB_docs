@@ -16,7 +16,7 @@ The table uses backend-native paths. Through the dashboard, replace `/security/`
 | Method | Path | Purpose |
 | --- | --- | --- |
 | `GET` | `/security/status` | Check support, availability and whether monitoring is enabled. |
-| `GET` | `/security/overview` | Read the current inventory, collection health, policy and installation ID. |
+| `GET` | `/security/overview` | Read the current inventory, health, policy, installation ID and settings revision. |
 | `POST` | `/security/history` | Query retained records using a JSON body, not query parameters. |
 | `PUT` | `/security/settings` | Save the selected profile and policy. |
 | `POST` | `/security/action` | Apply an explicit action such as acknowledging a finding. |
@@ -47,13 +47,21 @@ Use `total` and `items` to page through results. `limit` accepts 1–200 (defaul
 
 ## Read and change settings
 
-Read `settings` and `presets` from the overview first. Every update requires an explicit `profile`. To restore a preset, send only the profile to `PUT /security/settings`:
+Read `GET /security/overview` before editing. Keep `installation_id` and `revision` from the same response as `settings` and `presets`. The installation ID and revision are strings. Treat the revision as an opaque value, not a sequence number.
+
+Send three fields to `PUT /security/settings`: copy `installation_id` into `expected_installation_id`, copy `revision` into `expected_revision`, and put the policy in `settings`. For example, to enable Standard **for the first time**, when the overview reports an empty installation ID and revision `initial`, send:
 
 ```json
-{"profile": "standard"}
+{
+  "expected_installation_id": "",
+  "expected_revision": "initial",
+  "settings": {"profile": "standard"}
+}
 ```
 
-For individual changes, copy the full current settings object, set `profile` to `custom`, change only the intended keys and send that object. This is not a partial update. Re-read the overview to verify the effective values. Changing profiles can shorten retention or switch off external event ingestion.
+Do not reuse these initial values for an existing installation. Use an explicit `profile` for every update. For a preset, the profile alone is sufficient **inside** `settings`. For individual changes, copy the full current policy into `settings`, set its `profile` to `custom` and edit the intended keys. This is not a partial update.
+
+The response is the effective policy. Re-read the overview for the current installation ID and revision before another change. Changing profiles can shorten retention or switch off external event ingestion.
 
 | Custom fields | Accepted values |
 | --- | --- |
@@ -67,14 +75,18 @@ For individual changes, copy the full current settings object, set `profile` to 
 | `history_days`, `audit_days`, `findings_days` | 1–365 days. Activity history also accepts 0. |
 | `max_mb` | 10–1024 MB. |
 
-All collection intervals use whole seconds up to 604800. In Custom, `network_sec` controls scheduled listener and connection scans together. Minimal is a special case: listeners are checked with the process inventory without retaining connection history. Use `{"profile":"disabled"}` to stop monitoring, not a Custom configuration with zero intervals.
+All collection intervals use whole seconds up to 604800. In Custom, `network_sec` controls scheduled listener and connection scans together. Minimal is a special case: listeners are checked with the process inventory without retaining connection history. Set `settings` to `{"profile":"disabled"}` to stop monitoring, not a Custom configuration with zero intervals.
 
 ## Act on a record
 
-Send a JSON object to `POST /security/action`. Use the numeric `id` from the relevant history record, not a process ID. For example, replace `42` with an open finding's ID:
+Send a JSON object to `POST /security/action`. **Every action**, including a scan, baseline reset or purge, requires `expected_installation_id` from the overview you reviewed. For actions on records, also use the numeric `id` from that installation's history, not a process ID. Replace the example UUID with the overview's `installation_id` and `42` with the finding's ID:
 
 ```json
-{"action": "acknowledge", "id": 42}
+{
+  "expected_installation_id": "00000000-0000-4000-8000-000000000000",
+  "action": "acknowledge",
+  "id": 42
+}
 ```
 
 | `action` | Input and effect |
@@ -121,6 +133,7 @@ Do not send raw sensor logs, file contents, command lines or free text. A provid
 | --- | --- |
 | 401 / 403 | Verify DUMB authentication and the credential for this route. A sensor token does not grant dashboard access. |
 | 404 | Check support and refresh history; the requested record may no longer exist. |
+| 409 | The installation or settings revision changed. Fetch the overview, confirm the target and review the latest policy or record again. Do not automatically replay an old change with new identifiers. |
 | 413 / 422 | Keep JSON bodies within 16 KiB. Check field types, scope, timestamps, duplicate IDs and policy limits. |
 | 429 | Back off. Collection or persistence may be busy or paused, or sensor events may be arriving too quickly. |
 | 503 | Check controller storage permissions, free space and recovery state. Do not loosen permissions on the history database. |
