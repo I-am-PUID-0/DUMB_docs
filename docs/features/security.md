@@ -15,7 +15,7 @@ Open **Workspace → Security** to see which apps are listening for connections,
 2. Open **Security → Settings**. Monitoring starts **Disabled**, including after an upgrade from a version without this feature.
 3. Choose **Standard** for regular process and connection history, or **Minimal** to reduce background work. Review retention and alert settings, then select **Save settings**.
 4. Check **Overview** for the active profile, collection health and the time of the latest scan. Open **Processes** and compare a running service with its entry on the dashboard.
-5. On **Network**, check a known listener against the service's configured port. With **Minimal**, use **Scan now** for a current snapshot. This does not reconstruct earlier connections.
+5. On **Network**, check a known listener against the service's configured port. With **Minimal**, use **Scan now** for a current snapshot. Wait at least five seconds between manual scans. A snapshot cannot reconstruct earlier connections.
 
 No host agent, Docker socket, new container privileges or external reputation service is needed. Collection runs on the backend; leaving this page does not stop monitoring.
 
@@ -39,7 +39,8 @@ All three active presets include administrative auditing. Notifications and inco
 
 | Target or limit | Minimal | Standard | Enhanced |
 | --- | --- | --- | --- |
-| Processes and listeners | 30 sec | 5 sec | 2 sec |
+| Processes | 30 sec | 5 sec | 2 sec |
+| Listeners | 30 sec | 10 sec | 2 sec |
 | Connections | On demand | 10 sec | 2 sec |
 | Accounts and groups | 15 min | 5 min | 1 min |
 | Posture | 6 hr | 1 hr | 15 min |
@@ -49,7 +50,9 @@ All three active presets include administrative auditing. Notifications and inco
 | Findings and audit | 30 days | 90 days | 180 days |
 | Storage budget | 25 MB | 150 MB | 500 MB |
 
-To adapt a preset, select it first, then edit a field. The profile becomes **Custom**. For example, use **Standard** and set **Connections** to `30` seconds for fewer samples without reducing the activity history period. Set a collection interval to `0` to switch off that collector. **Integrity scan window** uses UTC, not your browser's local time.
+To adapt a preset, select it first, then edit a field. The profile becomes **Custom**. For example, start with **Standard** and change the network interval to `30` seconds for fewer connection and listener samples without reducing the activity history period. Set a collection interval to `0` to switch off that collector. **Integrity scan window** uses UTC, not your browser's local time.
+
+**Minimal** checks listeners with processes even though connections are on demand. Once you switch to **Custom**, a zero network interval turns off both scheduled listener and connection checks. Set a nonzero network interval if you need them.
 
 Review the limits before you **Save settings**. A shorter policy can expire existing records. Switching to **Minimal** or setting activity history to zero discards earlier activity history. To restore a preset, select it again and save.
 
@@ -111,7 +114,7 @@ Security focuses on processes in this DUMB installation. A connection can show a
 
 To get only urgent alerts without reducing collection, choose **Critical** under **Minimum notification severity** in **Security → Settings**. Leave **Detection sensitivity** unchanged and select **Save settings**. Configure a destination in [Settings → Notifications](notifications.md), check its event and severity filters and review delivery history. A successful test message bypasses normal routing; check a real finding before relying on delivery.
 
-To receive events from a trusted external sensor, configure its credential on the server first. Then select **Accept external sensor events** and save. DUMB does not install the sensor or grant it control over the host. Treat a sensor report as a claim from that source, not independent confirmation. See the [sensor API](../api/security.md#send-an-optional-sensor-event) for authentication, accepted data and limits.
+To receive events from a trusted external sensor, configure its credential on the server first. Keep **Processes** at a nonzero interval, select **Accept external sensor events** and save. DUMB does not install the sensor or grant it control over the host. Treat a sensor report as a claim from that source, not independent confirmation. See the [sensor API](../api/security.md#send-an-optional-sensor-event) for authentication, accepted data and limits.
 
 ## Retention and privacy
 

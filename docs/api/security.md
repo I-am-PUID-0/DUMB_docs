@@ -47,7 +47,7 @@ Use `total` and `items` to page through results. `limit` accepts 1–200 (defaul
 
 ## Read and change settings
 
-Read `settings` and `presets` from the overview first. To restore a preset, send only the profile to `PUT /security/settings`:
+Read `settings` and `presets` from the overview first. Every update requires an explicit `profile`. To restore a preset, send only the profile to `PUT /security/settings`:
 
 ```json
 {"profile": "standard"}
@@ -61,13 +61,13 @@ For individual changes, copy the full current settings object, set `profile` to 
 | `accounts_sec`, `posture_sec` | 0 or at least 60 seconds. |
 | `integrity_sec`, `files_sec` | 0 or at least 300 and 15 seconds respectively. |
 | `integrity_hour` | −1 for any hour or 0–23 UTC. |
-| `audit`, `baseline`, `expanded`, `sensors` | Booleans. |
+| `audit`, `baseline`, `expanded`, `sensors` | Booleans. `sensors: true` requires a nonzero `processes_sec`. |
 | `sensitivity` | `balanced`, `strict` or `high_only`. |
 | `notify`, `cooldown_min` | `off`, `medium`, `high` or `critical`; 1–1440 minutes. |
 | `history_days`, `audit_days`, `findings_days` | 1–365 days. Activity history also accepts 0. |
 | `max_mb` | 10–1024 MB. |
 
-All collection intervals use whole seconds up to 604800. Use `{"profile":"disabled"}` to stop monitoring, not a Custom configuration with zero intervals.
+All collection intervals use whole seconds up to 604800. In Custom, `network_sec` controls scheduled listener and connection scans together. Minimal is a special case: listeners are checked with the process inventory without retaining connection history. Use `{"profile":"disabled"}` to stop monitoring, not a Custom configuration with zero intervals.
 
 ## Act on a record
 
@@ -82,7 +82,7 @@ Send a JSON object to `POST /security/action`. Use the numeric `id` from the rel
 | `acknowledge`, `resolve`, `reopen` | Supply the finding `id` to change its review status. |
 | `suppress` | Supply the finding `id`, a non-sensitive `reason` (3–120 characters) and `hours` (1–8760). Replaces an exception for that service and rule. |
 | `remove_exception` | Supply the exception record's `id`, not the original finding's ID. |
-| `scan_network` | Request an on-demand snapshot; does not write connection history. |
+| `scan_network` | Request an on-demand snapshot at most once every five seconds. No connection history is written. |
 | `reset_baseline` | Forget learned patterns. |
 | `purge` | Permanently remove retained activity, audits, findings, exceptions and learned patterns. Settings remain. |
 
@@ -90,7 +90,7 @@ Confirm destructive actions in your client before submitting. If a request times
 
 ## Send an optional sensor event
 
-1. Configure a dedicated, randomly generated `DUMB_SECURITY_SENSOR_TOKEN` of 32–512 printable, non-whitespace ASCII characters in the backend environment. Restart DUMB with the updated environment. Keep the token separate from dashboard tokens. Environment values may be inherited by child processes; restrict who can access them, rotate the token if exposed and never commit it.
+1. Configure a dedicated, randomly generated `DUMB_SECURITY_SENSOR_TOKEN` of 32–512 printable, non-whitespace ASCII characters in the backend environment. Restart DUMB with the updated environment. Keep the token separate from dashboard tokens. The controller reads the token once at startup and removes it from the environment inherited by managed services. Protect the deployment environment too: do not commit tokens, and rotate a compromised token by replacing it and restarting the controller.
 2. Enable DUMB authentication and monitoring. Opt into external sensors in **Security → Settings** and save. Read the installation ID and the exact service name from the current process inventory. Process collection must be active and have completed a scan. Set nonzero activity retention to keep sensor history.
 3. Send JSON directly to `POST /security/sensor` with `Authorization: Bearer <sensor-token>`. Keep the backend private. Use a trusted local connection or a protected transport, not a newly published public backend port.
 4. Check for the event in **Security → Activity**, under **Intelligence** for advisories and reputation reports or **Sensor** for other reports. Use a heartbeat to verify the link without reporting an incident. Check the installation ID, clock, service name and token if the report is rejected.
