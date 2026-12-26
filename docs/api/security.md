@@ -92,7 +92,10 @@ Confirm destructive actions in your client before submitting. If a request times
 
 1. Configure a dedicated, randomly generated `DUMB_SECURITY_SENSOR_TOKEN` of 32–512 printable, non-whitespace ASCII characters in the backend environment. Restart DUMB with the updated environment. Keep the token separate from dashboard tokens. The controller reads the token once at startup and removes it from the environment inherited by managed services. Protect the deployment environment too: do not commit tokens, and rotate a compromised token by replacing it and restarting the controller.
 2. Enable DUMB authentication and monitoring. Opt into external sensors in **Security → Settings** and save. Read the installation ID and the exact service name from the current process inventory. Process collection must be active and have completed a scan. Set nonzero activity retention to keep sensor history.
-3. Send JSON directly to `POST /security/sensor` with `Authorization: Bearer <sensor-token>`. Keep the backend private. Use a trusted local connection or a protected transport, not a newly published public backend port.
+3. Send JSON to `POST /security/sensor` with `Authorization: Bearer <sensor-token>`. For the default [Docker deployment](index.md#connect-through-the-dashboard), run the trusted event forwarder in DUMB's network namespace and use `http://127.0.0.1:8000/security/sensor`. For example, a separate Compose forwarder can share that namespace with `network_mode: "service:DUMB"` when the Compose service is named `DUMB`. This gives the forwarder access to other loopback services too. Only share the namespace with software you trust.
+
+    A sensor on a different host or bridge network cannot use its own loopback address to reach DUMB. Use a private, authenticated and encrypted connection to a local forwarder, or leave sensors off. Do not publish the backend port to make this work.
+
 4. Check for the event in **Security → Activity**, under **Intelligence** for advisories and reputation reports or **Sensor** for other reports. Use a heartbeat to verify the link without reporting an incident. Check the installation ID, clock, service name and token if the report is rejected.
 
 | Field | Requirement |

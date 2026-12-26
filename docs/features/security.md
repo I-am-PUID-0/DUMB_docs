@@ -66,6 +66,15 @@ More frequent scans reduce the time between observations but can still miss brie
 
 **Refresh snapshot** refreshes current data, not a saved history search. Run **Search history** again for newer observations. Check **Last scan**, not just the time your browser retrieved the snapshot.
 
+## Investigate a DUMB sign-in
+
+1. Open **Security → Audit**. Select the local **Period** to check and leave **Service instance** blank.
+2. In **Search records**, enter `login` for a local password sign-in or `oidc` for an external identity provider. Select **Search history**.
+3. Expand a record and check **Operation**, **Outcome**, **Actor** and **Provider**. An accepted `login` or `exchange_oidc_code` indicates that DUMB accepted the sign-in. A redirected `oidc_callback` alone does not; look for the code exchange. A rejected attempt can show an unverified actor. Do not assume that a named user made the attempt.
+4. To investigate repeated failures, open **Findings**, enter `repeated-signin-failure` under **Rule** and select **Search history**. Compare times with the identity provider's own records before changing account access.
+
+Audit history requires **Administrative audit** to have been enabled at the time. It cannot reconstruct sign-ins to embedded apps, or attempts rejected by an upstream proxy before reaching DUMB. **Accounts** lists operating system identities instead.
+
 ## Investigate a finding
 
 For example, suppose a database starts listening on all interfaces after a restart.
