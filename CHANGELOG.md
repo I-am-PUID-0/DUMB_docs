@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.32](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.31...1.27.32) (2026-12-26)
+
+
+### 🐛 Bug Fixes
+
+* **media:** capture the authenticated Security workspace and refresh both channels ([#415](https://github.com/I-am-PUID-0/DUMB_docs/issues/415)) ([afd1153](https://github.com/I-am-PUID-0/DUMB_docs/commit/afd115344a63aaf4eb7cec45ce59278f57336852))
+
 ## [1.27.31](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.30...1.27.31) (2026-12-26)
 
 
