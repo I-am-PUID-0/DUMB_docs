@@ -28,7 +28,7 @@ required.
 The native helper keeps DUMB and its managed applications in one LXC. Applications in another LXC need an explicit storage-sharing plan.
 
 <!-- dev:start -->
-[Security monitoring](../features/security.md#understand-network-scope) covers processes DUMB can attribute to this installation. Do not expect an inventory of all LXC or Proxmox host processes.
+[Security monitoring](#security-in-a-native-lxc) covers the controller's process tree by default. Monitoring the rest of a dedicated guest requires a separate opt-in.
 <!-- dev:end -->
 
 ```mermaid
@@ -115,6 +115,23 @@ journalctl -u dumb -f
 ```
 
 Then continue with [Getting Started](../getting-started/index.md).
+
+<!-- dev:start -->
+## Security in a native LXC
+
+A new installation with the updated controller defaults selects a dashboard that supports Security. An existing installation keeps its saved dashboard choice. If **Workspace → Security** or its scope control is missing, [check the frontend selection](../services/dumb/dumb-frontend.md#choose-a-dashboard-with-security) as well as the controller version. Updating just one of them may not provide both controls.
+
+[Turn on monitoring](../features/security.md#turn-on-monitoring) after signing in. DUMB starts with its own process tree, not every process in the guest. To [include the dedicated LXC](../features/security.md#monitor-a-dedicated-lxc), use an unprivileged guest installed with the native helper and reserved for DUMB. This does not extend monitoring to the Proxmox host or other LXCs.
+
+<details class="geek-details" markdown="1">
+<summary>Why the guest-wide option may not be available</summary>
+
+DUMB checks the native controller under `/opt/dumb`, its `dumb.service` systemd context and the helper's `/etc/dumb/controller-source` record. It also checks guest process and mount isolation, including the guest's own systemd and process view. Linux account files must belong to the guest, not be mounted in from elsewhere.
+
+A generic LXC, a Docker deployment inside an LXC or an unverified process boundary does not qualify just because it runs on Proxmox. Do not create marker files, expose host account files or make the guest privileged to enable this option. Use the narrower scope if the checks cannot establish isolation.
+
+</details>
+<!-- dev:end -->
 
 ## Native runtime updates
 
@@ -381,6 +398,14 @@ Use DUMB's own Updates controls for the individual services it manages.
 Back up at least `/config` and `/data`, plus any application-native backups
 required by the services you enabled. `/mnt/debrid` normally contains live or
 re-creatable mount views and should not be treated as the only copy of data.
+
+<!-- dev:start -->
+A [DUMB installation archive](../features/security.md#backups-and-restores)
+excludes local monitoring state. A full stopped-mode Proxmox backup can include
+it when the configuration directory is on a backed-up volume. Protect that
+backup as sensitive data. After restoring a guest, verify its monitoring
+identity, settings and history as well as its sign-in and service status.
+<!-- dev:end -->
 
 !!! warning "Proxmox snapshot backups and FUSE"
 
