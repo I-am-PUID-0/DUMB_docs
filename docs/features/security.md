@@ -73,6 +73,8 @@ More frequent scans reduce the time between observations but can still miss brie
 3. Expand a record and check **Operation**, **Outcome**, **Actor** and **Provider**. An accepted `login` or `exchange_oidc_code` indicates that DUMB accepted the sign-in. A redirected `oidc_callback` alone does not; look for the code exchange. A rejected attempt can show an unverified actor. Do not assume that a named user made the attempt.
 4. To investigate repeated failures, open **Findings**, enter `repeated-signin-failure` under **Rule** and select **Search history**. Compare times with the identity provider's own records before changing account access.
 
+OIDC actors appear as pseudonyms beginning with `identity-`, not as raw provider identities. Use the pseudonym to group events within DUMB. Compare timestamps with your identity provider’s records, not the identity strings themselves. A pseudonym is still sensitive.
+
 Audit history requires **Administrative audit** to have been enabled at the time. It cannot reconstruct sign-ins to embedded apps, or attempts rejected by an upstream proxy before reaching DUMB. **Accounts** lists operating system identities instead.
 
 ## Investigate a finding
@@ -96,6 +98,8 @@ For example, suppose a database starts listening on all interfaces after a resta
 | **Integrity** | A changed fingerprint indicates different content, not who wrote it or whether the original was safe. Seeing a file open does not prove the process read it. |
 | **Audit** | Review DUMB actions and their outcomes. An accepted request is not proof that the underlying operation finished. The audit cannot reconstruct every action inside a separate app. |
 | **Posture** | Review current settings and exposure. An unavailable check is not a pass, and a warning is not proof of compromise. |
+
+For service configuration, search **Audit** for `read_service_config` to find requests to view settings or `write_service_config` to find requests with updates. Check **Outcome** too: a rejected write is not a saved change.
 
 **Detection sensitivity** controls which rules produce findings. **Balanced** starts at medium severity. **Strict** includes low severity, while **High only** starts at high. This is distinct from which findings send a notification.
 
@@ -127,13 +131,30 @@ To receive events from a trusted external sensor, configure its credential on th
 
 ## Retention and privacy
 
-Security history and settings are stored next to the main configuration, normally in `/config/.dumb-security/history.sqlite3`. Keep the configuration volume persistent and protect [installation backups](installation-backups.md) containing it. Process identities, remote endpoints and account activity are sensitive even without passwords. Redact them before sharing screenshots or logs. Anyone with sufficient control over the installation could change local history; it is not an independent audit archive.
+Security history and settings are stored next to the main configuration, normally in `/config/.dumb-security/history.sqlite3`. Keep the configuration volume persistent and restrict this directory to the DUMB controller. Process identities, remote endpoints and account activity are sensitive even without passwords. Redact them before sharing screenshots or logs. Anyone with sufficient control over the installation could change local history; it is not an independent audit archive.
 
 Age and size limits both apply. Under storage pressure, older observations can expire before the requested number of days; even findings and audits may be discarded. Use **Security → Settings → Collector health** to check the current state. Expiry can run when the monitor starts or when you access saved data, even if background collection is off.
 
 Selecting **Disabled** stops monitoring but keeps the previous retention limits. You can still view retained history with DUMB authentication. The latest account and integrity comparison data is kept separately, even with monitoring disabled or activity history set to zero.
 
-**Reset baseline** clears learned patterns, not account and file comparisons or the activity log. **Purge history** removes activity, audit records, findings, patterns, comparisons and exceptions. Review what you need to keep first. Deleting local history cannot recall copies in existing backups or delivered notifications.
+**Reset baseline** clears learned patterns, not account and file comparisons or the activity log. **Purge history** removes activity, audit records, findings, patterns, comparisons and exceptions. Review what you need to keep first. Deleting local history cannot recall copies in snapshots, older archives or delivered notifications.
+
+## Backups and restores
+
+DUMB excludes the entire `.dumb-security` directory from new [installation backups](installation-backups.md#what-an-installation-backup-contains). Restoring an installation preserves the destination's local security settings, installation ID and history. An older archive cannot replace them. A fresh destination does not inherit monitoring from the source. A restore can replace DUMB authentication settings, changing who can see the retained history. Before allowing access, verify sign-in settings and **Security → Settings** on the destination.
+
+If you need a separate copy, stop DUMB first and protect the entire directory as controller-only data. A host or volume snapshot can include this directory even though DUMB's installation archive does not.
+
+## Before downgrading DUMB
+
+!!! danger "Disabling monitoring does not protect saved data on an older version"
+
+    A DUMB controller that predates Security can change the ownership of files under the configuration directory at startup. This can make private monitoring data accessible to managed apps. Complete these steps **before** starting the older image or controller, even if you disabled monitoring.
+
+1. Stop DUMB and verify that it stays stopped. For Docker, identify the host storage mapped to `/config`. For native installations, work inside the DUMB LXC.
+2. If `/config/.dumb-security` exists, move the entire directory, including hidden files, outside the configuration tree to independent private storage accessible only to the controller. Keep its ownership and restrictive permissions. Do not leave a symlink behind.
+3. Verify that the private copy is complete, the original path is absent and managed services cannot access the destination. If any check fails, leave the older controller stopped.
+4. Only then start the older DUMB version. Keep the private copy outside its configuration directory.
 
 ## If data is missing
 

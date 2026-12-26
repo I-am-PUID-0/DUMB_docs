@@ -345,8 +345,13 @@ DUMB_CONTROLLER_BRANCH=dev update
 ```
 
 The branch choice is saved only after the candidate starts and passes the API
-health check, so later `update` runs continue following it. Return to the stable
-release channel with:
+health check, so later `update` runs continue following it.
+
+<!-- dev:start -->
+**Before switching to a controller that predates Security**, stop DUMB and [move its private monitoring directory out of the configuration tree](../features/security.md#before-downgrading-dumb). Disabling monitoring does not prevent older controllers from changing ownership at startup.
+<!-- dev:end -->
+
+Return to the stable release channel with:
 
 ```bash
 DUMB_CONTROLLER_BRANCH=latest update
