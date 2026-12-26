@@ -23,6 +23,8 @@ No host agent, Docker socket, new container privileges or external reputation se
 
     All accepted DUMB users, including local and OpenID Connect (OIDC) users, have management access. They can inspect activity and change monitoring settings. Restrict who can sign in. Disabling DUMB authentication suspends monitoring and blocks access to the detailed views; it does not delete saved data.
 
+<!-- docs:visual scenario=security type=image -->
+
 ## Choose a profile
 
 | Profile | Use it when… |

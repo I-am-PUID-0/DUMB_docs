@@ -408,6 +408,41 @@ class MediaRefreshTests(unittest.TestCase):
         with self.assertRaisesRegex(media.SyncError, "gained content"):
             media.frontend_inventory(frontend, catalog)
 
+    def test_security_route_requires_reviewed_page_and_exact_backend_protocol(self):
+        scenario = next(
+            row for row in media.load(media.ROOT / media.TOOLS / "capture-catalog.json")["scenarios"]
+            if row["id"] == "security"
+        )
+        self.assertEqual(scenario["features"], ["features/security"])
+        backend = self.root / "controller"
+        frontend = self.root / "frontend"
+        (backend / "api/routers").mkdir(parents=True)
+        (frontend / "pages").mkdir(parents=True)
+        page = frontend / "pages/dumb-security.vue"
+        (frontend / "pages/index.vue").write_text("<template>Dashboard</template>")
+        media.dump(self.tools / "capture-catalog.json", {"scenarios": [
+            scenario, {"id": "dashboard", "route": "/", "kinds": ["image"]}
+        ]})
+        pair = {**media.fingerprints(self.root), "backend": {"version": "2.27.0"}, "frontend": {"version": "1.94.0"}}
+        selection = {"channels": {"dev": pair}}
+        for page_present in (False, True):
+            if page_present:
+                page.write_text("<template>Security</template>")
+            for protocol in (None, True, "1", 1, 2):
+                with self.subTest(page=page_present, protocol=protocol):
+                    caps = {"security_monitoring": True, "security_monitoring_protocol": protocol}
+                    (backend / "api/routers/process.py").write_text(
+                        f"async def get_capabilities():\n    return {caps!r}\n"
+                    )
+                    with patch.object(media, "check_tree"):
+                        plan = media.make_plan(self.root, selection, "dev", backend, frontend)
+                    required = page_present and type(protocol) is int and protocol == 1
+                    self.assertEqual(required, "security" in plan["required_scenarios"])
+                    self.assertEqual(not page_present, "security" in plan["frontend_unavailable_scenarios"])
+                    if page_present:
+                        pages = {row["path"]: row["scenarios"] for row in plan["frontend_inventory"]["pages"]}
+                        self.assertEqual(pages["pages/dumb-security.vue"], ["security"])
+
     def service_policy_plan(self, *, frontend_new, capabilities, protocol_expression=None):
         backend = self.root / "policy-backend"
         (backend / "api/routers").mkdir(parents=True, exist_ok=True)
