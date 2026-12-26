@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.27](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.26...1.27.27) (2026-12-26)
+
+
+### 📖 Documentation
+
+* refresh source-pinned frontend visuals ([#407](https://github.com/I-am-PUID-0/DUMB_docs/issues/407)) ([b81833b](https://github.com/I-am-PUID-0/DUMB_docs/commit/b81833bb79ac3ad329d4edf7528c75aabd8dba33))
+
 ## [1.27.26](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.25...1.27.26) (2026-12-26)
 
 
