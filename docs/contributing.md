@@ -175,4 +175,17 @@ Distinguish automated checks from any manual or operational testing that remains
 
 For a larger feature, discuss the proposed behavior in an issue or the community before building it.
 
+### Dependabot updates to this site
+
+The **Dependabot maintenance** workflow can merge at most one eligible
+Dependabot PR per run into the `master` branch of `DUMB_docs`. Only stable Python package
+patches are candidates. GitHub Actions updates, larger version changes and
+ambiguous dependency changes need manual review. Checks must cover the current
+revision and target branch; a rebase requires fresh checks.
+
+Maintainers can preview decisions without merging. Add the `manual merge`
+label to hold a PR for human review. Automatic merging requires the repository
+variable `DEPENDABOT_MERGE_ENABLED` to be `true`; removing it disables automatic
+merges. Accepted changes follow the normal documentation release process.
+
 </details>
