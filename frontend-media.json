@@ -2,7 +2,7 @@
   "channels": {
     "dev": {
       "backend": {
-        "commit": "51b3d3262e4a1801f6bad8a5a896f6fc2ab58c79",
+        "commit": "d6499e8f36a248418a9975bddb4f81987b298d8e",
         "ref": "dev",
         "repository": "https://github.com/I-am-PUID-0/DUMB",
         "tag": null,
@@ -11,16 +11,16 @@
       "catalog_sha256": "5291ed23519645f646c7b6c67cfa5ddaac4550049e3940cd29f241d7eb497b2a",
       "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
       "frontend": {
-        "commit": "3e5c335ac616ccd55e60e3bf0892801264482e29",
+        "commit": "ebc0351d1ce42e4ca99349c2640ed9019b41921b",
         "ref": "dev",
         "repository": "https://github.com/I-am-PUID-0/dmbdb",
         "tag": null,
         "version": "1.94.0"
       },
-      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/51b3d3262e4a-3e5c335ac616-8ad4e65b41c5/manifest.json",
+      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/d6499e8f36a2-ebc0351d1ce4-e0f773068445/manifest.json",
       "plan": {
         "backend": {
-          "commit": "51b3d3262e4a1801f6bad8a5a896f6fc2ab58c79",
+          "commit": "d6499e8f36a248418a9975bddb4f81987b298d8e",
           "ref": "dev",
           "repository": "https://github.com/I-am-PUID-0/DUMB",
           "tag": null,
@@ -258,12 +258,12 @@
           "transactional_service_installs": true,
           "update_timing_metrics": true
         },
-        "capability_source_sha256": "8e5e992930c77ae9387e7d998dabbfb648bc276e46bfb04d0269489df0c7b861",
+        "capability_source_sha256": "9f7451da77007e8228434d7c29da98581c20d4755824dbf30d981735da6e1c76",
         "catalog_sha256": "5291ed23519645f646c7b6c67cfa5ddaac4550049e3940cd29f241d7eb497b2a",
         "channel": "dev",
         "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
         "frontend": {
-          "commit": "3e5c335ac616ccd55e60e3bf0892801264482e29",
+          "commit": "ebc0351d1ce42e4ca99349c2640ed9019b41921b",
           "ref": "dev",
           "repository": "https://github.com/I-am-PUID-0/dmbdb",
           "tag": null,
@@ -518,7 +518,7 @@
             "version": "4.0.20.3014"
           }
         },
-        "plan_sha256": "9376a0e874846eb4eb5d204014b8654e462e9b1d4080e12152e50eddec2bc5ea",
+        "plan_sha256": "1f5a1afdbc30dafe34c667f66c210dbcf6dab3434257baedf1f89936992f0e65",
         "required_scenarios": [
           "dashboard",
           "dashboard-expanded",
@@ -645,8 +645,8 @@
           "installation_backup_zstd"
         ]
       },
-      "plan_sha256": "9376a0e874846eb4eb5d204014b8654e462e9b1d4080e12152e50eddec2bc5ea",
-      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/51b3d3262e4a-3e5c335ac616-8ad4e65b41c5/manifest.json",
+      "plan_sha256": "1f5a1afdbc30dafe34c667f66c210dbcf6dab3434257baedf1f89936992f0e65",
+      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/d6499e8f36a2-ebc0351d1ce4-e0f773068445/manifest.json",
       "tooling_sha256": "b7aa9a336207c6ba66dde95b6d21dd63f359b79a2fd88a4e4d12af8a666f2308"
     },
     "release": {
