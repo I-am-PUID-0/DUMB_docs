@@ -102,7 +102,7 @@ Send a JSON object to `POST /security/action`. **Every action**, including a sca
 | `action` | Input and effect |
 | --- | --- |
 | `acknowledge`, `resolve`, `reopen` | Supply the finding `id` to change its review status. |
-| `suppress` | Supply the finding `id`, a non-sensitive `reason` (3–120 characters) and `hours` (1–8760). Replaces an exception for that service and rule. |
+| `suppress` | Supply the finding `id`, a non-sensitive `reason` (3–120 characters) and `hours` (1–8760). Replaces the exception for that managed service instance and rule. For unassigned `LXC guest` activity, the scope is the individual process instance and rule, not the shared label. A restarted process is a new instance. |
 | `remove_exception` | Supply the exception record's `id`, not the original finding's ID. |
 | `scan_network` | Request an on-demand snapshot at most once every five seconds. No connection history is written. |
 | `reset_baseline` | Forget learned patterns. |

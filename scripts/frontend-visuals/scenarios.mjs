@@ -336,6 +336,13 @@ export async function runScenario({ page, scenario, theme, ui, fixture, prerequi
       await page.getByText('Tautulli', { exact: true }).first().waitFor()
       return
     }
+    case 'security': {
+      const security = page.locator('main').filter({ has: page.getByRole('navigation', { name: 'Security views' }) }).last()
+      await security.getByRole('heading', { name: 'Unresolved findings', exact: true }).waitFor()
+      await security.locator('summary').filter({ hasText: 'PostgreSQL' }).filter({ hasText: 'TCP LISTEN 0.0.0.0 port 5432' }).waitFor()
+      await security.getByRole('heading', { name: 'Monitoring coverage', exact: true }).waitFor()
+      return
+    }
     case 'metrics':
       await page.getByRole('heading', { name: 'Metrics', exact: true }).waitFor()
       await fixture.waitForMetrics()

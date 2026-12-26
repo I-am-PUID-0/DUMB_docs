@@ -90,7 +90,7 @@
 
 {% macro render_gallery(catalog, urls) -%}
 {% set groups = [
-  {"id": "dashboard", "title": "The dashboard", "description": "Find your services and check how the stack is running.", "ids": ["dashboard", "live-service-map", "dashboard-expanded", "disabled-services", "metrics"]},
+  {"id": "dashboard", "title": "The dashboard", "description": "Find your services and check how the stack is running.", "ids": ["dashboard", "live-service-map", "dashboard-expanded", "disabled-services", "metrics", "security"]},
   {"id": "applications", "title": "Inside a service", "description": "Work with the selected app's controls, settings and connections.", "ids": ["service-controls", "configuration", "api-configuration", "embedded-sonarr", "dependencies", "auto-restart"]},
   {"id": "maintenance", "title": "Logs and updates", "description": "Find the relevant messages and review a version before making a change.", "ids": ["service-logs", "realtime-logs", "updates", "settings-service-policies"]},
   {"id": "library-tools", "title": "Library and database tools", "description": "Inspect the available controls, then follow the guide for the change you intend to make.", "ids": ["database-health", "library-protection", "symlink-tools", "rclone-optimizer", "infinidysk-v2-install", "infinidysk-namespace-migration", "postgres-migration"]},

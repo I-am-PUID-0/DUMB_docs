@@ -297,7 +297,7 @@ def build_channel(
     output = work / "site"
     shutil.copytree(ROOT / "overrides", work / "overrides")
     docs = work / "docs"
-    media_renderer = MediaRenderer(ROOT, channel, settings)
+    media_renderer = MediaRenderer(ROOT, channel, settings, guide_root=docs)
     apply_guide_updates(channel, settings["version"], docs)
     include_dev = channel == "dev" or settings.get("include_development", False)
     if channel == "release":

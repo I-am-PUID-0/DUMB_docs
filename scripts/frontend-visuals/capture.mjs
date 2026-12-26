@@ -316,7 +316,7 @@ async function sourceUnavailable(scenario) {
 async function captureScenario(origin, scenario, theme, row) {
   fixture.resetScenario(scenario.profile)
   const recording = scenario.kinds.includes('video')
-  const authenticated = ['settings-authentication', 'settings-auth-provider'].includes(scenario.id)
+  const authenticated = ['settings-authentication', 'settings-auth-provider', 'security'].includes(scenario.id)
   const { context, close } = await contextFor(origin, recording, theme, authenticated)
   let page
   try {

@@ -23,6 +23,8 @@ No host agent, Docker socket, new container privileges or external reputation se
 
     All accepted DUMB users, including local and OpenID Connect (OIDC) users, have management access. They can inspect activity and change monitoring settings. Restrict who can sign in. Disabling DUMB authentication suspends monitoring and blocks access to the detailed views; it does not delete saved data.
 
+<!-- docs:visual scenario=security type=image -->
+
 ## Choose a profile
 
 | Profile | Use it when… |
@@ -88,7 +90,14 @@ For example, suppose a database starts listening on all interfaces after a resta
 3. In **Posture**, review the configuration risk and suggested fix. If only local apps need the database, check whether its bind address can be restricted to loopback. Confirm remote clients do not depend on it first.
 4. After making an intentional change, wait for a new scan and verify the new listener. **Resolve** the finding when you're satisfied; resolving a record does not fix the service.
 
-**Acknowledge** marks a finding as seen and quiets repeat alerts for that record. Higher severity can reopen it. Use **Reopen** if it needs further review. If the activity is expected, prefer a narrow, time-limited **Add exception** for that rule and instance over turning the whole collector off. An exception applies to the whole rule for that service, not just one address. Record why and how long it should apply without including secrets. Choose **Overview → Review exceptions**, expand the record and select **Remove exception** to end it early.
+**Acknowledge** marks a finding as seen and quiets repeat alerts for that record. Higher severity can reopen it. Use **Reopen** if it needs further review.
+
+If the activity is expected, choose **Add exception** instead of turning off the whole collector. Check its scope:
+
+- **Managed service:** the exception applies to that service instance and rule, not just one address.
+- **LXC guest:** for activity not assigned to a managed service, the exception applies only to that process instance and rule. It does not cover every process labeled **LXC guest**. A restart creates a new process instance.
+
+Record why and how long the exception should apply without including secrets. Choose **Overview → Review exceptions**, expand the record and select **Remove exception** to end it early.
 
 ### Read the evidence
 

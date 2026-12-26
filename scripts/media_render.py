@@ -36,6 +36,7 @@ PANEL_DESCRIPTIONS = {
     "configuration": "Find the settings managed by DUMB and the app's own configuration.",
     "disabled-services": "Use the sidebar filters to find services that are turned off.",
     "metrics": "See CPU, memory, storage and network activity.",
+    "security": "Review open findings and check which processes and connections DUMB can see.",
     "settings-overview": "Find settings for appearance, connections, access and alerts.",
     "settings-appearance": "Choose a light or dark theme, or follow your device's appearance.",
     "settings-about": "Check the installed DUMB, frontend and service versions.",
@@ -124,8 +125,9 @@ def restore_site_urls(output: Path) -> None:
 class MediaRenderer:
     """Validate media once per build; never fall back to another channel."""
 
-    def __init__(self, root: Path, channel: str, settings: dict):
+    def __init__(self, root: Path, channel: str, settings: dict, *, guide_root: Path | None = None):
         self.root = root
+        self.guide_root = guide_root
         accepted = json.loads((root / "frontend-media.json").read_text())
         if accepted.get("schema_version") != 1:
             raise ValueError("Unsupported frontend media catalog")
@@ -217,7 +219,10 @@ class MediaRenderer:
             if scenario.get("features"):
                 guide = scenario["features"][0]
                 target = guide.removesuffix("index") if guide == "index" or guide.endswith("/index") else guide + "/"
-                urls["guides"][identifier] = link(target)
+                # A new page can be absent from the frozen release prose.
+                # Keep its availability notice, but never link to a missing guide.
+                if self.guide_root is None or (self.guide_root / (guide + ".md")).is_file():
+                    urls["guides"][identifier] = link(target)
             for row in self.media["package"]["files"]:
                 if row.get("scenario") != identifier:
                     continue
