@@ -99,6 +99,10 @@ The Network card shows the selected aggregate plus per-interface link state, spe
 
 Only interfaces visible inside DUMB's network namespace are available. A normally bridge-networked container cannot inspect host interfaces; host interfaces become visible when DUMB runs with host networking.
 
+<!-- dev:start -->
+With host or shared networking, these counters can include unrelated traffic. For connections attributed to processes in this installation, use [Security → Network](../features/security.md#understand-network-scope). A connection count does not measure bandwidth.
+<!-- dev:end -->
+
 ---
 
 ## Historical charts

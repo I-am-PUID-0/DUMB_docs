@@ -34,6 +34,8 @@ flowchart LR
 
 ## What an installation backup contains
 
+[Security monitoring](security.md) history under `/config/.dumb-security` is sensitive configuration-volume data. Protect archives containing it; purging history from the running installation cannot delete copies in older backups.
+
 The preview inventories DUMB configuration, authentication and signing state,
 managed application configuration and persistent data, managed databases, and
 configured symlink state. Existing data belonging to disabled services is

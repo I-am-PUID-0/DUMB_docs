@@ -114,6 +114,12 @@ TLS certificate verification is enabled by default. Disable it only for a delibe
 
 ## Event sources
 
+<!-- dev:start -->
+### Security findings
+
+[Security monitoring](security.md) can send `security.finding` events when a finding meets the monitoring threshold. Medium and high findings use **Warning** delivery severity; critical findings use **Critical**. Check both the Security threshold and the destination filters. These are installation-wide summaries without a service name: leave service filters empty on the receiving destination.
+<!-- dev:end -->
+
 ### Service and startup events
 
 | Event | Severity | Trigger and prerequisites |

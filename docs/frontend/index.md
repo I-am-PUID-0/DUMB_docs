@@ -28,6 +28,7 @@ You can follow the tasks below without editing files or running API commands.
 | Back up or repair library links | [Symlink operations](../features/symlinks.md) |
 <!-- dev:start -->
 | Back up or restore the whole installation | [Installation backups](../features/installation-backups.md) |
+| Investigate a connection, process, file change or sign-in | [Security](../features/security.md) |
 <!-- dev:end -->
 | Investigate resource use | [Metrics](metrics.md) |
 | Change appearance or dashboard preferences | [Settings](settings.md) |

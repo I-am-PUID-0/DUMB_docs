@@ -23,6 +23,10 @@ The dashboard server on port `3005` is also the normal API gateway.
 
 **REST paths in this reference are backend-native.** Add `/api` when calling through the frontend. WebSockets keep `/ws/*` without that prefix.
 
+<!-- dev:start -->
+For [Security monitoring](security.md), use the dedicated dashboard prefix `/api/dumb-security/` instead of `/api/security/`.
+<!-- dev:end -->
+
 ```bash
 curl http://localhost:3005/api/health
 ```
@@ -66,6 +70,7 @@ See [Authentication API](auth.md) for local login, OIDC, token refresh, and user
 | Review library protection incidents | [Media library protection](media-library-protection.md) |
 <!-- dev:start -->
 | Plan and complete application integration | [Setup](setup.md) |
+| Inspect security activity and manage monitoring | [Security monitoring](security.md) |
 | Back up or restore an installation | [Installation backups](installation-backups.md) |
 | Register archive destinations | [Backup storage](backup-storage.md) |
 | Install or migrate native InfiniDysk 2 | [InfiniDysk 2](infinidysk-v2.md) |

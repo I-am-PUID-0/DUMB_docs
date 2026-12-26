@@ -27,6 +27,10 @@ required.
 
 The native helper keeps DUMB and its managed applications in one LXC. Applications in another LXC need an explicit storage-sharing plan.
 
+<!-- dev:start -->
+[Security monitoring](../features/security.md#understand-network-scope) covers processes DUMB can attribute to this installation. Do not expect an inventory of all LXC or Proxmox host processes.
+<!-- dev:end -->
+
 ```mermaid
 flowchart TD
     Host["Proxmox host: run the reviewed helper"] --> LXC["Dedicated DUMB LXC"]

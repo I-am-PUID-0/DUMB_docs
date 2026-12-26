@@ -30,6 +30,7 @@ nav:
   - Service pages: frontend/service-pages.md
   - Settings: frontend/settings.md
   - Metrics: frontend/metrics.md
+  - Security: features/security.md
   - Tasks:
     - Overview: features/index.md
     - Configuration: features/configuration.md
@@ -157,6 +158,7 @@ nav:
     - Configuration: api/config.md
     - Logs: api/logs.md
     - Metrics: api/metrics.md
+    - Security monitoring: api/security.md
     - Media Library Protection: api/media-library-protection.md
     - Notifications: api/notifications.md
     - AI Assistant: api/ai.md
