@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.29](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.28...1.27.29) (2026-12-26)
+
+
+### 🐛 Bug Fixes
+
+* **ci:** pin the reviewed Dependabot merge observer for docs ([#410](https://github.com/I-am-PUID-0/DUMB_docs/issues/410)) ([5601ed4](https://github.com/I-am-PUID-0/DUMB_docs/commit/5601ed414846899b8098668dbd38d86ec413e9c9))
+
 ## [1.27.28](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.27...1.27.28) (2026-12-26)
 
 
