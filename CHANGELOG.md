@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.24](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.23...1.27.24) (2026-12-26)
+
+
+### 🚀 CI/CD Pipeline
+
+* apply reviewed Dependabot policy to documentation patches ([#400](https://github.com/I-am-PUID-0/DUMB_docs/issues/400)) ([f990fb9](https://github.com/I-am-PUID-0/DUMB_docs/commit/f990fb944c1d8b480418549f3d6cbb6fd74d2818))
+
 ## [1.27.23](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.22...1.27.23) (2026-12-26)
 
 
