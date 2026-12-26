@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.28](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.27...1.27.28) (2026-12-26)
+
+
+### 📖 Documentation
+
+* explain opt-in security monitoring, findings and sensor access ([#404](https://github.com/I-am-PUID-0/DUMB_docs/issues/404)) ([3d63acf](https://github.com/I-am-PUID-0/DUMB_docs/commit/3d63acf648fa89bd72aad902ce77d19d71a5f394))
+
 ## [1.27.27](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.26...1.27.27) (2026-12-26)
 
 
