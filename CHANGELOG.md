@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.37](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.36...1.27.37) (2026-12-27)
+
+
+### 📖 Documentation
+
+* **infinidysk:** explain GitHub rate limits during startup and updates ([#425](https://github.com/I-am-PUID-0/DUMB_docs/issues/425)) ([fb85e4e](https://github.com/I-am-PUID-0/DUMB_docs/commit/fb85e4ec2707c56f869a060473692a3d656a8e9e))
+
 ## [1.27.36](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.35...1.27.36) (2026-12-27)
 
 
