@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.36](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.35...1.27.36) (2026-12-27)
+
+
+### 📖 Documentation
+
+* distinguish Security evidence from review status and explain expected traffic ([#423](https://github.com/I-am-PUID-0/DUMB_docs/issues/423)) ([4840356](https://github.com/I-am-PUID-0/DUMB_docs/commit/484035644e8ecb4bc30eaea24f0201b319d39e4b))
+
 ## [1.27.35](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.34...1.27.35) (2026-12-27)
 
 
