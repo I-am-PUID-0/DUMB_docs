@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.35](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.34...1.27.35) (2026-12-27)
+
+
+### 📖 Documentation
+
+* explain automatic recovery under resource pressure ([#421](https://github.com/I-am-PUID-0/DUMB_docs/issues/421)) ([8f3e3df](https://github.com/I-am-PUID-0/DUMB_docs/commit/8f3e3df61297c5e1402c5fc23604f6482f0f78d1))
+
 ## [1.27.34](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.33...1.27.34) (2026-12-27)
 
 
