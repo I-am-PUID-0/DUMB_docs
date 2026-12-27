@@ -215,7 +215,9 @@ For the access policy, use `access.next` and `access.json` instead. On Docker, l
 
 Signing in again or refreshing a session can close the dialog while DUMB is saving a change. If you see **An earlier connection change may have been applied**, do not repeat it yet. The warning does not store the account, server, credential or action.
 
-- **Connect, edit or disconnect:** reload **Saved connections**. Check the application, name and short ID. For an edit, test the saved connection before deciding whether to replace a credential.
+- **Connect or edit:** reload **Saved connections** and check the application, name and short ID. If you changed the address, verify the intended destination before entering another credential.
+- **Credential rotation:** **Test saved connection** checks whether the saved credential works. If both credentials are valid, a successful test cannot tell you which one DUMB saved. Keep the old credential valid while you reconcile the change. If needed, start a fresh edit with **Replace credentials**, supply the intended credential, confirm the review and wait for a successful save. Test again before retiring the old credential, and check whether other clients still use it.
+- **Disconnect:** confirm that the selected entry disappeared. If it remains, the local key may already have been retired. A failed connection test alone cannot distinguish that state from a remote outage. Follow the [recovery instructions](#if-a-connection-fails) for that exact entry before acknowledging the warning.
 - **Path mapping:** check the mapping in the external application itself. Reloading the connection list cannot confirm a remote write.
 - **Administration:** reload the grants or storage declarations. If a save is still blocked, follow [document recovery](external-administration.md#recover-a-previous-document).
 

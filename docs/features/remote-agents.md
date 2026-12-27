@@ -109,7 +109,9 @@ python3 -m utils.remote_agent /var/lib/dumb-agent
 
 Use **Read targets → Visibility** to check the two directories. This tests the agent's account and mount namespace, not a container's access to the same paths. To allow a temporary write and link test, add `probe` to this target's actions on **both** sides. Choose **Review probe** and approve only when temporary files are acceptable. Check the cleanup result. If cleanup is uncertain, inspect the exact locations before another test. No probe proves an automatic import.
 
-A busy directory can invalidate a probe review. For example, another application may have added a file between preview and confirmation. If the agent reports that the target changed, check both locations and request a fresh review. If the outcome is uncertain, inspect the host first, even if the dashboard can no longer list the agent.
+Use storage locations separate from the agent's private directory. Do not use the private directory itself as a source or destination, even through a different mount path.
+
+A busy directory can invalidate a write probe review. For example, another application may have added a file between preview and confirmation. If the agent reports that the target changed, check both locations and request a fresh review. If the outcome is uncertain, inspect the host first, even if the dashboard can no longer list the agent.
 
 ### Recover an interrupted storage probe
 

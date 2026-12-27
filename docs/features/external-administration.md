@@ -73,6 +73,8 @@ A save retains the prior document as `access.previous.json` or `storage.previous
 
 If a save is interrupted, an `access.pending.json` or `storage.pending.json` file may hold the document that was active just before the attempted change. Another dashboard save of that document is blocked while its pending file remains.
 
+While `storage.pending.json` remains, DUMB also blocks connection edits, disconnects and mapping previews or changes. The previous storage document may still need those connections. You can inspect saved connections and view the active mapping options, but those options do not tell you which document to restore.
+
 1. Stop the controller and preserve the active, previous and pending files privately. Do not assume which generation is current from the error alone.
 2. Compare all available copies with the approved change. If the old document is still active, keep the existing previous copy. If the new document is active, the matching pending predecessor is the rollback copy. It may be identical to the previous copy if the interruption occurred just before DUMB cleared the pending file. Verify the identities, paths and grants before choosing which version to keep.
 3. Restore the reviewed active and previous documents as controller-owned, mode-`0600` regular files. Move the pending file out of the active directory only after accounting for both versions. Do not restore an entire credential directory to recover permissions.
