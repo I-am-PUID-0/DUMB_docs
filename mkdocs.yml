@@ -37,6 +37,7 @@ nav:
     - Backup Storage: features/backup-storage.md
     - Installation Backup & Restore: features/installation-backups.md
     - Usage: features/usage.md
+    - Remote Agents: features/remote-agents.md
     - Service Reset & Removal: features/service-reset.md
     - Authentication: features/authentication.md
     - Auto-restart: features/auto-restart.md
@@ -146,6 +147,7 @@ nav:
     - Authentication: api/auth.md
     - Health: api/health.md
     - Process Management: api/process.md
+    - Remote Agents: api/remote-agents.md
     - Workflows:
       - Setup automation: api/setup.md
       - Updates: api/updates.md
