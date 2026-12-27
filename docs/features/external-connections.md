@@ -211,6 +211,16 @@ flock -x /var/lib/dumb-external-connections mv -- \
 
 For the access policy, use `access.next` and `access.json` instead. On Docker, lock the actual bind-mounted directory, not a copy. The command waits for other operations using the same lock. If you cannot take that lock, stop DUMB before replacing the file. Reload connections and start a new review after any change.
 
+## If a connection change was interrupted
+
+Signing in again or refreshing a session can close the dialog while DUMB is saving a change. If you see **An earlier connection change may have been applied**, do not repeat it yet. The warning does not store the account, server, credential or action.
+
+- **Connect, edit or disconnect:** reload **Saved connections**. Check the application, name and short ID. For an edit, test the saved connection before deciding whether to replace a credential.
+- **Path mapping:** check the mapping in the external application itself. Reloading the connection list cannot confirm a remote write.
+- **Administration:** reload the grants or storage declarations. If a save is still blocked, follow [document recovery](external-administration.md#recover-a-previous-document).
+
+Choose **Acknowledge connection check** only after verification. This clears the warning in the current tab. It does not finish, repeat or undo the change.
+
 ## If a connection fails
 
 - **Button missing:** check the backend version and the installed dashboard under **Tools → Updates**. A saved [frontend source selection](../services/dumb/dumb-frontend.md#frontend-pin) can keep an older dashboard after a Docker image or native controller update. Both components must support external connections.

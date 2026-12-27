@@ -65,6 +65,8 @@ For manual cleanup, confirm that all previous check workers have exited. Remove 
 
 After verifying cleanup, select **I verified cleanup on the controller** and **Acknowledge cleanup** if prompted. This clears a warning in the current dashboard tab only. It does not remove files, stop workers or prove cleanup on another host.
 
+A timed-out check may still be waiting on the filesystem. While the worker is running, DUMB can refuse another check or an InfiniDysk migration. Wait for the worker to exit and verify cleanup before trying again. Acknowledging the dashboard warning does not release the worker.
+
 ## Recover a previous document
 
 A save retains the prior document as `access.previous.json` or `storage.previous.json` in the private directory. The first storage save records an empty inventory if none existed. This is a single previous copy, not a history or a backup of credentials.
@@ -72,6 +74,6 @@ A save retains the prior document as `access.previous.json` or `storage.previous
 If a save is interrupted, an `access.pending.json` or `storage.pending.json` file may hold the document that was active just before the attempted change. Another dashboard save of that document is blocked while its pending file remains.
 
 1. Stop the controller and preserve the active, previous and pending files privately. Do not assume which generation is current from the error alone.
-2. Compare all available copies with the approved change. If the old document is still active, keep the existing previous copy. If the new document is active, the matching pending predecessor is the rollback copy. Verify the identities, paths and grants before choosing which version to keep.
+2. Compare all available copies with the approved change. If the old document is still active, keep the existing previous copy. If the new document is active, the matching pending predecessor is the rollback copy. It may be identical to the previous copy if the interruption occurred just before DUMB cleared the pending file. Verify the identities, paths and grants before choosing which version to keep.
 3. Restore the reviewed active and previous documents as controller-owned, mode-`0600` regular files. Move the pending file out of the active directory only after accounting for both versions. Do not restore an entire credential directory to recover permissions.
 4. Start DUMB and confirm that the intended administrator can sign in, review current grants and load the declarations. If any generation is uncertain, keep the files intact for local review.

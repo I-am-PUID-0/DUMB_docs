@@ -109,11 +109,15 @@ python3 -m utils.remote_agent /var/lib/dumb-agent
 
 Use **Read targets → Visibility** to check the two directories. This tests the agent's account and mount namespace, not a container's access to the same paths. To allow a temporary write and link test, add `probe` to this target's actions on **both** sides. Choose **Review probe** and approve only when temporary files are acceptable. Check the cleanup result. If cleanup is uncertain, inspect the exact locations before another test. No probe proves an automatic import.
 
+A busy directory can invalidate a probe review. For example, another application may have added a file between preview and confirmation. If the agent reports that the target changed, check both locations and request a fresh review. If the outcome is uncertain, inspect the host first, even if the dashboard can no longer list the agent.
+
 ### Recover an interrupted storage probe
 
 A write probe records its exact location IDs, roots and scratch names in a private `probe-<32hex>.json` receipt on the agent. A timeout, crash or incomplete cleanup can leave this receipt behind. **A directory that looks empty is not proof that the removal will survive a power loss.**
 
 Any retained receipt or occupied probe slot blocks **all new write probes**, even for another location. There are four worker slots. Never delete or replace the private `worker-0.lock` through `worker-3.lock` files to bypass a busy slot. A read-only **Visibility** check can still run in an available slot if the agent can verify that the opened directories are independent of pending work, including after a restart. A different name or path alone is not enough.
+
+An unreadable receipt also prevents new writes. **Visibility** may still report the current directories, but that cannot prove where an earlier check ran or whether it cleaned up. If you cannot verify the receipt, preserve it and investigate locally. Never infer the scratch paths from the filename or remove a receipt just to unblock a check.
 
 1. Stop the agent and confirm **all previous probe workers have exited**. A timeout or kill request alone is not confirmation. Keep the agent stopped throughout recovery. Preserve a separate private copy of the receipt and the original mount information before making changes.
 2. Verify both original mounts and the identities of the source and destination directories. If either is uncertain, leave the receipt and all files intact and investigate locally. Identify the exact `.dumb-check-<32hex>0` and `.dumb-check-<32hex>1` directories from the receipt. Remove only confirmed test remnants (`marker`, `probe-hard` and `probe-soft`) and then the two empty scratch directories. Never follow a replacement link, rely on a name alone or delete recursively.
