@@ -77,6 +77,8 @@ Previews can reveal private addresses. Verify the source of the file or plan bef
 
 **If the whole preview fails:** check for duplicate destinations or sensitive information in the original labels and addresses. DUMB can reject the complete review rather than return unsafe details. An encrypted archive is checked as a whole, not filtered like a mixed setup plan. Keep the original file intact, verify its passphrase and use a controller that supports the exported applications. Do not publish the file or paste its contents into a support report.
 
+**If setup was edited:** wait until any save finishes, then preview again. DUMB compares the retained connection details with the plan you selected. If an address or trust setting has changed since that plan was created, use a new plan containing the intended settings or enter the connection manually. Do not edit saved setup files to make them match.
+
 ## Before switching to an older controller
 
 Controllers with expanded application support keep Radarr and Sonarr records in `registry/external-instances.json` and additional families in `registry/external-applications.json` under the [private connection directory](#prepare-private-storage). Older controllers cannot manage the additional records. An empty or shorter list on an old version does not mean those credentials were retired.
