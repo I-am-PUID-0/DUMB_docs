@@ -141,6 +141,8 @@ A write probe records its exact location IDs, roots and scratch names in a priva
 
 Any retained receipt or occupied probe slot blocks **all new write probes**, even for another location. There are four worker slots. Never delete or replace the private `worker-0.lock` through `worker-3.lock` files to bypass a busy slot. A read-only **Visibility** check can still run in an available slot if the agent can verify that the opened directories are independent of pending work, including after a restart. A different name or path alone is not enough.
 
+A stalled **Visibility** check can also occupy a worker slot without creating a write receipt. If needed, restore access to the mount and wait for the worker to exit. Restarting the listener does not release a slot held by a running worker.
+
 An unreadable receipt also prevents new writes. **Visibility** may still report the current directories, but that cannot prove where an earlier check ran or whether it cleaned up. If you cannot verify the receipt, preserve it and investigate locally. Never infer the scratch paths from the filename or remove a receipt just to unblock a check.
 
 1. Stop the agent and confirm **all previous probe workers have exited**. A timeout or kill request alone is not confirmation. Keep the agent stopped throughout recovery. Preserve a separate private copy of the receipt and the original mount information before making changes.
@@ -252,7 +254,18 @@ If Docker changed a container but the agent stopped before recording the result,
 
 4. Reconciliation updates the agent's private records only. It does not start, replace, remove or repair containers. On success, retain the `reconciled-<target>-<operation>.json` evidence, restart the listener and check **Status**. If ownership, policy or health cannot be verified, keep the evidence and investigate on the host. Do not edit ownership records by hand.
 
+### If automatic rollback was interrupted
+
+The failed update may still be present even though the receipt records a rollback. Follow the host checks above first. If the original release was restored, use ordinary reconciliation. **Do not treat the failed container as a successful rollback.**
+
+If the container is still `exited`, `dead` or `unhealthy`, verify its full ID against `failed_id`, its operation label against `failed_operation` and its image and release against `current`. Only if all match, add `--retain-failed-update` to the reconciliation command above. Use the failed container's full ID for `--expect-id` and the pending rollback's `operation` for `--expect-operation`, not the failed update's operation.
+
+The result `failed_update_retained` records ownership only. The container has not been repaired or replaced. Restart the listener, check **Status** and separately review and approve a rollback if appropriate. If the receipt lacks `failed_id` or any identity is uncertain, do not use this option. Preserve the receipt and investigate on the host.
+
 ## Revoke or troubleshoot access
+
+- **Inspection warning with controls unavailable:** inspect the affected target on the host first. Return to Settings to acknowledge inspection when access is restored. Acknowledgement does not resolve a connection or permission error.
+- **Controller busy:** let active requests finish before retrying. The controller limits concurrent exchanges per agent, per account and across the controller process. Check the host before retrying any change with an uncertain outcome.
 
 - **No node or missing action:** check the authenticated account, connection grants, node policy and agent target grants. A storage-only agent cannot handle Docker targets.
 - **Agent unavailable:** verify the specific address, firewall, clock, certificates, fingerprints, private file permissions and matching protocol. The controller does not queue work while the agent is offline.
