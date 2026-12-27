@@ -61,6 +61,8 @@ Diagnostics are off by default. To enable them, the host operator sets `allow_pr
 
 If a write check times out or cleanup is incomplete, wait for the worker to exit. Inspect the two selected directories on the original mounts for matching `.dumb-check-<32hex>0` and `.dumb-check-<32hex>1` directories. Identify only the temporary `marker`, `probe-hard` and `probe-soft` entries that belong to that check. Never follow replacement links or delete recursively. If you cannot establish ownership, stop and investigate locally.
 
+For manual cleanup, confirm that all previous check workers have exited. Remove only identified test entries and their empty scratch directories. **Sync both selected parent directories successfully**, even if no remnants were visible. Use the [two-directory sync example](remote-agents.md#recover-an-interrupted-storage-probe) with the controller's actual roots. On failure preserve the evidence, leave the warning in place and resolve the storage problem before another check. These controller diagnostics do not use an agent receipt.
+
 After verifying cleanup, select **I verified cleanup on the controller** and **Acknowledge cleanup** if prompted. This clears a warning in the current dashboard tab only. It does not remove files, stop workers or prove cleanup on another host.
 
 ## Recover a previous document

@@ -86,6 +86,10 @@ Controllers with expanded application support keep Radarr and Sonarr records in 
 3. Stop the controller before making a private-directory backup. Protect the complete copy as sensitive data. Never merge the two registry files or restore stale key files over current credentials.
 4. Check whether the older version supports the policy fields in use before starting it. Preserve your reviewed configuration separately. If you already downgraded and need to retire a connection, return to a compatible version first. Do not delete individual registry rows or keys by hand.
 
+### If connections are unavailable after upgrading again
+
+If you skipped the disconnect step, an older controller may have added a destination already recorded in the other registry or pushed the combined total above 32. The newer controller refuses to use an inconsistent inventory. Stop it and preserve a private backup of the entire connection directory. If you can identify the conflicting or excess entries, run the older controller alone and use **Disconnect** only on those entries it added. Stop it, return to the compatible version and verify **Saved connections**. If you cannot establish which entries were added, keep the evidence and investigate before proceeding. Never edit registry or credential files by hand.
+
 ## View queue and library activity
 
 In **Saved connections**, choose **View activity** beside the intended server. DUMB checks that connection and shows a read-only summary. It does not open the remote web interface or start background monitoring.

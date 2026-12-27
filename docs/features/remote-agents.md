@@ -25,6 +25,8 @@ After an operator [pairs the host](#pair-a-host), sign in to DUMB with a permitt
 
     Do not retry an interrupted change automatically. Check the host, actual container identity, service state and any pending recovery first. Select **Reload agents** and repeat the review only after deciding a new operation is appropriate.
 
+If the dashboard reports an uncertain change or incomplete cleanup, inspect the affected host and [recover any interrupted probe](#recover-an-interrupted-storage-probe) first. When prompted, select **I checked the affected target and any temporary files**, then **Acknowledge inspection**. This only clears the warning for the current tab. It does not stop workers, remove receipts or override the agent's checks.
+
 ## Pair a host
 
 This is an opt-in operator task. Start with storage visibility or a single status-only Docker target. Use a trusted network and restrict the agent listener to the DUMB controller. Do not publish the listener through a public route.
@@ -109,11 +111,26 @@ Use **Read targets → Visibility** to check the two directories. This tests the
 
 ### Recover an interrupted storage probe
 
-A write probe records its exact location IDs, roots and temporary directory names in a private `probe-<32hex>.json` receipt on the agent. A retained receipt blocks overlapping work. If the probe times out, the agent crashes or cleanup is incomplete:
+A write probe records its exact location IDs, roots and scratch names in a private `probe-<32hex>.json` receipt on the agent. A timeout, crash or incomplete cleanup can leave this receipt behind. **A directory that looks empty is not proof that the removal will survive a power loss.**
 
-1. Stop the agent and confirm the probe worker has exited. Check the receipt on the agent host and verify the original mounts are still present. A familiar path on a different mount is not the same target.
-2. Identify the two exact `.dumb-check-<32hex>0` and `.dumb-check-<32hex>1` directories from the receipt. Inspect their ownership and contents, including any `marker`, `probe-hard` and `probe-soft` entries. Do not follow a replacement link, trust a name alone or recursively delete a directory. If identity is uncertain, preserve the receipt and investigate locally.
-3. Remove only confirmed test remnants, then the two empty test directories. Remove the matching receipt only after both directories are gone. Restart the agent and check **Visibility** before reviewing another write probe.
+Any retained receipt or occupied probe slot blocks **all new write probes**, even for another location. There are four worker slots. Never delete or replace the private `worker-0.lock` through `worker-3.lock` files to bypass a busy slot. A read-only **Visibility** check can still run in an available slot if the agent can verify that the opened directories are independent of pending work, including after a restart. A different name or path alone is not enough.
+
+1. Stop the agent and confirm **all previous probe workers have exited**. A timeout or kill request alone is not confirmation. Keep the agent stopped throughout recovery. Preserve a separate private copy of the receipt and the original mount information before making changes.
+2. Verify both original mounts and the identities of the source and destination directories. If either is uncertain, leave the receipt and all files intact and investigate locally. Identify the exact `.dumb-check-<32hex>0` and `.dumb-check-<32hex>1` directories from the receipt. Remove only confirmed test remnants (`marker`, `probe-hard` and `probe-soft`) and then the two empty scratch directories. Never follow a replacement link, rely on a name alone or delete recursively.
+3. Confirm both scratch directories are absent. **Sync both original parent directories, even if the scratch directories were already gone.** On Linux with GNU Coreutils, substitute the two verified roots from the receipt in this example:
+
+    ```bash
+    sync -- /srv/downloads/complete /srv/media/movies
+    ```
+
+    If either sync fails or cannot be verified, **leave the receipt in place**. Do not restart the agent or clear the warning. Resolve the storage problem first.
+4. Only after both syncs succeed, remove the single matching receipt from the agent's private directory. **Sync the agent directory after removing the receipt**; substitute your actual private directory:
+
+    ```bash
+    sync -- /var/lib/dumb-agent
+    ```
+
+5. If that final sync fails, the receipt removal is uncertain. Keep the private evidence and agent stopped until you have verified the receipt state and successfully synced the directory. If any identity is uncertain, stop and investigate locally. Otherwise restart the agent, check **Visibility** and review any new write separately.
 
 ## Allow a Docker target
 
