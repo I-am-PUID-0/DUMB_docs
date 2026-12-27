@@ -68,6 +68,14 @@ More frequent scans reduce the time between observations but can still miss brie
 
 **Refresh snapshot** refreshes current data, not a saved history search. Run **Search history** again for newer observations. Check **Last scan**, not just the time your browser retrieved the snapshot.
 
+### Read a grouped connection
+
+A **Grouped** row combines routine, unflagged TCP sessions that have ended. A record becomes eligible for grouping in five-minute windows only if it is still retained at least 15 minutes after its last observation. Storage pressure can remove it sooner. DUMB groups records only for the same managed process instance, peer and server port. Restarting a process creates a new identity even if Linux reuses its process ID.
+
+For example, if DUMB observed each of three connections twice, the grouped row shows **3 sessions** and **6 samples**. The group keeps the first and last observations, but not each temporary client port. These are observed connections, not a complete traffic log.
+
+Only outbound connections and local inbound traffic (loopback or a matching pair inside this installation or dedicated guest) qualify. External inbound connections, flagged activity, findings and audits are not folded into these groups. Live sockets stay separate. Older records without the required evidence may stay separate too.
+
 ### Check why a connection is expected
 
 Expand a row in **Network**. Compare **Context** (when shown), the owning process, bind address and port. Expected sockets stay visible. A familiar port alone never identifies a service.
@@ -143,9 +151,26 @@ Open **Overview → Review baseline** to see learned process identities and publ
 
 ### What file checks cover
 
-DUMB checks selected controller files, managed executables and sensitive settings. **Expanded integrity targets** adds eligible application configuration files. It does not walk media libraries or download folders. Files on unsupported or remote mounts, symlinks, or files beyond the scan budget can have limited or no coverage.
+1. Open **Security → Overview → Integrity targets** and select **Inspect targets**, or go directly to **Integrity**. If file checks are off, choose **Standard** or **Enhanced** in **Security → Settings**, review the retention limits and select **Save settings**.
+2. Expand a target. **Integrity check** explains what DUMB could verify. **Change detection** reports **Watcher active**, **Periodic scans only** or **Watcher unavailable**. A watcher can miss changes between scans.
+3. If a check is unavailable, read the reason and verify the service's data mapping, mount and permissions. Check again after the next scan. An unavailable check is not proof of removal.
 
-DUMB can fingerprint local executables and selected controller code. For sensitive settings it compares metadata such as identity, owner and modification time instead of hashing credentials. With open-file sampling enabled, **Integrity** also shows processes holding selected files open. Check integrations that legitimately share settings before treating this as unexpected access.
+**Monitored** includes both content hashes and metadata-only checks. If coverage is not reported, check the interval and last scan; an older controller may not provide these details.
+
+| Integrity check | What it tells you |
+| --- | --- |
+| Content hash and metadata | DUMB can compare the content of selected controller code or executables. This does not establish that the original was safe. |
+| Metadata only | DUMB checks file identity, ownership, permissions and timestamps. It does not hash sensitive settings. |
+| Absent | DUMB could check the target location and found no file. An optional file may not exist yet. |
+| Unavailable | DUMB could not safely check the target. Do not treat it as missing or unchanged. |
+
+**Expanded integrity targets** adds eligible application settings without walking the media library. DUMB checks direct files and recognizes a managed alias only when it matches the exact location declared for that service under the configured data root. It does not follow arbitrary symlinks. A changed mapping or an unsupported mount can limit coverage. [Check access to the affected file](configuration.md#verify-access-to-managed-settings) rather than widening permissions across the directory.
+
+### Interpret open files and health checks
+
+With open-file sampling enabled, **Integrity** can show a process holding a monitored file open. DUMB uses the same verified target identity as the integrity check, so a service path and its managed data mapping can refer to one file. An open file alone does not prove a read or identify who changed it.
+
+In Docker, DUMB needs matching process evidence to identify its packaged probe as **DUMB health check**. A Python process name, user ID or timing alone is not enough. Only the verified probe's expected read-only file descriptor for controller settings is exempt from the cross-service warning. This does not exempt authentication files, other services' settings or network activity. Ambiguous processes remain subject to normal checks.
 
 ## Understand network scope
 
@@ -189,6 +214,14 @@ Age and size limits both apply. Under storage pressure, older observations can e
 Selecting **Disabled** stops monitoring but keeps the previous retention limits. You can still view retained history with DUMB authentication. The latest account and integrity comparison data is kept separately, even with monitoring disabled or activity history set to zero.
 
 **Reset baseline** clears learned patterns, not account and file comparisons or the activity log. **Purge history** removes activity, audit records, findings, patterns, comparisons and exceptions. Review what you need to keep first. Deleting local history cannot recall copies in snapshots, older archives or delivered notifications.
+
+### How much activity history will fit?
+
+Open **Security → Overview → History and storage** or **Security → Settings → History and storage**. Compare **Requested activity history** with **Estimated activity history**, the space used, the budget and the oldest retained activity. The oldest activity is based on when a retained record was last observed, not when you enabled monitoring.
+
+DUMB measures **net growth of the whole security database**, including findings and audit records. It samples at five-minute intervals over at most 24 hours. The estimate needs at least one hour of usable measurements and never exceeds the requested activity period. For example, a seven-day setting can yield less than seven days of history on a busy installation.
+
+A missing estimate does not mean unlimited retention. History can be off, still measuring, stable without enough positive growth, or limited by pruning or the storage budget. Stale samples and changes to the measurement window can interrupt the estimate. DUMB does not increase your budget or switch profiles automatically.
 
 ### Require the original security store
 

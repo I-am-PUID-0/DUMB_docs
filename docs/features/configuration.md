@@ -25,6 +25,39 @@ Use the dashboard to change DUMB settings and the settings of individual applica
 
 <!-- docs:visual scenario=configuration type=video -->
 
+<!-- dev:start -->
+## Verify access to managed settings
+
+The file permissions and authentication storage behavior below apply to controllers that include the [managed settings protections in DUMB #567](https://github.com/I-am-PUID-0/DUMB/issues/567). On older controllers, verify access directly rather than assuming these protections are present.
+
+When DUMB saves supported settings, it restricts file access independently of [Security monitoring](security.md#what-file-checks-cover). Security reports what it can observe; it does not change permissions. DUMB does not continuously enforce permissions on files written by applications, host tools or other users.
+
+1. After a save, reopen the setting in the dashboard. Check the application's status and logs after it reloads the settings.
+2. If access fails, check the exact file and its parent directories as the account that needs them. A successful read as root does not prove the service can read the file. Compare the owner and group with the configured service account and check the host's access control lists (ACLs).
+3. Verify the mount and its write policy before changing anything. Correct only the affected file or grant on the host. Do not recursively change ownership or make the configuration tree public. If a file or link is unexpected, keep a private recovery copy and verify its target before retrying.
+
+!!! warning "Mount the directory for editable authentication settings"
+
+    DUMB must replace the authentication database atomically. If `users.json` is bind-mounted as a single file, DUMB refuses the change and leaves the original intact. Mount its private containing directory instead. With these protections, an unreadable or malformed authentication database causes a storage error rather than silently disabling sign-in. Verify access before sharing the dashboard, especially on older versions.
+
+<details class="geek-details" markdown="1">
+<summary>Which files and permissions does DUMB manage?</summary>
+
+New files created by these writers use `0600` (owner read/write). For an existing ordinary file, DUMB keeps at most the existing owner and group read/write bits. For example, `0644` becomes `0640`, while `0600` and `0400` stay as restrictive. The authentication database, controller migration backup and private AltMount credential writes allow at most `0600`.
+
+This applies to controller settings, generated Traefik configuration, supported Arr setup and database edits, Bazarr port synchronization, AltMount database changes, SABnzbd listener settings, existing Seerr settings during managed setup and supported **Service Config** saves. It does not apply to every file in an application's directory, `.env`, downloads or untouched legacy files. An application can replace its own files later.
+
+Inspect metadata without printing settings. For example, inside DUMB:
+
+```bash
+stat -c 'mode=%a owner=%u group=%g' /config/dumb_config.json
+```
+
+Substitute the affected file. Unix mode bits alone do not establish effective access on every NAS or mounted filesystem. DUMB checks for ordinary files without extra hard links and rejects unsafe paths or unexpected symlinks. Ordinary replacements use a private temporary file in the same directory. For a supported single-file bind mount, DUMB keeps the mounted file's identity and attempts recovery on write errors. An in-place write is not crash-atomic. Keep an independent, protected backup.
+
+</details>
+<!-- dev:end -->
+
 ## Add an integration token
 
 1. Open **Settings → Tokens**.

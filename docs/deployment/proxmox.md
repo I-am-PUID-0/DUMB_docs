@@ -244,6 +244,10 @@ temporary setup sessions end. Package-provided PostgreSQL, Plex, and Jellyfin
 systemd units are kept inactive because DUMB, not the distribution unit, supervises
 those processes inside this dedicated LXC.
 
+<!-- dev:start -->
+For a settings access error, [check the file inside the guest](../features/configuration.md#verify-access-to-managed-settings) as the account that uses it. For a host bind mount, also check the unprivileged guest's user and group mappings and the host ACLs. Do not change the whole data tree to fix one file.
+<!-- dev:end -->
+
 ## GPU passthrough and Jellyfin
 
 When GPU passthrough is enabled, the installer invokes the Community Scripts
