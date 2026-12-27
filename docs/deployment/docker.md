@@ -173,7 +173,7 @@ Keep working host-bundle mounts and FFmpeg/driver overrides while validating a r
 <!-- dev:start -->
 ## Optional external connections
 
-To save [external Radarr or Sonarr connections](../features/external-connections.md), first [prepare private storage and access](../features/external-connections.md#prepare-private-storage) on the host. The controller needs read/write access. Add this **one entry** to the existing `DUMB` service's `volumes` list in `docker-compose.yml`; keep its other mounts:
+To save [external service connections](../features/external-connections.md), first [prepare private storage and access](../features/external-connections.md#prepare-private-storage) on the host. The controller needs read/write access. Add this **one entry** to the existing `DUMB` service's `volumes` list in `docker-compose.yml`; keep its other mounts:
 
 ```yaml
 - type: bind

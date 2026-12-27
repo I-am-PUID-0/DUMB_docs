@@ -47,11 +47,34 @@ Use `/process/external-connections` as the base path:
 | `POST /confirm` | Rechecks the reviewed connection. Returns `201` with `id`, `revision` and `service_key` after registration. |
 | `DELETE /{id}` | Retires the active key and removes local metadata only. Returns `204` with **no body**. |
 
-Both POSTs and DELETE require management access. For preview, send JSON containing `service_key` (`radarr` or `sonarr`), `label`, `url`, `api_key`, and optionally `allow_private` (default `false`) and `verify_tls` (default `true`). To confirm, send the same inputs plus `confirmation` as the same principal within five minutes. Test again after changes, expiration or a controller restart. Keep request bodies and confirmation values out of logs.
+Both POSTs and DELETE require management access. For preview, send JSON containing an advertised `service_key`, `label`, `url`, `api_key`, and optionally `allow_private` (default `false`) and `verify_tls` (default `true`). To confirm, send the same inputs plus `confirmation` as the same principal within five minutes. Test again after changes, expiration or a controller restart. Keep request bodies and confirmation values out of logs.
 
 For DELETE send `If-Match: "revision"` with the current revision **inside quotes**, and `X-DUMB-Confirm: disconnect`. A missing `If-Match` returns `428`; a malformed or stale revision returns `412`. A missing connection returns `404`. Refresh and review the exact ID before confirming again.
 
 A missing or invalid session returns `401`; disabled authentication or insufficient permission returns `403`. On `422` correct invalid fields. On `409` check the current connections and any conflicting operation. On `502` test the connection again. On `503` check local storage and [reconcile the result](../features/external-connections.md#if-a-connection-fails) before another write. Treat responses as private and do not cache them.
+
+### Application families and inventory versions
+
+When `external_connection_families_protocol: 1` is present, use the advertised `external_connection_families` list. Supported keys are `radarr`, `sonarr`, `lidarr`, `whisparr`, `prowlarr`, `plex`, `jellyfin`, `emby`, `sabnzbd`, `qbittorrent` and `seerr`. For the extended list send `X-DUMB-Inventory: 2` on the base GET. Without that header the list remains limited to Radarr and Sonarr. Only those two families support activity and download mappings.
+
+For qBittorrent, pass a JSON **string** encoding a username and password object in `api_key` (for example, the result of `JSON.stringify({username, password})`), not an object or a browser cookie. Plex uses a token; otherwise use the application's API key. The preview's `root_count` may be `null`; for Plex it counts sections.
+
+### Recheck or edit one connection
+
+Requires management access, `external_connection_edit: true` and `external_connection_edit_protocol: 1`. Use `/process/external-connections/{id}` as the base and send `If-Match: "revision"` using the current quoted revision on each POST.
+
+1. `POST /test` with an empty JSON object checks the saved credential and returns `service_key`, `version` and `root_count`.
+2. `POST /edit/preview` with `label` and optionally a fresh `api_key`. If supplying any of `url`, `allow_private` or `verify_tls`, include all three and a fresh credential. The result adds a single-use `confirmation` to the test fields.
+3. `POST /edit/confirm` within five minutes as the same account with the same inputs plus `confirmation` and `consent: true`. Success returns `200` with `id`, `revision` and `service_key`. Remove storage references before editing; use the new revision for subsequent operations.
+
+### Transfer definitions
+
+Requires management access, `external_connection_transfer: true` and `external_connection_transfer_protocol: 1`. Use `/process/external-connections/transfer` as the base. These operations handle private addresses. Never log the request, archive, passphrase or returned definitions.
+
+- `POST /export` with `passphrase` (12–256 characters) returns `archive`, an authenticated encrypted text value of at most 256 KiB. Save it intact.
+- `POST /restore` with `archive` and `passphrase`, or `POST /setup` with the exact saved `plan_id`, returns `connections`. Each item has only `service_key`, `label`, `url`, `allow_private` and `verify_tls`.
+
+These routes do not register a connection. [Review one definition](../features/external-connections.md#back-up-or-adopt-connection-definitions) and obtain a fresh credential before starting ordinary preview and confirmation.
 
 ### External connection activity
 
