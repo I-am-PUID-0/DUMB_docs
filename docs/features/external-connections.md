@@ -30,6 +30,15 @@ Use a dashboard and backend that support external connections. An operator must 
 
 Confirm within five minutes using the same account and inputs. If anything changes or the controller restarts, test again. If you lose the response while saving, **Reload connections** before trying again.
 
+## View queue and library activity
+
+In **Saved connections**, choose **View activity** beside the intended server. DUMB checks that connection and shows a read-only summary. It does not open the remote web interface or start background monitoring.
+
+- **Queue:** the total covers the whole queue. The counts for downloading, paused, queued and other states cover only the returned sample from the first page (up to 50 items). For example, if the total is 80 and the sample is 50, those counts describe 50 items, not all 80.
+- **Library:** the app reports how many root folders it has and, when available, how many it can access. Unknown does not mean zero. This does not test access from DUMB or another container.
+
+Choose **Refresh activity** for a new reading or **Back to connections** to leave the view. If the connection changes or is removed, reload the list before choosing it again. If the view is unavailable, check your sign-in, [activity permission](#allow-activity-views) and the server's availability. Use the app itself for individual queue items or changes.
+
 ## Disconnect without deleting the remote service
 
 Under **Saved connections**, check the application, display name and short ID. Choose **Disconnect**, then **Confirm disconnect**. Check that the selected entry disappears. A different entry with the same name is a different connection.
@@ -54,6 +63,18 @@ This is an **optional operator task**. DUMB does not create these directories or
 !!! warning "Protect the private directory"
 
     The controller stores API keys as **plaintext**, not encrypted files. A [DUMB installation backup](installation-backups.md#what-an-installation-backup-contains) does not include this directory. Host or guest backups may include it. Protect them as sensitive data. On a fresh recovery, provision the storage and policy again and explicitly reconnect with current credentials. Do not replay setup runs or restore old key files over current state.
+
+### Allow activity views
+
+This is optional. First check that the backend [supports the activity view](../api/process.md#external-connection-activity). Older connection policies reject unknown fields; omit `activity` on those versions, including before a downgrade.
+
+To enable the view, include the same exact account in both `manage` and `activity` in `access.json`. Preserve existing grants. For example:
+
+```json
+{"version": 1, "inspect": [], "manage": ["local:operator"], "activity": ["local:operator"]}
+```
+
+Management access alone does not enable activity. Inspection alone is insufficient, even if the account appears in `activity`. Do not grant management just to let someone see the queue: it also lets them save and disconnect services. Remove the account from `activity` to withdraw view access on subsequent requests.
 
 ## If a connection fails
 
