@@ -64,7 +64,7 @@ For qBittorrent, pass a JSON **string** encoding a username and password object 
 Requires management access, `external_connection_edit: true` and `external_connection_edit_protocol: 1`. Use `/process/external-connections/{id}` as the base and send `If-Match: "revision"` using the current quoted revision on each POST.
 
 1. `POST /test` with an empty JSON object checks the saved credential and returns `service_key`, `version` and `root_count`.
-2. `POST /edit/preview` with `label` and optionally a fresh `api_key`. If supplying any of `url`, `allow_private` or `verify_tls`, include all three and a fresh credential. The result adds a single-use `confirmation` to the test fields.
+2. `POST /edit/preview` with `label` and optionally a fresh `api_key`. When recovering a missing credential or supplying any of `url`, `allow_private` or `verify_tls`, include all three and a fresh credential. The result adds a single-use `confirmation` to the test fields.
 3. `POST /edit/confirm` within five minutes as the same account with the same inputs plus `confirmation` and `consent: true`. Success returns `200` with `id`, `revision` and `service_key`. Remove storage references before editing; use the new revision for subsequent operations.
 
 ### Transfer definitions

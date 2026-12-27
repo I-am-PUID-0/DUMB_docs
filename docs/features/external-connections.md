@@ -63,6 +63,8 @@ To change a connection, remove its references from the [storage declarations](#d
 
 This updates the copy DUMB uses. It does not change a password or issue a new token in the remote application. If a save is interrupted, reload and [check the outcome](#if-a-connection-fails) before attempting another change.
 
+**If the saved credential is missing**, use **Change address or trust settings**, even when the server has not moved. Re-enter the verified address without any embedded key, confirm the display name and both trust settings, and supply a fresh credential. **Replace credentials** alone cannot verify an address after the previous key is lost. A connection already retired by disconnect cannot be repaired this way.
+
 ## Back up or adopt connection definitions
 
 Open **Backup and recovery** in the external connections dialog. This is separate from [installation backups](installation-backups.md). A definition contains the app type, display name, address and private network and TLS choices. It does **not** include credentials, grants, IDs, revisions, storage mappings, media or remote application data.
@@ -81,7 +83,7 @@ Previews can reveal private addresses. Verify the source of the file or plan bef
 
 **If export is refused:** DUMB checks the saved connection names and addresses against the credentials it holds. A missing or retired credential, or a credential embedded in a name or proxy path, can block the entire export. Review the affected connections privately. Replace or recover missing credentials and use a clean base address and display name. If a secret was exposed, rotate it in the application and update its other clients. Never put credentials in a URL.
 
-Older plans without a verified credential history cannot be adopted, even if the saved addresses look correct. A plan that exposed a key in its metadata can remain ineligible after the key changes. Create a clean plan or enter the connection manually. Do not remove the safety record or restore an old credential to bypass the check.
+Older plans without a verified credential history cannot be adopted, even if the saved addresses look correct. A plan that exposed a key in its metadata can remain ineligible after the key changes. Adoption also requires the private setup filesystem to preserve user extended attributes. If a restore, an older controller or the filesystem loses that evidence, use a new plan on supported storage or enter the connection manually. Setup itself can still run. Do not add attributes by hand or restore old credentials to bypass the check.
 
 ## Before switching to an older controller
 
