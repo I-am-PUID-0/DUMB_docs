@@ -423,7 +423,7 @@ identity, settings and history as well as its sign-in and service status.
 ## Existing Plex or Arr applications in other LXCs
 
 <!-- dev:start -->
-To [save a connection to Radarr or Sonarr](../features/external-connections.md) without moving it into DUMB, [provision the private directories and policy](../features/external-connections.md#prepare-private-storage) at `/var/lib/dumb-external-connections` inside the **DUMB LXC**. Neither a fresh helper install nor a controller update provisions this optional store. The helper runs `dumb.service` as root; verify the effective account if you customized the unit. Keep this directory outside `/opt/dumb` and the managed application paths. A full guest backup can include its plaintext keys.
+To [save a connection to an existing service](../features/external-connections.md) without moving it into DUMB, [provision the private directories and policy](../features/external-connections.md#prepare-private-storage) at `/var/lib/dumb-external-connections` inside the **DUMB LXC**. Neither a fresh helper install nor a controller update provisions this optional store. The helper runs `dumb.service` as root; verify the effective account if you customized the unit. Keep this directory outside `/opt/dumb` and the managed application paths. A full guest backup can include its plaintext keys.
 
 Saving a connection does not share files between guests.
 <!-- dev:end -->

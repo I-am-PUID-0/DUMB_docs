@@ -36,7 +36,7 @@ flowchart LR
 
 Even a complete installation archive **excludes** the controller's private `/config/.dumb-security` directory. It does not back up [security monitoring](security.md#backups-and-restores) settings, the monitoring installation ID or history. Protect older archives and host snapshots that may contain this data.
 
-The dedicated [external connections](external-connections.md#prepare-private-storage) directory is outside installation archives. A fresh restore does not recover its access policy, saved connections or keys. Reconnect explicitly with current credentials. Host or guest backups may still contain plaintext keys.
+The dedicated [external connections](external-connections.md#prepare-private-storage) directory is outside installation archives. A fresh restore does not recover its access policy, saved connections or keys. You can [export connection definitions separately](external-connections.md#back-up-or-adopt-connection-definitions), then reconnect with fresh credentials. Host or guest backups may still contain plaintext keys.
 
 The preview inventories DUMB configuration, authentication and signing state,
 managed application configuration and persistent data, managed databases, and

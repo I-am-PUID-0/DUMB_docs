@@ -1,11 +1,11 @@
 ---
 development_only: true
-title: External Radarr and Sonarr connections
-description: Test an existing Radarr or Sonarr server, save a private connection in DUMB, and disconnect it without changing the remote application.
+title: External service connections
+description: Test and manage existing media apps in DUMB, rotate credentials, transfer saved definitions and disconnect a server without removing its data.
 icon: lucide/unplug
 ---
 
-# Connect an existing Radarr or Sonarr server
+# Connect an existing media service
 
 Use **Connect an existing service** to save an API connection without installing another copy of the app. You can keep a built-in Radarr for one library and register a separate Radarr for another. Give them different display names so you can tell them apart.
 
@@ -13,7 +13,7 @@ Saving a connection **does not** start monitoring, set up downloads, verify shar
 
 !!! note "Already using an external server in the setup checklist?"
 
-    The [Existing external services](setup-checklist.md#connect-the-running-apps) list belongs to a setup workflow. DUMB never enrolls those servers or copies their saved keys into this list. Clearing a setup selection does not disconnect a saved connection, and disconnecting does not clear the setup record.
+    The [Existing external services](setup-checklist.md#connect-the-running-apps) list belongs to a setup workflow. DUMB does not enroll those servers automatically or copy their saved keys. You can [adopt a definition explicitly](#back-up-or-adopt-connection-definitions). Clearing a setup selection does not disconnect a saved connection, and disconnecting does not clear the setup record.
 
 ## Before connecting
 
@@ -23,14 +23,51 @@ With [host-approved administration](external-administration.md), a designated ma
 
 ## Test and save a connection
 
+Choose among the applications your backend offers. Older versions list only Radarr and Sonarr. The check does not install software or change remote settings.
+
+| Application | What to enter | What the test checks |
+| --- | --- | --- |
+| Radarr, Sonarr, Lidarr, Whisparr | Application API key | App and version, library root count |
+| Prowlarr | Application API key | App and version, indexer API access |
+| Plex | Plex token | Server identity, version and library section count |
+| Jellyfin, Emby | Server API key | Server identity, product and version |
+| SABnzbd | Full API key, not the NZB submission key | Queue API and version |
+| qBittorrent | Web UI username and password | Temporary sign-in, app and Web API versions, then sign-out |
+| Seerr | Application API key | Authenticated user and server version |
+
+Only Radarr and Sonarr offer the separate **View activity** and **Path mapping** controls. A missing count is not a report of zero libraries.
+
 1. Open **Settings → Onboarding → Connect an existing service**. You do not need to relaunch the wizard. During initial onboarding, the same button is on the service selection step.
-2. Under **New connection**, select **Radarr** or **Sonarr** and enter a **Display name**. This name is visible to other authorized users. Never put an address, API key or other sensitive information in it.
-3. Enter the **API base URL** as reachable from DUMB, including any reverse proxy base path, for example `https://media.example.org/movies`. Do not append `/api/v3`, include credentials in the URL or use an address that redirects. Enter the application's **API key** separately.
+2. Under **New connection**, choose an **Application** and enter a **Display name**. This name is visible to other authorized users. Never put an address, API key or other sensitive information in it.
+3. Enter the **API base URL** as reachable from DUMB, including any reverse proxy base path, for example `https://media.example.org/movies`. Do not append an API endpoint such as `/api/v3`, include credentials in the URL or use an address that redirects. Enter the credential separately: **Plex token**, **Username** and **Password** for qBittorrent, or **API key** for the other apps.
 4. Enable **Allow a private network address** only for a trusted private destination. Use HTTPS and keep **Verify TLS certificate** on. HTTP does not protect your key in transit; turning off verification means DUMB cannot verify the server's identity.
-5. Select **Test connection**. This sends the key to the selected server for read-only checks. Review the application, version and number of library roots it reports. This count does not prove DUMB or another app can access the files.
+5. Select **Test connection**. This sends the credential to the selected server for verification. Review the application, version and any reported root or section count. This count does not prove DUMB or another app can access the files.
 6. Choose **Cancel** to discard the review, or **Confirm connection** to recheck the server and save the connection. Check **Saved connections** for the name, application and short ID. The form does not show the stored key.
 
 Confirm within five minutes using the same account and inputs. If anything changes or the controller restarts, test again. If you lose the response while saving, **Reload connections** before trying again.
+
+## Test or update a saved connection
+
+In **Saved connections**, select **Test saved connection** to check the current credential at its saved address. This is a one-time request, not monitoring. It does not show the credential.
+
+To change a connection, remove its references from the [storage declarations](#declare-a-download-location-for-mappings) first. Record the previous selections so you can recreate them against the new revision.
+
+1. Select **Edit connection** beside the intended server. Review the **Display name**.
+2. To rotate the login at the same address, select **Replace credentials**. To change the destination or network settings, select **Change address or trust settings** and enter the complete address, private network and TLS choices, and a fresh credential. DUMB does not send the saved secret to a different destination.
+3. Select **Preview changes**. Check the identity and version. Select **Cancel** if anything differs or **Confirm changes** to recheck and save.
+4. Reload the list, run **Test saved connection** and review any storage views you removed. The saved ID stays the same, but a successful edit changes the revision. Do not reuse a previous approval or storage revision.
+
+This updates the copy DUMB uses. It does not change a password or issue a new token in the remote application. If a save is interrupted, reload and [check the outcome](#if-a-connection-fails) before attempting another change.
+
+## Back up or adopt connection definitions
+
+Open **Backup and recovery** in the external connections dialog. This is separate from [installation backups](installation-backups.md). A definition contains the app type, display name, address and private network and TLS choices. It does **not** include credentials, grants, IDs, revisions, storage mappings, media or remote application data.
+
+- **Export definitions:** choose a strong, unique **Passphrase** of 12–256 characters and select **Download encrypted file**. Confirm that `dumb-external-definitions.txt` downloaded. Store the file and passphrase separately. DUMB cannot recover a lost passphrase.
+- **Restore definitions:** select the **Archive file** (at most 256 KiB), enter the original passphrase and choose **Preview definitions**.
+- **Adopt from setup:** enter the 32-character lowercase hexadecimal **Setup plan ID**, not the run ID, then choose **Preview definitions**. Only the specified retained plan is read. Nothing is scanned, and saved setup credentials and selections are not copied or changed.
+
+Previews can reveal private addresses. Verify the source of the file or plan before using it. Neither preview contacts a server or enrolls a connection. Choose **Use definition** for one entry, verify the address and trust settings again, supply fresh credentials, then choose **Test connection** and **Confirm connection**. Repeat for other entries only if needed. An existing connection is not overwritten; [edit it instead](#test-or-update-a-saved-connection).
 
 ## View queue and library activity
 
@@ -80,7 +117,7 @@ This is an **optional operator task**. DUMB does not create these directories or
 
 !!! warning "Protect the private directory"
 
-    The controller stores API keys as **plaintext**, not encrypted files. A [DUMB installation backup](installation-backups.md#what-an-installation-backup-contains) does not include this directory. Host or guest backups may include it. Protect them as sensitive data. On a fresh recovery, provision the storage and policy again and explicitly reconnect with current credentials. Do not replay setup runs or restore old key files over current state.
+    The controller stores credentials in private files without encryption. Treat encoded logins as plaintext too. A [DUMB installation backup](installation-backups.md#what-an-installation-backup-contains) does not include this directory. Host or guest backups may include it. Protect them as sensitive data. On a fresh recovery, provision the storage and policy again and explicitly reconnect with current credentials. Do not replay setup runs or restore old key files over current state.
 
 ### Allow activity views
 

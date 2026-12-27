@@ -107,7 +107,7 @@ Choose **Launch Onboarding** and confirm to review services again. If onboarding
 Existing application data is retained, but the wizard can apply new settings over the current configuration. Already enabled non-instance services are not offered as new selections; use their service pages for ordinary configuration changes.
 
 <!-- dev:start -->
-Choose [**Connect an existing service**](../features/external-connections.md) to test, save or disconnect an external Radarr or Sonarr server without relaunching the wizard. This requires DUMB authentication and separate access grants.
+Choose [**Connect an existing service**](../features/external-connections.md) to test, save or disconnect a supported external service without relaunching the wizard. This requires DUMB authentication and separate access grants.
 
 Choose **Open setup checklist** to return to saved tasks without restarting
 onboarding. If you dismissed the current setup's automatic panels, **Show
