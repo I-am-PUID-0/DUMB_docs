@@ -1,6 +1,14 @@
 # Changelog
 
 
+## [1.27.42](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.41...1.27.42) (2026-12-27)
+
+
+### 📖 Documentation
+
+* explain delegated connection administration and storage checks ([#435](https://github.com/I-am-PUID-0/DUMB_docs/issues/435)) ([4639a87](https://github.com/I-am-PUID-0/DUMB_docs/commit/4639a8734a5ef10608582fa52abf177907b5a0b2))
+* explain supported external services and connection recovery ([#436](https://github.com/I-am-PUID-0/DUMB_docs/issues/436)) ([23963a7](https://github.com/I-am-PUID-0/DUMB_docs/commit/23963a77c1e92c97975023112bf4bfbb3c3fc8eb))
+
 ## [1.27.41](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.40...1.27.41) (2026-12-27)
 
 
