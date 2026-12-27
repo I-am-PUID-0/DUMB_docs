@@ -135,6 +135,15 @@ TLS certificate verification is enabled by default. Disable it only for a delibe
 | Automatic restart failed | Critical | Requires Auto-restart for the service; DUMB could not restart the process |
 | Automatic restart suppressed | Critical | Requires Auto-restart for the service; its restart limit was reached |
 
+<!-- dev:start -->
+On supporting builds, [a deferred restart](auto-restart.md#when-a-restart-is-deferred)
+also uses **Automatic restart suppressed**: a warning when DUMB waits and a
+critical event if a process remains blocked in I/O past its deadline. A service
+that recovers while waiting can send a **Recovery** message without an
+**Automatic restart succeeded** event. Check the reason before treating a
+suppressed restart as a retry-limit failure.
+<!-- dev:end -->
+
 !!! note "What counts as down"
 
     Notifications do not poll the dashboard's displayed `Stopped` state as a generic down alarm. A deliberately disabled service or a service intentionally stopped by an operator is not a generic service-down event. During container startup, transient lifecycle events are suppressed and represented by the final ready/degraded result. After startup, unexpected process exits notify immediately. Health-based unhealthy and restart events require Auto-restart to be enabled globally and for the exact service.
@@ -214,7 +223,7 @@ The routing order is:
 4. Exact service-name filter
 5. Recovery preference and cooldown
 
-`Automatic restart succeeded`, `Update succeeded`, `Symlink job succeeded`, and `Rclone optimization completed` are normal `Success` events and are filtered by a `Warning` minimum. A `recovery` event is different: it represents a resource or Database Health threshold returning to normal, bypasses the minimum-severity check, and requires **Recovery messages** to be enabled.
+`Automatic restart succeeded`, `Update succeeded`, `Symlink job succeeded`, and `Rclone optimization completed` are normal `Success` events and are filtered by a `Warning` minimum. A `recovery` event, such as a resource or Database Health reading returning to normal, bypasses the minimum-severity check and requires **Recovery messages** to be enabled.
 
 Manual destination tests bypass normal routing plus the global and destination enable switches. This allows configuration testing before outbound notifications are enabled. A normal manual message bypasses the global switch and routing filters but still skips disabled destinations. If a destination is disabled after an automatic event has already been queued, DUMB keeps that record queued without consuming a retry attempt and resumes delivery only after the destination is enabled again.
 

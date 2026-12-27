@@ -430,6 +430,13 @@ before it runs. DUMB API release checks and scheduled symlink backups use
 separate bounded workers so a slow service update does not occupy the
 scheduler loop.
 
+With [pressure-aware auto-restart](auto-restart.md#when-a-restart-is-deferred)
+enabled, DUMB can also defer a due service update check during sustained
+contention. The check stays due and is reconsidered on a later scheduler
+tick. DUMB does not cancel an update in progress, pause backups or block
+manual checks. Set `dumb.auto_restart.pressure.defer_updates` to `false` to
+keep scheduled checks independent of pressure.
+
 The dashboard Updates panel shows recorded update messages. The
 [update-status API](../api/process.md#get-processupdate-status) also reports
 live scheduler state, progress messages, and elapsed time. DUMB API and DUMB
