@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.44](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.43...1.27.44) (2026-12-27)
+
+
+### 📖 Documentation
+
+* cover controller rollback and interrupted connection recovery ([#439](https://github.com/I-am-PUID-0/DUMB_docs/issues/439)) ([9729eb5](https://github.com/I-am-PUID-0/DUMB_docs/commit/9729eb5fdaac3d517816a894452be43501349a02))
+
 ## [1.27.43](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.42...1.27.43) (2026-12-27)
 
 
