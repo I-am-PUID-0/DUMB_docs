@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.40](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.39...1.27.40) (2026-12-27)
+
+
+### 📖 Documentation
+
+* explain declared download locations and reviewed Arr mappings ([#431](https://github.com/I-am-PUID-0/DUMB_docs/issues/431)) ([f6e6a94](https://github.com/I-am-PUID-0/DUMB_docs/commit/f6e6a94761651a1a2f75044f351957357060eeca))
+
 ## [1.27.39](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.38...1.27.39) (2026-12-27)
 
 
