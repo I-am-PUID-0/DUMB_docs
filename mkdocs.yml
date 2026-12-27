@@ -43,6 +43,7 @@ nav:
     - Startup lifecycle: features/startup-lifecycle.md
     - Setup Checklist & Automation: features/setup-checklist.md
     - External Connections: features/external-connections.md
+    - External Connection Administration: features/external-administration.md
     - Auto-update: features/auto-update.md
     - Install Cache & Safe Updates: features/install-cache.md
     - Media Library Protection: features/media-library-protection.md
