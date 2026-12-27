@@ -2,7 +2,7 @@
   "channels": {
     "dev": {
       "backend": {
-        "commit": "6f879cf2a1d7f31e749203673554da0fda4b1585",
+        "commit": "919ee0510f153bacda73bbc2b20d7a585f4aefde",
         "ref": "dev",
         "repository": "https://github.com/I-am-PUID-0/DUMB",
         "tag": null,
@@ -11,16 +11,16 @@
       "catalog_sha256": "c61132760c56c789c8512c9c94d685096a000b4492829d188d6ae71713427eab",
       "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
       "frontend": {
-        "commit": "7045bf9b23d46c0eb6663a9466547bb008fec5f5",
+        "commit": "501f88e25bcde1dfceefedb538190f8c05d961f0",
         "ref": "dev",
         "repository": "https://github.com/I-am-PUID-0/dmbdb",
         "tag": null,
         "version": "1.94.0"
       },
-      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/6f879cf2a1d7-7045bf9b23d4-28e33add7b22/manifest.json",
+      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/919ee0510f15-501f88e25bcd-f5ce94318588/manifest.json",
       "plan": {
         "backend": {
-          "commit": "6f879cf2a1d7f31e749203673554da0fda4b1585",
+          "commit": "919ee0510f153bacda73bbc2b20d7a585f4aefde",
           "ref": "dev",
           "repository": "https://github.com/I-am-PUID-0/DUMB",
           "tag": null,
@@ -133,6 +133,12 @@
             "zilean",
             "zurg"
           ],
+          "external_connection_activity": true,
+          "external_connection_activity_protocol": 1,
+          "external_connection_mappings": true,
+          "external_connection_mappings_protocol": 1,
+          "external_connections": true,
+          "external_connections_protocol": 1,
           "infinidysk_full_namespace_migration": true,
           "infinidysk_install_info": true,
           "infinidysk_migration": true,
@@ -260,12 +266,12 @@
           "transactional_service_installs": true,
           "update_timing_metrics": true
         },
-        "capability_source_sha256": "b1defd66fe0cfe9c0b74feeed982faba39d6a7f322a9c2f8452f30e59a968676",
+        "capability_source_sha256": "ba591af728e2ee37f0b62170ea95ab73d080b76b5dcbac157f84ae378a8f2490",
         "catalog_sha256": "c61132760c56c789c8512c9c94d685096a000b4492829d188d6ae71713427eab",
         "channel": "dev",
         "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
         "frontend": {
-          "commit": "7045bf9b23d46c0eb6663a9466547bb008fec5f5",
+          "commit": "501f88e25bcde1dfceefedb538190f8c05d961f0",
           "ref": "dev",
           "repository": "https://github.com/I-am-PUID-0/dmbdb",
           "tag": null,
@@ -295,7 +301,7 @@
               "scenarios": [
                 "security"
               ],
-              "sha256": "1036421198ce00ba85be3b39fc827222168b8ac23f98b2a029945997bc4a8600"
+              "sha256": "c6f05ed28a516ee7b92e565d9695d75a739e0008428fe61e7a35633e85f7d7d3"
             },
             {
               "path": "pages/index.vue",
@@ -370,7 +376,7 @@
                 "infinidysk-namespace-migration",
                 "postgres-migration"
               ],
-              "sha256": "90e5826b3eb123aff06d942791fa48985722a497554767e1784c545469dee1f9"
+              "sha256": "8cec3e910631fd0fc4a0bac6b991ef5ebcc2d183ff98d80989e3b5edf4df5d53"
             },
             {
               "path": "pages/settings.vue",
@@ -393,7 +399,7 @@
                 "settings-onboarding",
                 "settings-contributors"
               ],
-              "sha256": "84724b78f60279da0196bfe1191ded64c75e48d76c0c8cb503056d1aa9304d05"
+              "sha256": "a7480861b4779bfc4cea1d233f37f6d8b1e15687cd6c84c9ef0fe9e75d4747bb"
             },
             {
               "path": "pages/setup-connections.vue",
@@ -527,7 +533,7 @@
             "version": "4.0.20.3014"
           }
         },
-        "plan_sha256": "df63ed4686982340574403c888c4b27879cb5004770b2de42789fb8194d17a77",
+        "plan_sha256": "bf6dc3f179bf032623c45b82a7f2a22c5127de2735a8129a6b3e9748f142c4b8",
         "required_scenarios": [
           "dashboard",
           "dashboard-expanded",
@@ -656,8 +662,8 @@
           "installation_backup_zstd"
         ]
       },
-      "plan_sha256": "df63ed4686982340574403c888c4b27879cb5004770b2de42789fb8194d17a77",
-      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/6f879cf2a1d7-7045bf9b23d4-28e33add7b22/manifest.json",
+      "plan_sha256": "bf6dc3f179bf032623c45b82a7f2a22c5127de2735a8129a6b3e9748f142c4b8",
+      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/919ee0510f15-501f88e25bcd-f5ce94318588/manifest.json",
       "tooling_sha256": "2130d23c0fb607740d4d38f67814568609e09ad085b01d6d35c75ce4359e294b"
     },
     "release": {
