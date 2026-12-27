@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.50](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.49...1.27.50) (2026-12-27)
+
+
+### 📖 Documentation
+
+* explain security coverage, history limits and private settings writes ([#451](https://github.com/I-am-PUID-0/DUMB_docs/issues/451)) ([d6570ad](https://github.com/I-am-PUID-0/DUMB_docs/commit/d6570ad61e3c851f12113c020e89e29f969ea355))
+
 ## [1.27.49](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.48...1.27.49) (2026-12-27)
 
 
