@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.38](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.37...1.27.38) (2026-12-27)
+
+
+### 📖 Documentation
+
+* guide operators through external Arr enrollment and disconnect ([#426](https://github.com/I-am-PUID-0/DUMB_docs/issues/426)) ([5611a44](https://github.com/I-am-PUID-0/DUMB_docs/commit/5611a440409a0aefb89ddb2d000a7cd61e651a1d))
+
 ## [1.27.37](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.36...1.27.37) (2026-12-27)
 
 
