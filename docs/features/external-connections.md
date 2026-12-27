@@ -73,6 +73,10 @@ Open **Backup and recovery** in the external connections dialog. This is separat
 
 Previews can reveal private addresses. Verify the source of the file or plan before using it. Neither preview contacts a server or enrolls a connection. Choose **Use definition** for one entry, verify the address and trust settings again, supply fresh credentials, then choose **Test connection** and **Confirm connection**. Repeat for other entries only if needed. An existing connection is not overwritten; [edit it instead](#test-or-update-a-saved-connection).
 
+**If only some setup entries appear:** a plan can contain both eligible and unsupported external Arr entries. **Setup entries unavailable on this controller** counts entries that this controller cannot offer. The other eligible definitions remain available. **No eligible definitions found** means there is nothing to select; it does not mean the original entries were deleted. Check the plan ID, app support and saved addresses. A blank display name falls back to the setup entry ID. Check the address rather than relying on a shortened name.
+
+**If the whole preview fails:** check for duplicate destinations or sensitive information in the original labels and addresses. DUMB can reject the complete review rather than return unsafe details. An encrypted archive is checked as a whole, not filtered like a mixed setup plan. Keep the original file intact, verify its passphrase and use a controller that supports the exported applications. Do not publish the file or paste its contents into a support report.
+
 ## Before switching to an older controller
 
 Controllers with expanded application support keep Radarr and Sonarr records in `registry/external-instances.json` and additional families in `registry/external-applications.json` under the [private connection directory](#prepare-private-storage). Older controllers cannot manage the additional records. An empty or shorter list on an old version does not mean those credentials were retired.
