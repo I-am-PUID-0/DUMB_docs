@@ -1381,6 +1381,9 @@ different release; a fresh installation or a requested update resolves latest.
 Active preparation, migration, provider conversion, required restarts and
 unresolved service recovery block runtime updates.
 
+If GitHub limits release checks during startup or an update, follow the
+[GitHub rate limit recovery steps](../services/core/infinidysk-troubleshooting.md#github-rate-limit-blocks-infinidysk-2-startup-or-updates).
+
 Early 2.x installations may not have saved this record. At normal startup,
 DUMB restores their missing program files using the existing configured release
 selection, then saves an independent installed-release record. This works for
