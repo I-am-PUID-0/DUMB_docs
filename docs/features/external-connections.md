@@ -1,0 +1,66 @@
+---
+development_only: true
+title: External Radarr and Sonarr connections
+description: Test an existing Radarr or Sonarr server, save a private connection in DUMB, and disconnect it without changing the remote application.
+icon: lucide/unplug
+---
+
+# Connect an existing Radarr or Sonarr server
+
+Use **Connect an existing service** to save an API connection without installing another copy of the app. You can keep a built-in Radarr for one library and register a separate Radarr for another. Give them different display names so you can tell them apart.
+
+Saving a connection **does not** start monitoring, set up downloads, verify shared storage, expose a public route or let DUMB control the remote process. It does not change your local service selections.
+
+!!! note "Already using an external server in the setup checklist?"
+
+    The [Existing external services](setup-checklist.md#connect-the-running-apps) list belongs to a setup workflow. DUMB never enrolls those servers or copies their saved keys into this list. Clearing a setup selection does not disconnect a saved connection, and disconnecting does not clear the setup record.
+
+## Before connecting
+
+Use a dashboard and backend that support external connections. An operator must enable [DUMB authentication](authentication.md), [prepare private storage and permissions](#prepare-private-storage) and grant your account access. A login alone does not grant permission. With inspection access you can view saved connections but cannot add or remove them.
+
+## Test and save a connection
+
+1. Open **Settings → Onboarding → Connect an existing service**. You do not need to relaunch the wizard. During initial onboarding, the same button is on the service selection step.
+2. Under **New connection**, select **Radarr** or **Sonarr** and enter a **Display name**. This name is visible to other authorized users. Never put an address, API key or other sensitive information in it.
+3. Enter the **API base URL** as reachable from DUMB, including any reverse proxy base path, for example `https://media.example.org/movies`. Do not append `/api/v3`, include credentials in the URL or use an address that redirects. Enter the application's **API key** separately.
+4. Enable **Allow a private network address** only for a trusted private destination. Use HTTPS and keep **Verify TLS certificate** on. HTTP does not protect your key in transit; turning off verification means DUMB cannot verify the server's identity.
+5. Select **Test connection**. This sends the key to the selected server for read-only checks. Review the application, version and number of library roots it reports. This count does not prove DUMB or another app can access the files.
+6. Choose **Cancel** to discard the review, or **Confirm connection** to recheck the server and save the connection. Check **Saved connections** for the name, application and short ID. The form does not show the stored key.
+
+Confirm within five minutes using the same account and inputs. If anything changes or the controller restarts, test again. If you lose the response while saving, **Reload connections** before trying again.
+
+## Disconnect without deleting the remote service
+
+Under **Saved connections**, check the application, display name and short ID. Choose **Disconnect**, then **Confirm disconnect**. Check that the selected entry disappears. A different entry with the same name is a different connection.
+
+DUMB forgets its active local key and removes the connection. It does not uninstall the remote app, delete media, change setup history, invalidate the API key on the remote server or rewrite historical backups. If the key was exposed, rotate it in the remote application and update its other clients separately.
+
+## Prepare private storage
+
+This is an **optional operator task**. DUMB does not create these directories or grant access automatically. Keep the private files on a local, persistent filesystem. Do not share this directory with managed apps or place it inside, mount it under, or alias it into configuration, data, media or backup locations.
+
+1. For [Docker](../deployment/docker.md#optional-external-connections), prepare the directory on the Docker host. For [native Proxmox](../deployment/proxmox.md#existing-plex-or-arr-applications-in-other-lxcs), prepare it **inside the DUMB LXC**. Use the DUMB controller's effective UID and GID, **not** the service `PUID` and `PGID`. Account for host-to-container ID mapping.
+2. Create `/var/lib/dumb-external-connections` and two separate subdirectories, `registry/` and `credentials/`, on the same filesystem. All three directories must be controller-owned with mode `0700`. Use real directories, not symlinks.
+3. Create `access.json` directly in the parent directory as a controller-owned regular file with mode `0600`. Replace `local:operator` below with the exact account that should manage connections. Do not put any passwords or API keys in this file.
+
+    ```json
+    {"version": 1, "inspect": [], "manage": ["local:operator"]}
+    ```
+
+4. Add read-only accounts to `inspect`. Accounts in `manage` can also inspect. Use `local:username` for local accounts or `oidc:subject` for the subject in the **DUMB session**. For OIDC this is the username DUMB resolved at login, not necessarily the provider's raw subject. Wildcards are not supported. DUMB reads the policy on each request.
+5. On Docker, add the dedicated bind mount before testing. Open **Connect an existing service** with a permitted account and verify the list loads. An empty list means no connections have been saved.
+
+!!! warning "Protect the private directory"
+
+    The controller stores API keys as **plaintext**, not encrypted files. A [DUMB installation backup](installation-backups.md#what-an-installation-backup-contains) does not include this directory. Host or guest backups may include it. Protect them as sensitive data. On a fresh recovery, provision the storage and policy again and explicitly reconnect with current credentials. Do not replay setup runs or restore old key files over current state.
+
+## If a connection fails
+
+- **Button missing:** check the backend version and the installed dashboard under **Tools → Updates**. A saved [frontend source selection](../services/dumb/dumb-frontend.md#frontend-pin) can keep an older dashboard after a Docker image or native controller update. Both components must support external connections.
+- **Sign-in or permission error:** sign in again, then check that DUMB authentication is enabled and that the correct account has the required permission.
+- **Test failed:** check the address from DUMB's network, certificate, API key, application type and base path. Do not share the key or a full request body in support reports.
+- **Duplicate or changed connection:** select **Reload connections** and review the current entries. A different name does not make the same destination a new server.
+- **Storage error or uncertain result:** check the mount, policy and ownership, then reload. A listed entry is not proof that its key is still active. If disconnection stopped after key retirement, verify the same connection and confirm disconnect again. Never restore an old key to undo a partial operation. If the state is unclear, stop and reconcile it before registering another connection.
+
+For clients, see the [external connections API](../api/process.md#external-connections).
