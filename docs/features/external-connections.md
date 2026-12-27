@@ -79,6 +79,10 @@ Previews can reveal private addresses. Verify the source of the file or plan bef
 
 **If setup was edited:** wait until any save finishes, then preview again. DUMB compares the retained connection details with the plan you selected. If an address or trust setting has changed since that plan was created, use a new plan containing the intended settings or enter the connection manually. Do not edit saved setup files to make them match.
 
+**If export is refused:** DUMB checks the saved connection names and addresses against the credentials it holds. A missing or retired credential, or a credential embedded in a name or proxy path, can block the entire export. Review the affected connections privately. Replace or recover missing credentials and use a clean base address and display name. If a secret was exposed, rotate it in the application and update its other clients. Never put credentials in a URL.
+
+An older setup that exposed a key in the metadata can remain ineligible for adoption after the key changes. Create a clean plan or enter the connection manually. Do not remove the safety record or restore an old credential to bypass the check.
+
 ## Before switching to an older controller
 
 Controllers with expanded application support keep Radarr and Sonarr records in `registry/external-instances.json` and additional families in `registry/external-applications.json` under the [private connection directory](#prepare-private-storage). Older controllers cannot manage the additional records. An empty or shorter list on an old version does not mean those credentials were retired.

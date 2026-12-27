@@ -207,7 +207,9 @@ The container has a read-only root, dropped capabilities, no new privileges, a 2
 
 1. Review the complete local specification, volume ownership and downtime. Choose **Review deploy**, approve and verify the service on the host.
 2. Before updating, make an independent backup of application data. Keep the old image available. Set `previous` inside `compose` to the **exact old** `current` object. Set `current` to the desired replacement. Choose **Review update** only after confirming the running service still matches the prior managed release.
-3. To roll back, keep both specifications and images available. The active release must match `current`. Choose **Review rollback** to recreate `previous`. A separately authorized automatic rollback after a failed update is limited to a replacement identified as belonging to that operation. Never assume rollback ran or succeeded.
+3. To roll back, keep both specifications and images available. The active release must match `current`. Choose **Review rollback** to recreate `previous`.
+
+Automatic rollback after a failed update requires `rollback` permission on **both** the controller and the agent for that target. DUMB must also verify that the failed replacement belongs to this update and uses the expected image. An unavailable status check alone is not proof that the replacement failed. If the result is uncertain, inspect the host before retrying. Never assume rollback ran or succeeded.
 
 Rollback changes the container specification, **not** application data, databases or volume contents. Recheck the actual service, data compatibility and any migration before proceeding.
 
