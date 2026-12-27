@@ -123,6 +123,8 @@ Remote path mappings apply by **host**, not by client ID or port. DUMB refuses a
 
 ## Disconnect without deleting the remote service
 
+DUMB can block disconnect or credential rotation if another saved name or address contains the credential being retired. Review the other definitions privately and correct the affected name or address first. Do not delete private key files to work around the check. If a credential was exposed, rotate it in the remote application and update its clients.
+
 If a storage declaration references this connection, disconnect is blocked. An unreadable or invalid declaration must also be corrected before DUMB can check for references. Check the affected workflow, remove only that connection's references from `storage.json` and reload the list. Removing a declaration does **not** delete the native mapping. Review any mapping you no longer need directly in Radarr or Sonarr.
 
 Under **Saved connections**, check the application, display name and short ID. Choose **Disconnect**, then **Confirm disconnect**. Check that the selected entry disappears. A different entry with the same name is a different connection.
