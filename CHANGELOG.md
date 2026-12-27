@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.46](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.45...1.27.46) (2026-12-27)
+
+
+### 📖 Documentation
+
+* verify durable probe recovery and controller roll-forward ([#445](https://github.com/I-am-PUID-0/DUMB_docs/issues/445)) ([3c948c2](https://github.com/I-am-PUID-0/DUMB_docs/commit/3c948c2511287148852448f3d2f2f610ec63699e))
+
 ## [1.27.45](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.44...1.27.45) (2026-12-27)
 
 
