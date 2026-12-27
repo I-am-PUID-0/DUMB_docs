@@ -68,6 +68,20 @@ More frequent scans reduce the time between observations but can still miss brie
 
 **Refresh snapshot** refreshes current data, not a saved history search. Run **Search history** again for newer observations. Check **Last scan**, not just the time your browser retrieved the snapshot.
 
+### Check why a connection is expected
+
+Expand a row in **Network**. Compare **Context** (when shown), the owning process, bind address and port. Expected sockets stay visible. A familiar port alone never identifies a service.
+
+- **InfiniDysk 2:** a temporary loopback listener can serve a local FFprobe media check. DUMB must match the managed listener to a connection from its FFprobe child. An unrelated listener on the same machine or a wildcard bind such as `0.0.0.0` does not qualify.
+- **Silo:** compare the listener with that instance's [native and compatibility ports](../services/core/silo.md#browser-and-client-access). A client using the configured Jellyfin interface need not use Silo's main port.
+- **Traefik:** the [dashboard/API port](../reference/ports.md#dumb-listeners) is one above the managed web port (for example, 18081 for 18080). Even when the port matches, an administrative listener bound beyond loopback still needs review.
+
+### Investigate an InfiniDysk connection burst
+
+A burst means the number of observed connections grew quickly. Compare the peers with your provider settings and connection limits in [InfiniDysk 2](../services/core/infinidysk.md#generation-2-configuration). Security checks local provider settings and connection pool data only for a possible burst. It does not look up hostnames or contact providers.
+
+If every destination matches a configured numeric IP address and port and the connections fit the configured capacity, look for an explanation in **Activity** instead of a generic burst finding. If a provider uses a hostname, a matching port and connection count cannot confirm its address. The finding remains; use the capacity information, when available, to investigate. Mixed destinations, excess connections or missing evidence also keep the finding eligible for alerts.
+
 ## Investigate a DUMB sign-in
 
 1. Open **Security → Audit**. Select the local **Period** to check and leave **Service instance** blank.
@@ -82,6 +96,17 @@ DUMB groups rejected requests from unverified actors by operation and hour. Chec
 Audit history requires **Administrative audit** to have been enabled at the time. It cannot reconstruct sign-ins to embedded apps, or attempts rejected by an upstream proxy before reaching DUMB. **Accounts** lists operating system identities instead.
 
 ## Investigate a finding
+
+**Review** records whether a finding is **Open**, **Acknowledged** or **Resolved**. **Evidence** answers a different question: does the latest relevant scan still show the condition? An open finding can be historical. Acknowledging or resolving it does not change what DUMB observes.
+
+| Evidence | What it means |
+| --- | --- |
+| **Current** | The latest fresh scheduled scan still matches the same rule and identity. |
+| **Historical** | A later complete scan no longer showed the condition. This does not prove it cannot recur. |
+| **Unknown** | Evidence is missing, stale, incomplete, out of scope or unsupported by the controller. Check **Overview → Monitoring coverage** and **Last scan**. |
+| **Event** | A one-time observation, such as a connection burst or a newly seen destination. Review what happened around that time. |
+
+A new scan does not automatically resolve a finding. **Findings** and **Activity** show evidence as of the search. Run **Search history** again after the next scheduled scan; a manual network snapshot does not update the finding.
 
 For example, suppose a database starts listening on all interfaces after a restart.
 
