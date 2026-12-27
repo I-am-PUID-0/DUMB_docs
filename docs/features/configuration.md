@@ -28,6 +28,8 @@ Use the dashboard to change DUMB settings and the settings of individual applica
 <!-- dev:start -->
 ## Verify access to managed settings
 
+The file permissions and authentication storage behavior below apply to controllers that include the [managed settings protections in DUMB #567](https://github.com/I-am-PUID-0/DUMB/issues/567). On older controllers, verify access directly rather than assuming these protections are present.
+
 When DUMB saves supported settings, it restricts file access independently of [Security monitoring](security.md#what-file-checks-cover). Security reports what it can observe; it does not change permissions. DUMB does not continuously enforce permissions on files written by applications, host tools or other users.
 
 1. After a save, reopen the setting in the dashboard. Check the application's status and logs after it reloads the settings.
@@ -36,7 +38,7 @@ When DUMB saves supported settings, it restricts file access independently of [S
 
 !!! warning "Mount the directory for editable authentication settings"
 
-    DUMB must replace the authentication database atomically. If `users.json` is bind-mounted as a single file, DUMB refuses the change and leaves the original intact. Mount its private containing directory instead. An unreadable or invalid database is a storage error, not a reason to assume authentication is disabled.
+    DUMB must replace the authentication database atomically. If `users.json` is bind-mounted as a single file, DUMB refuses the change and leaves the original intact. Mount its private containing directory instead. With these protections, an unreadable or malformed authentication database causes a storage error rather than silently disabling sign-in. Verify access before sharing the dashboard, especially on older versions.
 
 <details class="geek-details" markdown="1">
 <summary>Which files and permissions does DUMB manage?</summary>

@@ -64,9 +64,9 @@ The optional `health.storage` object describes one local security database:
 | `used_bytes`, `budget_bytes` | Current database usage and configured budget, in bytes. |
 | `history_days` | Requested activity retention, not guaranteed coverage. |
 | `oldest_activity` | Oldest retained activity `last_seen` in Unix seconds, or `null` if there is none. |
-| `growth_bytes_per_day` | Net growth of the whole database expressed as bytes per day, not a per-service write rate. |
+| `growth_bytes_per_day` | Net growth of the whole database expressed as bytes per day, not a per-service write rate. `null` outside `estimating`. |
 | `measured_seconds` | Duration of the growth measurement, not the age of retained activity. |
-| `estimated_days` | Estimated effective activity retention, capped at `history_days`. Only display a projection in the `estimating` state. |
+| `estimated_days` | Estimated effective activity retention, capped at `history_days`. `null` outside `estimating`. |
 | `state` | `off` when history is disabled, `limited` after recent age or size pruning or at budget, `measuring` for insufficient or stale samples, `stable` for insufficient positive growth, or `estimating` when a projection is available. |
 
 Samples are five minutes apart over a maximum 24-hour window. A projection needs at least an hour of usable measurements. Do not extrapolate through a gap, clock rollback, policy change or purge.
@@ -87,7 +87,7 @@ Use `total` and `items` to page through results. `limit` accepts 1–200 (defaul
 
 ### Interpret grouped TCP history
 
-A network history row with `status: "grouped"` combines eligible ended socket records in a five-minute window after at least 15 minutes of individual detail. `count` is the number of samples and `occurrences` is the number of combined socket records. Neither is a packet count.
+A network history row with `status: "grouped"` combines eligible ended socket records in a five-minute window. Only records still retained at least 15 minutes after `last_seen` qualify. This is not a minimum retention guarantee; storage pressure can evict data earlier. `count` is the number of samples and `occurrences` is the number of combined socket records shown as sessions. Neither is a packet count.
 
 Groups preserve the managed process generation (PID and start ticks), peer, server port and first and last observation times. Do not expect the transient client port or individual socket inode. Only unflagged outbound or local inbound TCP traffic qualifies. Local inbound means loopback or a matching pair inside the installation or opted-in guest. Do not assume older records will be grouped. [See the operator example](../features/security.md#read-a-grouped-connection).
 

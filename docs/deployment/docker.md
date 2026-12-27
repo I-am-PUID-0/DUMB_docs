@@ -70,7 +70,7 @@ At startup DUMB checks and repairs ownership of managed paths, including entries
 <!-- dev:end -->
 
 <!-- dev:start -->
-If an individual settings save fails, [verify access to that file](../features/configuration.md#verify-access-to-managed-settings) on the mapped host storage. Check the service's numeric user and group, directory access, read-only mounts and inherited ACLs. Supported single-file bind mounts keep their host file identity, but writes are not crash-atomic. For editable authentication settings, mount the private containing directory, not `users.json` alone: the authentication database requires atomic replacement.
+If an individual settings save fails, [verify access to that file](../features/configuration.md#verify-access-to-managed-settings) on the mapped host storage. Check the service's numeric user and group, directory access, read-only mounts and inherited ACLs. With the managed settings protections in DUMB #567, supported single-file bind mounts keep their host file identity, but writes are not crash-atomic. For editable authentication settings, mount the private containing directory, not `users.json` alone: the authentication database requires atomic replacement.
 <!-- dev:end -->
 
 ## 3. Download and edit the Compose file

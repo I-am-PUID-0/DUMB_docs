@@ -70,9 +70,9 @@ More frequent scans reduce the time between observations but can still miss brie
 
 ### Read a grouped connection
 
-A **Grouped** row combines routine, unflagged TCP connections that have ended. DUMB keeps recent socket details for at least 15 minutes before grouping eligible records in five-minute windows. It matches the same managed process instance, peer and server port. Restarting a process creates a new identity even if Linux reuses its process ID.
+A **Grouped** row combines routine, unflagged TCP sessions that have ended. A record becomes eligible for grouping in five-minute windows only if it is still retained at least 15 minutes after its last observation. Storage pressure can remove it sooner. DUMB groups records only for the same managed process instance, peer and server port. Restarting a process creates a new identity even if Linux reuses its process ID.
 
-For example, three connections observed twice each give **3 occurrences** and **6 samples**. The group keeps the first and last observations, but not each temporary client port. These are observed connections, not a complete traffic log.
+For example, if DUMB observed each of three connections twice, the grouped row shows **3 sessions** and **6 samples**. The group keeps the first and last observations, but not each temporary client port. These are observed connections, not a complete traffic log.
 
 Only outbound connections and local inbound traffic (loopback or a matching pair inside this installation or dedicated guest) qualify. External inbound connections, flagged activity, findings and audits are not folded into these groups. Live sockets stay separate. Older records without the required evidence may stay separate too.
 
@@ -152,13 +152,15 @@ Open **Overview → Review baseline** to see learned process identities and publ
 ### What file checks cover
 
 1. Open **Security → Overview → Integrity targets** and select **Inspect targets**, or go directly to **Integrity**. If file checks are off, choose **Standard** or **Enhanced** in **Security → Settings**, review the retention limits and select **Save settings**.
-2. Expand a target. **Integrity check** explains what DUMB could verify. **Change detection** shows whether a file watch is active, only periodic checks are available, or change detection is unavailable.
+2. Expand a target. **Integrity check** explains what DUMB could verify. **Change detection** reports **Watcher active**, **Periodic scans only** or **Watcher unavailable**. A watcher can miss changes between scans.
 3. If a check is unavailable, read the reason and verify the service's data mapping, mount and permissions. Check again after the next scan. An unavailable check is not proof of removal.
+
+**Monitored** includes both content hashes and metadata-only checks. If coverage is not reported, check the interval and last scan; an older controller may not provide these details.
 
 | Integrity check | What it tells you |
 | --- | --- |
-| Fingerprinted | DUMB can compare the content of selected controller code or executables. This does not establish that the original was safe. |
-| Metadata | DUMB checks file identity, ownership, permissions and timestamps. It does not hash sensitive settings. |
+| Content hash and metadata | DUMB can compare the content of selected controller code or executables. This does not establish that the original was safe. |
+| Metadata only | DUMB checks file identity, ownership, permissions and timestamps. It does not hash sensitive settings. |
 | Absent | DUMB could check the target location and found no file. An optional file may not exist yet. |
 | Unavailable | DUMB could not safely check the target. Do not treat it as missing or unchanged. |
 
@@ -215,7 +217,7 @@ Selecting **Disabled** stops monitoring but keeps the previous retention limits.
 
 ### How much activity history will fit?
 
-Open **Security → Overview → History and storage** or **Security → Settings → History and storage**. Compare the space used, the budget and the oldest retained activity with your selected history period. The oldest activity is based on when a retained record was last observed, not when you enabled monitoring.
+Open **Security → Overview → History and storage** or **Security → Settings → History and storage**. Compare **Requested activity history** with **Estimated activity history**, the space used, the budget and the oldest retained activity. The oldest activity is based on when a retained record was last observed, not when you enabled monitoring.
 
 DUMB measures **net growth of the whole security database**, including findings and audit records. It samples at five-minute intervals over at most 24 hours. The estimate needs at least one hour of usable measurements and never exceeds the requested activity period. For example, a seven-day setting can yield less than seven days of history on a busy installation.
 
