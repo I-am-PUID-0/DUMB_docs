@@ -55,6 +55,28 @@ Use `total` and `items` to page through results. `limit` accepts 1–200 (defaul
 - Set `since` and `until` to Unix timestamps in seconds. Rows whose observation period overlaps the requested interval can match.
 - For `section` use `processes`, `network`, `accounts`, `integrity`, `files`, `posture`, `audit`, `findings`, `exceptions`, `baseline`, `sensor` or `intelligence`.
 
+### Interpret a finding
+
+Findings in `GET /security/overview` and `POST /security/history` can include `observation_state` alongside the review `status`. For example, `{"status":"open","observation_state":"historical"}` means the finding still needs review even though a later complete sample no longer matched it.
+
+| `observation_state` | Meaning |
+| --- | --- |
+| `current` | The latest fresh, applicable scheduled sample still matches the same rule and identity. |
+| `historical` | A later complete, applicable sample no longer matches. |
+| `unknown` | Missing, stale, incomplete, out-of-scope or unsupported evidence prevents a determination. |
+| `event` | A one-time event, such as a burst, first observation, change, audit event or sensor report. |
+
+For `current` or `historical` findings, optional `observation_at` is the Unix timestamp in seconds of the sample used for that assessment. It is not the review time. It can be later than `last_seen` when the condition is no longer observed.
+
+Older protocol 1 controllers can omit these fields. Treat missing or unrecognized values as unknown, not as historical or resolved. Keep `status` for the existing review filter and actions. Read the finding again for a fresh assessment; do not infer current activity from `last_seen` alone.
+
+### Interpret network context
+
+An observation can include a `context` string explaining the classification. A network row with `infinidysk_native: true` identifies the verified InfiniDysk 2 owner; it does **not** establish that every peer or listener is expected.
+
+- A local FFprobe listener requires matching child connection evidence. Silo compatibility ports and Traefik's separate API port are evaluated against the owning service's configuration. An expected port does not remove an administrative exposure warning.
+- Only a fully matched set of numeric provider endpoints within configured capacity can explain a candidate [connection burst](../features/security.md#investigate-an-infinidysk-connection-burst) instead of a generic finding. Hostnames can provide capacity context, not proof of a matching peer. Missing or incomplete evidence is not an exemption.
+
 ## Read and change settings
 
 Read `GET /security/overview` before editing. Keep `installation_id` and `revision` from the same response as `settings` and `presets`. The installation ID and revision are strings. Treat the revision as an opaque value, not a sequence number.
