@@ -39,7 +39,23 @@ In **Saved connections**, choose **View activity** beside the intended server. D
 
 Choose **Refresh activity** for a new reading or **Back to connections** to leave the view. If the connection changes or is removed, reload the list before choosing it again. If the view is unavailable, check your sign-in, [activity permission](#allow-activity-views) and the server's availability. Use the app itself for individual queue items or changes.
 
+## Review a download path mapping
+
+Use this when a downloader and Radarr or Sonarr see the same completed files at different paths. A mapping tells **the external app** how to translate that path. It does not mount storage, move files, configure a new client or change a library root.
+
+Before starting, have the operator [declare the shared folder and grant mapping access](#declare-a-download-location-for-mappings). Verify that the same completed files are already visible to both apps. In the external Radarr or Sonarr, identify the enabled SABnzbd or qBittorrent client you intend to use. If needed, use that application's own authenticated `GET /api/v3/downloadclient` response to match the client name and host to its numeric `id`. Do not share the response or paste its credentials into DUMB.
+
+1. In **Saved connections**, choose **Path mapping** beside the correct server. Under **Declared download location**, select the matching folder and downloader. If no choice is available, verify the storage declaration and current connection revision.
+2. Enter the **Download client ID** from Radarr or Sonarr, not a port, DUMB service ID or storage key. Select **Preview mapping**. This step does not write to the application.
+3. Verify the selected client, both paths and the proposed action. **Remote path** is what the downloader reports (for example, `/downloads/complete`). **Local path** is how Radarr or Sonarr sees those files (for example, `/media/inbox`), not the controller's path.
+4. Select **Cancel** if anything differs. Otherwise select **I authorize this mapping in the external service**, then **Apply mapping** within five minutes. Changing the selection requires a new preview. An exact mapping already present needs no new entry.
+5. Review **Mapping created** or **Mapping already present** and the returned mapping ID. Check the result in the external app's **Settings → Download Clients → Remote Path Mappings**. DUMB reads back a new setting, but this does not prove the mount works or an automatic import succeeded. Verify the files and a real import separately.
+
+Remote path mappings apply by **host**, not by client ID or port. DUMB refuses ambiguous shared hosts, disabled or mismatched clients and conflicting overlapping paths rather than replacing a mapping. If the request fails after submission or the result is uncertain, check the native mapping before deciding whether another preview is needed. Do not retry automatically.
+
 ## Disconnect without deleting the remote service
+
+If a storage declaration references this connection, disconnect is blocked. An unreadable or invalid declaration must also be corrected before DUMB can check for references. Check the affected workflow, remove only that connection's references from `storage.json` and reload the list. Removing a declaration does **not** delete the native mapping. Review any mapping you no longer need directly in Radarr or Sonarr.
 
 Under **Saved connections**, check the application, display name and short ID. Choose **Disconnect**, then **Confirm disconnect**. Check that the selected entry disappears. A different entry with the same name is a different connection.
 
@@ -75,6 +91,65 @@ To enable the view, include the same exact account in both `manage` and `activit
 ```
 
 Management access alone does not enable activity. Inspection alone is insufficient, even if the account appears in `activity`. Do not grant management just to let someone see the queue: it also lets them save and disconnect services. Remove the account from `activity` to withdraw view access on subsequent requests.
+
+### Declare a download location for mappings
+
+This optional feature lets a manager add a remote path mapping **in the external application**. Check [mapping support](../api/process.md#external-download-mappings) before adding the `mappings` field to `access.json`. Omit it on older backends, including before downgrading. Keep other grants intact. Only an exact account listed in both `manage` and `mappings` can review or apply mappings. Neither inspection nor activity access grants this permission.
+
+```json
+{"version": 1, "inspect": [], "manage": ["local:operator"], "mappings": ["local:operator"]}
+```
+
+Create `storage.json` alongside `access.json` in `/var/lib/dumb-external-connections`. Make it a regular controller-owned file with mode `0600`, not a link. Never include credentials. Replace the example values:
+
+- Choose a unique location ID and label. Start the ID with a lowercase letter and use only lowercase letters, digits, underscores or hyphens (up to 64 characters). Only `downloads` locations are offered. Use the directory as DUMB sees it for `controller_path`.
+- For `local`, specify the downloader family (`sabnzbd` or `qbittorrent`), its exact instance key and the folder it reports. The key identifies this declared producer; it is not the numeric client ID in Radarr or Sonarr.
+- For `external_api`, copy the full `id` into `key`, plus `revision` and `service_key`, from the [saved connections list](../api/process.md#external-connections). Do not use the short dashboard ID. Supply the same folder as seen by this Radarr or Sonarr.
+
+```json
+{
+  "version": 1,
+  "locations": [
+    {
+      "id": "completed",
+      "kind": "downloads",
+      "label": "Completed downloads",
+      "controller_path": "/srv/downloads/complete",
+      "views": [
+        {
+          "provider": "local",
+          "service_key": "sabnzbd",
+          "key": "Primary",
+          "path": "/downloads/complete"
+        },
+        {
+          "provider": "external_api",
+          "service_key": "radarr",
+          "key": "11111111111141118111111111111111",
+          "revision": "22222222222242228222222222222222",
+          "path": "/media/inbox"
+        }
+      ]
+    }
+  ]
+}
+```
+
+Use absolute Linux directory paths without trailing slashes, duplicate separators or `..`. Avoid overlapping locations in any one service's view. The example describes three names for the same files. Declaring them does not create mounts or grant access.
+
+### Update a live policy or storage declaration
+
+Coordinate changes to `access.json` and `storage.json` with anyone using the connections. **Do not edit either file in place.** An operation already in progress may finish under the previous policy.
+
+Prepare a complete replacement in the same private directory, for example `storage.next`. Verify its contents, controller ownership and mode `0600` before replacing the current file. As the controller owner, take an exclusive lock on the **directory itself** while renaming the file:
+
+```bash
+flock -x /var/lib/dumb-external-connections mv -- \
+  /var/lib/dumb-external-connections/storage.next \
+  /var/lib/dumb-external-connections/storage.json
+```
+
+For the access policy, use `access.next` and `access.json` instead. On Docker, lock the actual bind-mounted directory, not a copy. The command waits for other operations using the same lock. If you cannot take that lock, stop DUMB before replacing the file. Reload connections and start a new review after any change.
 
 ## If a connection fails
 

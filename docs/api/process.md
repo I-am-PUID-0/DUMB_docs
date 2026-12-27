@@ -64,6 +64,18 @@ For a user-requested snapshot, send `GET /process/external-connections/{id}/acti
 - `library`: `roots` and `accessible`. The latter is a count, or `null` if the app does not report accessibility for every root.
 
 The backend selects fixed read-only API calls for the saved destination. It does not forward browser credentials or cookies to the app, send its API key to the browser, proxy arbitrary paths or publish remote HTML. The view is not a status feed.
+
+### External download mappings
+
+Check `external_connection_mappings: true` and `external_connection_mappings_protocol: 1` in [backend capabilities](#capabilities) and `can_map: true` on the connection list. Use the DUMB bearer token and a quoted `If-Match: "revision"` header from that list on **every** mapping request. The caller needs [management and mapping permission plus a declared downloads location](../features/external-connections.md#declare-a-download-location-for-mappings).
+
+Use `/process/external-connections/{id}/mappings` as the base. Replace `{id}` with the full saved connection ID. Do not send paths, a service address or a remote API key.
+
+1. `GET` on the base returns `options`. Each entry has `storage_id`, `label`, `producer_family` and `producer_key`. An empty list means no eligible declaration for this connection.
+2. `POST /preview` with JSON containing `storage_id`, `producer_family`, `producer_key` and `client_id` (the positive integer ID of the native download client). This reads the current configuration and returns `remote_path`, `local_path`, `action` (`create` or `already_present`) and a single-use `confirmation`.
+3. After reviewing the client and paths, `POST /apply` as the same account within five minutes. Repeat the selection exactly and add `confirmation` and `consent: true`. The result includes `outcome` (`created` or `already_present`), the numeric `mapping_id`, `storage_verified: false` and `import_verified: false`.
+
+Missing or stale revisions require a fresh selection. For a conflict, check declarations and native settings before previewing again. If apply times out or returns an uncertain result, inspect the remote app first. **Never automatically retry a write.** Keep paths and confirmation values out of logs.
 <!-- dev:end -->
 
 ## Service endpoints
