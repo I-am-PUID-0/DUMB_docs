@@ -109,7 +109,7 @@ Requires `external_connection_admin: true`, `external_connection_admin_protocol:
 - `POST /{kind}` accepts the reviewed `document`, `confirmation` and `consent: true`. A successful replacement returns the updated administration view. The same account must confirm within five minutes.
 - `POST /diagnostics` accepts `source` and `destination` **location IDs**, `consent: true` and a boolean `allow_write`. It never takes a path or user ID. Results include `scope: controller_namespace`, source and destination directory, write and readback observations, same-device and same-mount indicators, link checks and `cleanup_complete`. [Interpret the results](../features/external-administration.md#check-two-storage-locations) before repeating a test.
 
-Send the current quoted `If-Match: "revision"` header with every POST. The complete request body is limited to 256 KiB on these routes; the access document is limited to 16 KiB. Missing or stale revisions return `428` or `412`. On `409`, reload and review the latest state. On `503`, check private storage, prior copies or probe cleanup before retrying. Do not log submitted documents, paths or confirmations.
+Send the current quoted `If-Match: "revision"` header with every POST. The storage document is limited to 256 KiB and the access document to 16 KiB. The full request can use up to 262,656 bytes, including the confirmation envelope. Missing or stale revisions return `428` or `412`. On `409`, reload and review the latest state. On `503`, check private storage, prior copies or probe cleanup before retrying. Do not log submitted documents, paths or confirmations.
 <!-- dev:end -->
 
 ## Service endpoints
