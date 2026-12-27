@@ -33,6 +33,27 @@ Concurrent start, stop, restart, update, reset or removal requests for the same 
 | Install or migrate to native InfiniDysk 2 | [InfiniDysk 2](infinidysk-v2.md) |
 <!-- dev:end -->
 
+<!-- dev:start -->
+## External connections
+
+These endpoints manage saved connections, **not** local processes. Check `external_connections: true` and `external_connections_protocol: 1` in [backend capabilities](#capabilities). Support does not imply permission or a configured store. Enable [authentication](../features/authentication.md) and [provision the access policy](../features/external-connections.md#prepare-private-storage). Supply the DUMB bearer access token on every request.
+
+Use `/process/external-connections` as the base path:
+
+| Request | Result |
+| --- | --- |
+| `GET` on the base path | `200` with `can_manage` and a `services` list. Each row has `id`, `revision`, `service_key` and `label`. Requires inspection or management access. |
+| `POST /preview` | Read-only application check. Returns `service_key`, `version`, `root_count` and a single-use `confirmation`. |
+| `POST /confirm` | Rechecks the reviewed connection. Returns `201` with `id`, `revision` and `service_key` after registration. |
+| `DELETE /{id}` | Retires the active key and removes local metadata only. Returns `204` with **no body**. |
+
+Both POSTs and DELETE require management access. For preview, send JSON containing `service_key` (`radarr` or `sonarr`), `label`, `url`, `api_key`, and optionally `allow_private` (default `false`) and `verify_tls` (default `true`). To confirm, send the same inputs plus `confirmation` as the same principal within five minutes. Test again after changes, expiration or a controller restart. Keep request bodies and confirmation values out of logs.
+
+For DELETE send `If-Match: "revision"` with the current revision **inside quotes**, and `X-DUMB-Confirm: disconnect`. A missing `If-Match` returns `428`; a malformed or stale revision returns `412`. A missing connection returns `404`. Refresh and review the exact ID before confirming again.
+
+A missing or invalid session returns `401`; disabled authentication or insufficient permission returns `403`. On `422` correct invalid fields. On `409` check the current connections and any conflicting operation. On `502` test the connection again. On `503` check local storage and [reconcile the result](../features/external-connections.md#if-a-connection-fails) before another write. Treat responses as private and do not cache them.
+<!-- dev:end -->
+
 ## Service endpoints
 
 ### `GET /process/processes`

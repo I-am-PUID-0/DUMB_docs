@@ -171,6 +171,20 @@ Keep working host-bundle mounts and FFmpeg/driver overrides while validating a r
 <!-- dev:end -->
 
 <!-- dev:start -->
+## Optional external connections
+
+To save [external Radarr or Sonarr connections](../features/external-connections.md), first [prepare private storage and access](../features/external-connections.md#prepare-private-storage) on the host. The controller needs read/write access. Add this **one entry** to the existing `DUMB` service's `volumes` list in `docker-compose.yml`; keep its other mounts:
+
+```yaml
+- type: bind
+  source: /var/lib/dumb-external-connections
+  target: /var/lib/dumb-external-connections
+  bind:
+    create_host_path: false
+```
+
+Run `sudo docker compose config --quiet`, then `sudo docker compose up -d` to apply the mount. Recreating the container interrupts its services. Verify the saved list through **Settings → Onboarding → Connect an existing service**. Do not save keys in the container's writable layer or expose a Docker socket.
+
 ## Optional SABnzbd storage
 
 The normal `/data` mount preserves SABnzbd's configuration in `/data/sabnzbd`, exposed inside DUMB as `/sabnzbd`. Add explicit persistent download storage, then configure incomplete/completed folders and categories in SABnzbd itself. Keep local library roots separate from streaming mounts. DUMB does not configure Usenet credentials or Arr clients for this optional service. See [SABnzbd](../services/optional/sabnzbd.md).

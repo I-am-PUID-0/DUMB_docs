@@ -58,6 +58,8 @@ Select your workflow applications and supporting services, or use **Guided setup
 A tier name such as `1080p` is an instance label, not proof that the application has the intended quality profile.
 
 <!-- dev:start -->
+Already running Radarr or Sonarr elsewhere? Choose [**Connect an existing service**](../features/external-connections.md) here or in **Settings → Onboarding**. Saving a connection is separate from selecting an app to install or configuring its integrations.
+
 The manual catalog groups services by role, with alphabetical expandable categories and service descriptions. **Expand all** and **Collapse all** change only the layout. Selected categories open initially; summaries retain selection counts when closed.
 
 Review **Chosen by you**, **Required dependency**, and **Optional companion** separately. The historical Core/Optional catalog names do not make every core service mandatory.

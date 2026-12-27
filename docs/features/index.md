@@ -58,6 +58,7 @@ Choose a task to find its controls, configuration, and recovery steps. For a lis
 
 - [Security monitoring](security.md) shows live connections, reviews unexpected activity and keeps local history.
 - [Setup checklist and automation](setup-checklist.md) retains missing inputs, verified connections, and manual work.
+- [Save an external connection](external-connections.md) to Radarr or Sonarr without installing another instance.
 - [Backup storage](backup-storage.md) registers mounted archive destinations.
 - [Installation backup and restore](installation-backups.md) protects managed installation state.
 - [InfiniDysk 2 installation and upgrade](infinidysk-v2-migration.md) handles the native generation separately from 1.x.
