@@ -52,6 +52,18 @@ Both POSTs and DELETE require management access. For preview, send JSON containi
 For DELETE send `If-Match: "revision"` with the current revision **inside quotes**, and `X-DUMB-Confirm: disconnect`. A missing `If-Match` returns `428`; a malformed or stale revision returns `412`. A missing connection returns `404`. Refresh and review the exact ID before confirming again.
 
 A missing or invalid session returns `401`; disabled authentication or insufficient permission returns `403`. On `422` correct invalid fields. On `409` check the current connections and any conflicting operation. On `502` test the connection again. On `503` check local storage and [reconcile the result](../features/external-connections.md#if-a-connection-fails) before another write. Treat responses as private and do not cache them.
+
+### External connection activity
+
+Check `external_connection_activity: true` and `external_connection_activity_protocol: 1` in [backend capabilities](#capabilities). The connection list reports `can_view_activity`. Treat a missing flag as unavailable. The caller needs [both management and activity permission](../features/external-connections.md#allow-activity-views).
+
+For a user-requested snapshot, send `GET /process/external-connections/{id}/activity` with the current quoted `If-Match: "revision"` from the list and the DUMB bearer token. Refresh the list if the reference is stale. The response contains only:
+
+- `service_key`: `radarr` or `sonarr`.
+- `queue`: `total`, `sampled`, and counts for `downloading`, `paused`, `queued` and `other` within the first page of up to 50 records.
+- `library`: `roots` and `accessible`. The latter is a count, or `null` if the app does not report accessibility for every root.
+
+The backend selects fixed read-only API calls for the saved destination. It does not forward browser credentials or cookies to the app, send its API key to the browser, proxy arbitrary paths or publish remote HTML. The view is not a status feed.
 <!-- dev:end -->
 
 ## Service endpoints
