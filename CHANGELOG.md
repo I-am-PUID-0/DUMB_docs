@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.43](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.42...1.27.43) (2026-12-27)
+
+
+### 📖 Documentation
+
+* pair remote agents and review scoped Docker operations ([#438](https://github.com/I-am-PUID-0/DUMB_docs/issues/438)) ([89ee132](https://github.com/I-am-PUID-0/DUMB_docs/commit/89ee13220d03f3f3436d8732558d9fb8d7c0348a))
+
 ## [1.27.42](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.41...1.27.42) (2026-12-27)
 
 
