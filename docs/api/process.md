@@ -76,6 +76,17 @@ Use `/process/external-connections/{id}/mappings` as the base. Replace `{id}` wi
 3. After reviewing the client and paths, `POST /apply` as the same account within five minutes. Repeat the selection exactly and add `confirmation` and `consent: true`. The result includes `outcome` (`created` or `already_present`), the numeric `mapping_id`, `storage_verified: false` and `import_verified: false`.
 
 Missing or stale revisions require a fresh selection. For a conflict, check declarations and native settings before previewing again. If apply times out or returns an uncertain result, inspect the remote app first. **Never automatically retry a write.** Keep paths and confirmation values out of logs.
+
+### External connection administration
+
+Requires `external_connection_admin: true`, `external_connection_admin_protocol: 1`, management permission and [explicit host approval](../features/external-administration.md). Use `/process/external-connections/admin` as the base with a DUMB bearer token.
+
+- `GET` returns `revision`, `access`, `storage`, `roots`, `protected_principals`, `allow_probes` and `allow_write_probes`. The two editable documents use the version 1 policy and storage formats. The response is not a copy of the host administrator file.
+- `POST /{kind}/preview` accepts a JSON object containing `document` for `access` or `storage`. It returns the normalized `document` and a single-use `confirmation`. Review this full replacement before saving.
+- `POST /{kind}` accepts the reviewed `document`, `confirmation` and `consent: true`. A successful replacement returns the updated administration view. The same account must confirm within five minutes.
+- `POST /diagnostics` accepts `source` and `destination` **location IDs**, `consent: true` and a boolean `allow_write`. It never takes a path or user ID. Results include `scope: controller_namespace`, source and destination directory, write and readback observations, same-device and same-mount indicators, link checks and `cleanup_complete`. [Interpret the results](../features/external-administration.md#check-two-storage-locations) before repeating a test.
+
+Send the current quoted `If-Match: "revision"` header with every POST. The complete request body is limited to 256 KiB on these routes; the access document is limited to 16 KiB. Missing or stale revisions return `428` or `412`. On `409`, reload and review the latest state. On `503`, check private storage, prior copies or probe cleanup before retrying. Do not log submitted documents, paths or confirmations.
 <!-- dev:end -->
 
 ## Service endpoints

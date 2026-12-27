@@ -1,0 +1,68 @@
+---
+development_only: true
+title: External connection administration
+description: Delegate connection permissions, review storage declarations and run optional checks as a restricted account without exposing the controller filesystem.
+icon: lucide/shield-check
+---
+
+# Administer external connections
+
+Use **Administration** to change who can manage [saved connections](external-connections.md), describe how apps see the same folders, or check two folders from DUMB. The host operator controls who can administer these settings and which directories can be selected.
+
+## Enable administration on the host
+
+1. Set up [private connection storage and authentication](external-connections.md#prepare-private-storage). Keep a working host login for recovery. Neither Docker nor the native Proxmox installer grants administration automatically.
+2. In `access.json`, put the exact DUMB sign-in account in `manage`. A manager alone cannot edit the policy.
+3. In the same private directory, create `admin.json` as a regular controller-owned file with mode `0600`. Replace the example account and directories below. For Docker, edit the existing host bind source. For a native installation, edit `/var/lib/dumb-external-connections` **inside the DUMB LXC**. No second mount is needed.
+
+    ```json
+    {
+      "version": 1,
+      "admins": ["local:operator"],
+      "roots": [
+        "/srv/downloads/complete",
+        "/srv/media/movies",
+        "/downloads/complete",
+        "/media/inbox"
+      ],
+      "allow_probes": false,
+      "allow_write_probes": false
+    }
+    ```
+
+4. Sign in with that account. Open **Settings → Onboarding → Connect an existing service → Administration**. Verify that the named account is marked **Protected**. If the button is missing, check your management grant and that the installed dashboard and backend both support [connection administration](../api/process.md#external-connection-administration).
+
+Each entry in `roots` approves **one exact absolute Linux path**, not a tree or pattern. Include the controller path and the paths each app sees. For example, the first, third and fourth entries above could all refer to the [same downloads folder](external-connections.md#declare-a-download-location-for-mappings). Use only trusted locations. A listed path can be selected for the controller as well as for a consumer. Never list a directory containing application settings or private data.
+
+Only a host operator can change `admin.json` or the grants of a protected account. Keep at least one administrator in both lists. To transfer responsibility, add and test the replacement before removing the original account. For live file changes, use the [directory lock and atomic replacement procedure](external-connections.md#update-a-live-policy-or-storage-declaration) for each file, including `admin.json`.
+
+## Review and save changes
+
+Choose one document at a time:
+
+- **Access:** enter an existing DUMB account as `local:username` or `oidc:subject`, choose **Add account**, then select its grants. **Inspect** lists connections. **Manage** includes inspection and allows connection changes. **Activity** and **Mappings** each also require **Manage**. Clear all grants to remove access; this does not delete the DUMB user.
+- **Storage:** choose **Add location**. Enter a unique **Location ID** and **Label**, choose **Purpose** and select the **Controller path**. Choose **Add view**, then a **Consumer** and its **Path**. For a local instance enter the exact service and instance keys; for an external instance select the saved connection. DUMB checks the current registration and revision. Avoid overlapping folders in the same app's view.
+
+1. Choose **Preview changes**. Compare **Current** and **Proposed**, including entries you did not intend to change. Saving replaces the **whole document**, not just the visible row. Preview does not write files or change a remote app.
+2. Choose **Cancel** if anything differs. Otherwise check **I approve this replacement** and choose **Save changes** within five minutes.
+3. Reopen the section and check the saved settings. If another user changed the configuration, the review expired or DUMB restarted, reload and review again. Do not repeat an uncertain save before [checking the files](#recover-a-previous-document).
+
+Saving storage declarations neither mounts folders nor changes any remote settings. [Applying a native download mapping](external-connections.md#review-a-download-path-mapping) requires a separate review and permission. Remove references to a saved connection before disconnecting it.
+
+## Check two storage locations
+
+Diagnostics are off by default. To enable them, the host operator sets `allow_probes` to `true` and adds numeric `probe_uid` and `probe_gid` to `admin.json`. Use a dedicated **non-root** UID and GID with only the intended access in the controller's environment. Do not use the controller's administrator identity. Keep `allow_write_probes` false unless temporary test writes are also approved.
+
+1. Save two distinct locations. In **Diagnostics**, choose **Source location** and **Destination location**.
+2. Leave **Allow temporary writes and link tests** off for a read-only directory check. When the host permits it, selecting this option creates private temporary marker files and tests readback, hard links and symbolic links. Missing roots are never created.
+3. Check **I approve this controller-only check** and choose **Run diagnostics**. Review **Controller results** for each directory and operation.
+
+**Unknown** does not mean success. The same device or mount does not prove hard links work. These checks use an isolated worker as the host-approved account in DUMB's mount namespace. They do not establish access by an external service, playback or successful import.
+
+If the check times out or cleanup is incomplete, have the operator inspect the two selected directories for leftover `.dumb-check-` folders before repeating it. Identify the exact test artifacts; never delete unrelated files or clear a whole directory.
+
+## Recover a previous document
+
+A save retains the prior document as `access.previous.json` or `storage.previous.json` in the private directory. The first storage save records an empty inventory if none existed. This is a single previous copy, not a history or a backup of credentials.
+
+If the outcome is unclear, stop editing. Compare the current and previous documents on the host and verify that any referenced accounts, approved paths and registrations are still valid. Preserve both before another save. To restore a reviewed copy, prepare it as a controller-owned mode-`0600` replacement and use the [same locked replacement procedure](external-connections.md#update-a-live-policy-or-storage-declaration). Reopen **Administration** and verify access and declarations. Recover lost administrator access locally, not by restoring an old API key or changing a service's permissions.

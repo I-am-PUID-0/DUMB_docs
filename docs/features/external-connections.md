@@ -19,6 +19,8 @@ Saving a connection **does not** start monitoring, set up downloads, verify shar
 
 Use a dashboard and backend that support external connections. An operator must enable [DUMB authentication](authentication.md), [prepare private storage and permissions](#prepare-private-storage) and grant your account access. A login alone does not grant permission. With inspection access you can view saved connections but cannot add or remove them.
 
+With [host-approved administration](external-administration.md), a designated manager can also review access grants and storage declarations and run optional controller-only checks. Ordinary connection access does not grant this role.
+
 ## Test and save a connection
 
 1. Open **Settings → Onboarding → Connect an existing service**. You do not need to relaunch the wizard. During initial onboarding, the same button is on the service selection step.
