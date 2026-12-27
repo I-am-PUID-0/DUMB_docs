@@ -41,6 +41,36 @@ With guest monitoring active, `coverage.scope` identifies the dedicated guest. P
 
 If eligibility is lost, the controller can report saved consent with availability false. It refuses a new opt-in and falls back to the controller's process tree. Do not submit a new true value while unavailable.
 
+## Read integrity and storage coverage
+
+These additions to `GET /security/overview` are optional in protocol 1. Older controllers may omit them. Missing data means unknown coverage or an unavailable estimate, not a passed check or zero use.
+
+Each `inventory.integrity` row can include:
+
+| Field | Interpretation |
+| --- | --- |
+| `coverage` | `fingerprinted` for a content comparison, `metadata` for file attributes only, `absent` for a verified missing file, or `unavailable` when the target could not be checked safely. |
+| `reason` | A safe explanation of the check or limitation. Do not rely on the text as a status code. |
+| `watch` | `active`, `periodic` or `unavailable`. Interpret this separately from what was checked. |
+
+A process with `ownership: "healthcheck"` and `service: "DUMB health check"` is the verified packaged Docker probe. Only the expected read-only controller settings descriptor is exempt from the cross-service warning. Authentication files, other service settings and network activity are not exempt. See [integrity and open-file checks](../features/security.md#what-file-checks-cover) for mapping and attribution limits.
+
+### Read the retention estimate
+
+The optional `health.storage` object describes one local security database:
+
+| Field | Meaning |
+| --- | --- |
+| `used_bytes`, `budget_bytes` | Current database usage and configured budget, in bytes. |
+| `history_days` | Requested activity retention, not guaranteed coverage. |
+| `oldest_activity` | Oldest retained activity `last_seen` in Unix seconds, or `null` if there is none. |
+| `growth_bytes_per_day` | Net growth of the whole database expressed as bytes per day, not a per-service write rate. |
+| `measured_seconds` | Duration of the growth measurement, not the age of retained activity. |
+| `estimated_days` | Estimated effective activity retention, capped at `history_days`. Only display a projection in the `estimating` state. |
+| `state` | `off` when history is disabled, `limited` after recent age or size pruning or at budget, `measuring` for insufficient or stale samples, `stable` for insufficient positive growth, or `estimating` when a projection is available. |
+
+Samples are five minutes apart over a maximum 24-hour window. A projection needs at least an hour of usable measurements. Do not extrapolate through a gap, clock rollback, policy change or purge.
+
 ## Search history
 
 To read the most recently observed connections, send this JSON body to `POST /security/history`:
@@ -54,6 +84,12 @@ Use `total` and `items` to page through results. `limit` accepts 1–200 (defaul
 - Use exact `section`, `service`, `severity`, `rule` or `status` filters. Use `q` for a substring such as a port number.
 - Set `since` and `until` to Unix timestamps in seconds. Rows whose observation period overlaps the requested interval can match.
 - For `section` use `processes`, `network`, `accounts`, `integrity`, `files`, `posture`, `audit`, `findings`, `exceptions`, `baseline`, `sensor` or `intelligence`.
+
+### Interpret grouped TCP history
+
+A network history row with `status: "grouped"` combines eligible ended socket records in a five-minute window after at least 15 minutes of individual detail. `count` is the number of samples and `occurrences` is the number of combined socket records. Neither is a packet count.
+
+Groups preserve the managed process generation (PID and start ticks), peer, server port and first and last observation times. Do not expect the transient client port or individual socket inode. Only unflagged outbound or local inbound TCP traffic qualifies. Local inbound means loopback or a matching pair inside the installation or opted-in guest. Do not assume older records will be grouped. [See the operator example](../features/security.md#read-a-grouped-connection).
 
 ### Interpret a finding
 
