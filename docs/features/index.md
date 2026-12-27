@@ -18,6 +18,10 @@ Choose a task to find its controls, configuration, and recovery steps. For a lis
 | Require login or connect an identity provider | [Authentication](authentication.md) |
 | Mirror requests to another media stack | [Seerr Sync](seerr-sync.md) |
 
+<!-- dev:start -->
+[Remote agents](remote-agents.md) let you check a paired host or review specific Docker actions without installing the remote application inside DUMB.
+<!-- dev:end -->
+
 ## Keep the stack running
 
 <figure class="docs-visual" markdown="1">

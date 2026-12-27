@@ -24,6 +24,8 @@ The dashboard server on port `3005` is also the normal API gateway.
 **REST paths in this reference are backend-native.** Add `/api` when calling through the frontend. WebSockets keep `/ws/*` without that prefix.
 
 <!-- dev:start -->
+[Remote agents](remote-agents.md) use the normal gateway and separate per-node permissions. Clients never connect to the Docker daemon.
+
 For [Security monitoring](security.md), use the dedicated dashboard prefix `/api/dumb-security/` instead of `/api/security/`.
 <!-- dev:end -->
 
