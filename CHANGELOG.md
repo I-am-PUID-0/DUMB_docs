@@ -1,6 +1,14 @@
 # Changelog
 
 
+## [1.27.45](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.44...1.27.45) (2026-12-27)
+
+
+### 📖 Documentation
+
+* distinguish mixed setup previews from archive validation ([#442](https://github.com/I-am-PUID-0/DUMB_docs/issues/442)) ([8d13d94](https://github.com/I-am-PUID-0/DUMB_docs/commit/8d13d94308975ae5f06eb0b2ee5ef0508d7781a5))
+* refresh source-pinned frontend visuals ([#444](https://github.com/I-am-PUID-0/DUMB_docs/issues/444)) ([92ad281](https://github.com/I-am-PUID-0/DUMB_docs/commit/92ad281f13d435bdc123ba57ba4b79b72b8b1cc7))
+
 ## [1.27.44](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.43...1.27.44) (2026-12-27)
 
 
