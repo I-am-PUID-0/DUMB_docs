@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.39](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.38...1.27.39) (2026-12-27)
+
+
+### 📖 Documentation
+
+* explain opt-in external Arr activity views ([#429](https://github.com/I-am-PUID-0/DUMB_docs/issues/429)) ([eb3f3e4](https://github.com/I-am-PUID-0/DUMB_docs/commit/eb3f3e4c972afdc6a29965ca31ab8085bb118c79))
+
 ## [1.27.38](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.37...1.27.38) (2026-12-27)
 
 
