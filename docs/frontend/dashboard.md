@@ -93,6 +93,14 @@ If auto-restart is enabled for a service:
 - Shows restart count (e.g., "Restarts: 2")
 - Indicates the auto-restart feature is active
 
+<!-- dev:start -->
+A recovery badge such as **Restart deferred** describes what DUMB is doing,
+not whether the application is usable. Open the service to see the reason,
+next check, deadline and available pressure readings. See
+[When a restart is deferred](../features/auto-restart.md#when-a-restart-is-deferred).
+Older controllers do not supply these details.
+<!-- dev:end -->
+
 ### Expanded card policies
 
 <!-- dev:start -->

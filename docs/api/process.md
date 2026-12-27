@@ -214,6 +214,17 @@ The `health_status` value is `healthy`, `degraded`, `starting`, or `unhealthy`.
 difference between an application starting, degraded, and restart-worthy
 unhealthy state matters.
 
+<!-- dev:start -->
+On supporting controllers, read these optional fields separately from
+`health_status`:
+
+- `restart.pressure`: `source` (`cgroup`, `host` or `unavailable`), `active`, sample age in `age_seconds`, and `io`, `memory` and `cpu` stall percentages. Do not display missing values as zero.
+- `restart.recovery`: the decision for this service, or `null`. The `state` can be `starting`, `deferred`, `waiting`, `blocked`, `escalated` or `recovered`. Use `reason` for context. Where present, `next_check_at` and `deadline_at` are Unix timestamps in seconds.
+
+See [Auto-restart](../features/auto-restart.md#when-a-restart-is-deferred)
+for the difference between waiting and a restart attempt.
+<!-- dev:end -->
+
 #### Example Response:
 
 ```json

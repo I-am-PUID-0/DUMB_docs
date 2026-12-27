@@ -29,6 +29,12 @@ The native helper keeps DUMB and its managed applications in one LXC. Applicatio
 
 <!-- dev:start -->
 [Security monitoring](#security-in-a-native-lxc) covers the controller's process tree by default. Monitoring the rest of a dedicated guest requires a separate opt-in.
+
+[Auto-restart](../features/auto-restart.md#when-a-restart-is-deferred) uses
+Linux pressure readings when the LXC can read them. Host readings may include
+work outside the guest. If readings are unavailable, ordinary restart checks
+still work. Do not make the LXC privileged or expose host filesystems for
+this feature.
 <!-- dev:end -->
 
 ```mermaid

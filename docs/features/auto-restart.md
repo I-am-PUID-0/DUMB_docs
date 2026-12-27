@@ -31,10 +31,34 @@ An empty service list monitors nothing, even when the global switch is enabled. 
 
 <!-- docs:visual scenario=auto-restart type=video -->
 
+<!-- dev:start -->
+## When a restart is deferred
+
+A slow application may still be working. For example, if storage is busy, a
+service can miss several health checks while opening its database. Restarting it
+again would make it repeat that work.
+
+1. Open the affected service from the dashboard. Check the recovery reason, next check and deadline in the service header when available. **Restart deferred** means DUMB is waiting, not that the application passed its health check.
+2. If several services slow down together, check the shared storage and host load. The pressure readings show where tasks are waiting, not which application caused it. Avoid restarting the whole stack.
+3. If the service recovers, try a normal task such as playback. If the restart remains blocked, check mounts, storage and application logs before trying manual controls. Do not start a second copy of a process stuck waiting for I/O.
+
+On supporting builds, DUMB checks the same running process again after backoff,
+before stopping it. A recovered service keeps running without using a restart
+attempt. A manual stop or a replacement process cancels the old action. A
+confirmed exit does not have to wait for pressure to clear.
+
+When several services need recovery, DUMB handles automatic restarts one at
+a time and prioritizes a waiting dependency over its consumers. An individual
+service can still reach its normal retry limit.
+<!-- dev:end -->
+
 <details class="geek-details" markdown="1">
 <summary>Technical details: monitoring and restart lifecycle</summary>
 
 ## How it works
+
+This diagram shows the ordinary retry path. A scheduled retry is not a
+guarantee that DUMB will stop the process.
 
 ```mermaid
 flowchart LR
@@ -119,6 +143,62 @@ This example enables monitoring for Riven Backend. The shipped defaults have `en
 Use process names from `GET /process/processes`, not guessed display labels. There is no separate `health_check` configuration object.
 
 </details>
+
+<!-- dev:start -->
+<details class="geek-details" markdown="1">
+<summary>Technical details: pressure and slow startup settings</summary>
+
+## Pressure and startup settings
+
+The global auto-restart switch is **off by default**. On supporting controllers,
+the following defaults apply under `dumb.auto_restart.pressure` when auto-restart
+is enabled. These are controller settings, not additional switches in
+**Service Policies**. When you [edit the configuration](configuration.md),
+keep existing service selections and other fields. If you edit
+`/config/dumb_config.json` directly, save a backup first, restart the controller
+to load the change, then verify the saved settings and service status.
+
+| Field | Default | Effect |
+| --- | --- | --- |
+| `enabled` | `true` | Allow pressure-aware recovery |
+| `enter_percent` | `15` | Enter after sustained high pressure on any monitored resource |
+| `exit_percent` | `5` | Clear after sustained low pressure across resources; keep below the entry threshold |
+| `max_defer_seconds` | `180` | Limit how long pressure can postpone a restart decision |
+| `startup_budget_seconds` | `180` | Allow a slow launch more time when there is progress or contention |
+| `defer_updates` | `true` | Delay new [scheduled service updates](auto-update.md#scheduled-work-and-deferrals) during pressure |
+| `sabnzbd_limit_kib` | `0` | Leave download speeds alone; a positive value opts into a [temporary SABnzbd limit](../services/optional/sabnzbd.md#temporary-download-limit) in KiB/s |
+
+Linux Pressure Stall Information (PSI) measures the share of time when at
+least one task is waiting for I/O, memory or CPU. It is **not** disk space,
+RAM in use or CPU utilization. DUMB samples the `some` 10-second averages
+every five seconds.
+Pressure starts after 15 seconds with at least one reading at or above the
+entry threshold. It clears after 30 seconds with all readings at or below
+the exit threshold. The separate thresholds filter out brief spikes and dips.
+
+DUMB prefers readings from its own Linux control group (cgroup v2). It falls
+back to host readings, which may include unrelated workloads. If neither
+source is usable or the last sample is over 15 seconds old, pressure is
+**unavailable**, not zero. Without usable PSI, normal health checks and retry
+limits still work. No privileged container or additional monitoring service
+is required.
+
+For one slow application, set `startup_budget_seconds` on its existing
+`dumb.auto_restart.services` entry. This is a total startup allowance, not
+extra seconds added to the grace period. DUMB respects a longer configured
+grace period. It does not extend the stack's
+[startup deadline](startup-lifecycle.md). For example, a 30-second grace
+period and a 180-second startup budget allow up to 180 seconds from launch,
+not 210. A ready service does not have to
+wait out its budget.
+
+Repeated failed probes do not renew the deferral deadline. When time runs
+out, DUMB reassesses the service rather than waiting forever. A process still
+blocked in uninterruptible I/O needs operator attention, not repeated stop
+signals.
+
+</details>
+<!-- dev:end -->
 
 ## Backoff schedule
 
