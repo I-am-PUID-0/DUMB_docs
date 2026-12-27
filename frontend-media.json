@@ -2,7 +2,7 @@
   "channels": {
     "dev": {
       "backend": {
-        "commit": "919ee0510f153bacda73bbc2b20d7a585f4aefde",
+        "commit": "e4c49da70c36cbe37a60b0d3ece1d042c210bd9b",
         "ref": "dev",
         "repository": "https://github.com/I-am-PUID-0/DUMB",
         "tag": null,
@@ -17,10 +17,10 @@
         "tag": null,
         "version": "1.94.0"
       },
-      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/919ee0510f15-501f88e25bcd-f5ce94318588/manifest.json",
+      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/e4c49da70c36-501f88e25bcd-c61d8828b475/manifest.json",
       "plan": {
         "backend": {
-          "commit": "919ee0510f153bacda73bbc2b20d7a585f4aefde",
+          "commit": "e4c49da70c36cbe37a60b0d3ece1d042c210bd9b",
           "ref": "dev",
           "repository": "https://github.com/I-am-PUID-0/DUMB",
           "tag": null,
@@ -135,6 +135,8 @@
           ],
           "external_connection_activity": true,
           "external_connection_activity_protocol": 1,
+          "external_connection_edit": true,
+          "external_connection_edit_protocol": 1,
           "external_connection_mappings": true,
           "external_connection_mappings_protocol": 1,
           "external_connections": true,
@@ -266,7 +268,7 @@
           "transactional_service_installs": true,
           "update_timing_metrics": true
         },
-        "capability_source_sha256": "ba591af728e2ee37f0b62170ea95ab73d080b76b5dcbac157f84ae378a8f2490",
+        "capability_source_sha256": "c87b7b11ae700b592fdfe2a74afee8a2f2a3db5cb2367183a6cec9226d5e9fd1",
         "catalog_sha256": "c61132760c56c789c8512c9c94d685096a000b4492829d188d6ae71713427eab",
         "channel": "dev",
         "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
@@ -533,7 +535,7 @@
             "version": "4.0.20.3014"
           }
         },
-        "plan_sha256": "bf6dc3f179bf032623c45b82a7f2a22c5127de2735a8129a6b3e9748f142c4b8",
+        "plan_sha256": "06b0c2925de9fe31de50be2dffd9e163dc3452a084f3b98167314c4fb66df0e2",
         "required_scenarios": [
           "dashboard",
           "dashboard-expanded",
@@ -662,8 +664,8 @@
           "installation_backup_zstd"
         ]
       },
-      "plan_sha256": "bf6dc3f179bf032623c45b82a7f2a22c5127de2735a8129a6b3e9748f142c4b8",
-      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/919ee0510f15-501f88e25bcd-f5ce94318588/manifest.json",
+      "plan_sha256": "06b0c2925de9fe31de50be2dffd9e163dc3452a084f3b98167314c4fb66df0e2",
+      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/e4c49da70c36-501f88e25bcd-c61d8828b475/manifest.json",
       "tooling_sha256": "2130d23c0fb607740d4d38f67814568609e09ad085b01d6d35c75ce4359e294b"
     },
     "release": {
