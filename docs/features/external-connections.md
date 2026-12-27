@@ -32,8 +32,12 @@ Choose among the applications your backend offers. Older versions list only Rada
 | Plex | Plex token | Server identity, version and library section count |
 | Jellyfin, Emby | Server API key | Server identity, product and version |
 | SABnzbd | Full API key, not the NZB submission key | Queue API and version |
-| qBittorrent | Web UI username and password | Temporary sign-in, app and Web API versions, then sign-out |
+| qBittorrent | Web UI username and password | Temporary sign-in, app and Web API versions, then a sign-out attempt |
 | Seerr | Application API key | Authenticated user and server version |
+
+For SABnzbd, qBittorrent and Seerr, a successful check establishes the expected API behavior, product and version plus any available account information. It does **not** uniquely identify the physical server. Verify the intended address and TLS settings before sending a credential.
+
+qBittorrent checks create a temporary login session. DUMB uses its issued cookie to request logout. An interrupted check or failed logout may leave that session active until it expires. Inspect the sessions in qBittorrent and revoke any unexpected access before trying again.
 
 Only Radarr and Sonarr offer the separate **View activity** and **Path mapping** controls. A missing count is not a report of zero libraries.
 
@@ -68,6 +72,15 @@ Open **Backup and recovery** in the external connections dialog. This is separat
 - **Adopt from setup:** enter the 32-character lowercase hexadecimal **Setup plan ID**, not the run ID, then choose **Preview definitions**. Only the specified retained plan is read. Nothing is scanned, and saved setup credentials and selections are not copied or changed.
 
 Previews can reveal private addresses. Verify the source of the file or plan before using it. Neither preview contacts a server or enrolls a connection. Choose **Use definition** for one entry, verify the address and trust settings again, supply fresh credentials, then choose **Test connection** and **Confirm connection**. Repeat for other entries only if needed. An existing connection is not overwritten; [edit it instead](#test-or-update-a-saved-connection).
+
+## Before switching to an older controller
+
+Controllers with expanded application support keep Radarr and Sonarr records in `registry/external-instances.json` and additional families in `registry/external-applications.json` under the [private connection directory](#prepare-private-storage). Older controllers cannot manage the additional records. An empty or shorter list on an old version does not mean those credentials were retired.
+
+1. While the compatible controller is running, [export encrypted definitions](#back-up-or-adopt-connection-definitions) and keep the passphrase separately. Record any storage references you need to recreate. The export does not include credentials or grants.
+2. For each family the older controller cannot manage, detach its storage references, then [disconnect it](#disconnect-without-deleting-the-remote-service) and verify the saved list. Preserve unrelated connections and policy entries.
+3. Stop the controller before making a private-directory backup. Protect the complete copy as sensitive data. Never merge the two registry files or restore stale key files over current credentials.
+4. Check whether the older version supports the policy fields in use before starting it. Preserve your reviewed configuration separately. If you already downgraded and need to retire a connection, return to a compatible version first. Do not delete individual registry rows or keys by hand.
 
 ## View queue and library activity
 
