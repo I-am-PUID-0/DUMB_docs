@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.53](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.52...1.27.53) (2026-12-28)
+
+
+### 📖 Documentation
+
+* explain interrupted connection changes and probe recovery ([#450](https://github.com/I-am-PUID-0/DUMB_docs/issues/450)) ([117f29b](https://github.com/I-am-PUID-0/DUMB_docs/commit/117f29b9370a4d6e40e1cba33ded0c142cea5407))
+
 ## [1.27.52](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.51...1.27.52) (2026-12-28)
 
 
