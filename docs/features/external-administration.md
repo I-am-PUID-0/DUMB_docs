@@ -59,7 +59,7 @@ Diagnostics are off by default. To enable them, the host operator sets `allow_pr
 
 **Unknown** does not mean success. The same device or mount does not prove hard links work. These checks use an isolated worker as the host-approved account in DUMB's mount namespace. They do not establish access by an external service, playback or successful import.
 
-The dashboard must be able to save a cleanup warning for this tab before it sends a write check. If it cannot, enable tab storage or choose a read-only check. A pending warning pauses storage edits and new checks until you verify cleanup.
+The dashboard must be able to read this tab's cleanup warning before it allows storage edits or checks. If it cannot, restore access to tab storage and choose **Recheck tab storage**. A pending warning pauses storage edits and new checks until you verify cleanup. If the dashboard can confirm there is no pending warning but cannot save a new one, use a read-only check instead.
 
 If a check is interrupted, open **Diagnostics** and note the **Configuration revision**, **Original source** and **Original destination**. When the configuration still matches, verify the displayed locations on the controller. If the configuration changed, **do not use the current paths**. Find the matching private `storage.previous.json` or a retained host backup, sort the locations by ID and count from 1 to identify the original pair. If the match is uncertain, leave cleanup pending.
 

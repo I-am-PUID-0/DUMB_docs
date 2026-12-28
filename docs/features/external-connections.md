@@ -83,9 +83,15 @@ Previews can reveal private addresses. Verify the source of the file or plan bef
 
 **If export is refused:** DUMB checks the saved connection names and addresses against the credentials it holds. A missing or retired credential, or a credential embedded in a name or proxy path, can block the entire export. Review the affected connections privately. Replace or recover missing credentials and use a clean base address and display name. If a secret was exposed, rotate it in the application and update its other clients. Never put credentials in a URL.
 
+A common qBittorrent username can also match an unrelated display name or part of an address. Choose a distinct name and a verified address that does not contain the login. Do not change the destination just to bypass the check.
+
+After recovering a missing or out-of-sync credential, DUMB cannot check the other definitions against the lost credential. Export stays blocked until you [review each remaining connection](#test-or-update-a-saved-connection) using **Change address or trust settings**. Check the name, enter a clean full address, confirm both trust choices and supply fresh credentials. A rename or key-only change does not complete this review.
+
 Older plans without a verified credential history cannot be adopted, even if the saved addresses look correct. A plan that exposed a key in its metadata can remain ineligible after the key changes. Adoption also requires the private setup filesystem to preserve user extended attributes. If a restore, an older controller or the filesystem loses that evidence, use a new plan on supported storage or enter the connection manually. Setup itself can still run. Do not add attributes by hand or restore old credentials to bypass the check.
 
 ## Before switching to an older controller
+
+Finish any interrupted disconnect on the compatible controller first. Older versions cannot verify the record of which other connections were checked during retirement. A downgrade is not a way to clear a pending export review.
 
 Controllers with expanded application support keep Radarr and Sonarr records in `registry/external-instances.json` and additional families in `registry/external-applications.json` under the [private connection directory](#prepare-private-storage). Older controllers cannot manage the additional records. An empty or shorter list on an old version does not mean those credentials were retired.
 
@@ -124,6 +130,8 @@ Remote path mappings apply by **host**, not by client ID or port. DUMB refuses a
 ## Disconnect without deleting the remote service
 
 DUMB can block disconnect or credential rotation if another saved name or address contains the credential being retired. Review the other definitions privately and correct the affected name or address first. Do not delete private key files to work around the check. If a credential was exposed, rotate it in the remote application and update its clients.
+
+If two definitions contain each other's credentials, use **Change address or trust settings** to correct one connection, then the other. Replace each affected name or address and confirm each change separately. Export remains blocked between these changes.
 
 If a storage declaration references this connection, disconnect is blocked. An unreadable or invalid declaration must also be corrected before DUMB can check for references. Check the affected workflow, remove only that connection's references from `storage.json` and reload the list. Removing a declaration does **not** delete the native mapping. Review any mapping you no longer need directly in Radarr or Sonarr.
 
@@ -241,6 +249,6 @@ Choose **Acknowledge connection check** only after verification. This clears the
 - **Test failed:** check the address from DUMB's network, certificate, API key, application type and base path. Do not share the key or a full request body in support reports.
 - **Duplicate or changed connection:** select **Reload connections** and review the current entries. A different name does not make the same destination a new server.
 - **Storage error or uncertain result:** check the mount, policy and ownership, then reload. A listed entry is not proof that its key is still active.
-- **Interrupted disconnect:** avoid adding or editing other connections until you verify the original entry and retry **Disconnect**. After key retirement, DUMB can finish only if the remaining names and addresses were checked before retirement. New or changed definitions, or missing evidence on older records, can block a retry. Preserve the private records and review the differences with the controller operator. Never restore an old key or delete records by hand.
+- **Interrupted disconnect:** avoid adding or editing other connections until you verify the original entry and retry **Disconnect**. If DUMB reports changed connections, restore their previously verified, credential-free names and addresses or disconnect the new or changed entries first. If an older retirement record has no saved checks, all remaining entries must be disconnected before that retry. Review dependencies and make sure you can reconnect them before doing so. If unsure, preserve the private records and consult the controller operator. Never restore an old key or delete records by hand.
 
 For clients, see the [external connections API](../api/process.md#external-connections).
