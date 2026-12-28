@@ -2,7 +2,7 @@
   "channels": {
     "dev": {
       "backend": {
-        "commit": "149922557d1bd60f5af03cb4b874cf0d41f1f459",
+        "commit": "0bfe64b95aee7b1a1bc99cbb06278ef1c69f59f5",
         "ref": "dev",
         "repository": "https://github.com/I-am-PUID-0/DUMB",
         "tag": null,
@@ -11,16 +11,16 @@
       "catalog_sha256": "c61132760c56c789c8512c9c94d685096a000b4492829d188d6ae71713427eab",
       "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
       "frontend": {
-        "commit": "4f6546c3676ee126191c6b8ce63349d32379fb86",
+        "commit": "7f8b0d2c26cfd1a60b64702a20686dfd3fb81905",
         "ref": "dev",
         "repository": "https://github.com/I-am-PUID-0/dmbdb",
         "tag": null,
         "version": "1.94.0"
       },
-      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/149922557d1b-4f6546c3676e-56c54a4859cc/manifest.json",
+      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/0bfe64b95aee-7f8b0d2c26cf-9a6246c374db/manifest.json",
       "plan": {
         "backend": {
-          "commit": "149922557d1bd60f5af03cb4b874cf0d41f1f459",
+          "commit": "0bfe64b95aee7b1a1bc99cbb06278ef1c69f59f5",
           "ref": "dev",
           "repository": "https://github.com/I-am-PUID-0/DUMB",
           "tag": null,
@@ -155,6 +155,8 @@
           "external_connection_families_protocol": 1,
           "external_connection_mappings": true,
           "external_connection_mappings_protocol": 1,
+          "external_connection_transfer": true,
+          "external_connection_transfer_protocol": 1,
           "external_connections": true,
           "external_connections_protocol": 1,
           "infinidysk_full_namespace_migration": true,
@@ -253,6 +255,8 @@
           "rclone_optimizer": true,
           "rclone_optimizer_infinidysk": true,
           "rclone_optimizer_nzbdav": true,
+          "remote_agents": true,
+          "remote_agents_protocol": 1,
           "runtime_api_log_level": true,
           "security_monitoring": true,
           "security_monitoring_protocol": 1,
@@ -284,12 +288,12 @@
           "transactional_service_installs": true,
           "update_timing_metrics": true
         },
-        "capability_source_sha256": "3c59831364c2b6eba6398695fa3f92019041ebbcfa08a8db5bd4a2b68d755576",
+        "capability_source_sha256": "823f5590da8315b19ae11850ba2ceee5d987e13df82b300992da3e46622090ba",
         "catalog_sha256": "c61132760c56c789c8512c9c94d685096a000b4492829d188d6ae71713427eab",
         "channel": "dev",
         "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
         "frontend": {
-          "commit": "4f6546c3676ee126191c6b8ce63349d32379fb86",
+          "commit": "7f8b0d2c26cfd1a60b64702a20686dfd3fb81905",
           "ref": "dev",
           "repository": "https://github.com/I-am-PUID-0/dmbdb",
           "tag": null,
@@ -417,7 +421,7 @@
                 "settings-onboarding",
                 "settings-contributors"
               ],
-              "sha256": "a7480861b4779bfc4cea1d233f37f6d8b1e15687cd6c84c9ef0fe9e75d4747bb"
+              "sha256": "4f2d9941d05179d6db8a4be8956395a62e877acb16fe3814f0de3c8c36615f2b"
             },
             {
               "path": "pages/setup-connections.vue",
@@ -551,7 +555,7 @@
             "version": "4.0.20.3014"
           }
         },
-        "plan_sha256": "65ea22a18858e9780962d017fe03b6a8da2a54cd2a4a3b9a5c4ae1448e51ca36",
+        "plan_sha256": "abab9ebdbe7c6056dc9f65283e3f67b0460d607d62f4cc00f6018526a57cdc15",
         "required_scenarios": [
           "dashboard",
           "dashboard-expanded",
@@ -680,8 +684,8 @@
           "installation_backup_zstd"
         ]
       },
-      "plan_sha256": "65ea22a18858e9780962d017fe03b6a8da2a54cd2a4a3b9a5c4ae1448e51ca36",
-      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/149922557d1b-4f6546c3676e-56c54a4859cc/manifest.json",
+      "plan_sha256": "abab9ebdbe7c6056dc9f65283e3f67b0460d607d62f4cc00f6018526a57cdc15",
+      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/0bfe64b95aee-7f8b0d2c26cf-9a6246c374db/manifest.json",
       "tooling_sha256": "2130d23c0fb607740d4d38f67814568609e09ad085b01d6d35c75ce4359e294b"
     },
     "release": {
