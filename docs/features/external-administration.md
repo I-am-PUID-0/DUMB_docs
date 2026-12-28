@@ -61,7 +61,11 @@ Diagnostics are off by default. To enable them, the host operator sets `allow_pr
 
 The dashboard must be able to read this tab's cleanup warning before it allows storage edits or checks. If it cannot, restore access to tab storage and choose **Recheck tab storage**. A pending warning pauses storage edits and new checks until you verify cleanup. If the dashboard can confirm there is no pending warning but cannot save a new one, use a read-only check instead.
 
-If a check is interrupted, open **Diagnostics** and note the **Configuration revision**, **Original source** and **Original destination**. When the configuration still matches, verify the displayed locations on the controller. If the configuration changed, **do not use the current paths**. Find the matching private `storage.previous.json` or a retained host backup, sort the locations by ID and count from 1 to identify the original pair. If the match is uncertain, leave cleanup pending.
+If a check is interrupted, open **Diagnostics** and note the **Configuration revision**, **Original source** and **Original destination** if shown. When the configuration still matches, verify the displayed locations on the controller. If the paths are missing or the configuration has changed, **do not substitute the current paths**.
+
+The revision identifies the whole configuration. It is not a checksum of `storage.json`. Another save can replace `storage.previous.json`. Use a private copy only if a record from the time of the check ties that exact copy to the displayed revision, or independently confirms both original location IDs, controller paths and mounts. Sort the copy's locations by ID and count from 1. Verify that the two numbered entries match the recorded pair, in order, on the original mounts.
+
+If no copy can be verified, preserve the warning and any evidence. Ask the controller operator to find the original snapshot or mount records. Do not delete files or acknowledge cleanup on a guess. A restart can release a worker reservation, but it cannot identify the original directories or prove cleanup.
 
 Wait for the worker to exit. Inspect the two selected directories on the original mounts for matching `.dumb-check-<32hex>0` and `.dumb-check-<32hex>1` directories. Identify only the temporary `marker`, `probe-hard` and `probe-soft` entries that belong to that check. Never follow replacement links or delete recursively. If you cannot establish ownership, stop and investigate locally.
 
