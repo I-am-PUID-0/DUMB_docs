@@ -56,6 +56,28 @@ This is an opt-in operator task. Start with storage visibility or a single statu
 
     The controller pins the **agent** certificate. The agent pins the **controller** certificate. A pin does not replace normal certificate validation. Both sides require TLS 1.3.
 
+### Test a new pairing before granting access
+
+On a **new** agent, create `grants.json` in the agent's private directory with the following contents. Do not overwrite an existing agent's grants.
+
+```json
+{"version": 1, "targets": []}
+```
+
+From the matching DUMB source checkout on the agent host, start the listener in the foreground. Substitute your private directory if it differs. DUMB does not start this listener automatically.
+
+```bash
+python3 -m utils.remote_agent /var/lib/dumb-agent
+```
+
+On the controller, run this read-only check from the matching checkout as the account that owns the peer files. Replace `media` with the node ID you chose.
+
+```bash
+python3 -c 'from utils.remote_agent import RemoteAgent; print(RemoteAgent("/var/lib/dumb-external-connections/nodes/media").inventory())'
+```
+
+Check that the returned node ID matches and that `targets` is empty. This verifies the paired connection without granting storage or Docker access. If the ID differs, stop and check the pairing before adding targets. Stop the test listener with **Ctrl+C** before starting a listener in the following sections.
+
 ## Allow a storage check
 
 On the agent, create `storage.json` in its private directory. Here `controller_path` refers to the path **as the agent process sees it**. These example roots must already be mounted. Replace them with the two intended folders.
@@ -109,11 +131,19 @@ python3 -m utils.remote_agent /var/lib/dumb-agent
 
 Use **Read targets → Visibility** to check the two directories. This tests the agent's account and mount namespace, not a container's access to the same paths. To allow a temporary write and link test, add `probe` to this target's actions on **both** sides. Choose **Review probe** and approve only when temporary files are acceptable. Check the cleanup result. If cleanup is uncertain, inspect the exact locations before another test. No probe proves an automatic import.
 
+Use storage locations separate from the agent's private directory. Do not use the private directory itself as a source or destination, even through a different mount path.
+
+A busy directory can invalidate a write probe review. For example, another application may have added a file between preview and confirmation. If the agent reports that the target changed, check both locations and request a fresh review. If the outcome is uncertain, inspect the host first, even if the dashboard can no longer list the agent.
+
 ### Recover an interrupted storage probe
 
 A write probe records its exact location IDs, roots and scratch names in a private `probe-<32hex>.json` receipt on the agent. A timeout, crash or incomplete cleanup can leave this receipt behind. **A directory that looks empty is not proof that the removal will survive a power loss.**
 
 Any retained receipt or occupied probe slot blocks **all new write probes**, even for another location. There are four worker slots. Never delete or replace the private `worker-0.lock` through `worker-3.lock` files to bypass a busy slot. A read-only **Visibility** check can still run in an available slot if the agent can verify that the opened directories are independent of pending work, including after a restart. A different name or path alone is not enough.
+
+A stalled **Visibility** check can also occupy a worker slot without creating a write receipt. If needed, restore access to the mount and wait for the worker to exit. Restarting the listener does not release a slot held by a running worker.
+
+An unreadable receipt also prevents new writes. **Visibility** may still report the current directories, but that cannot prove where an earlier check ran or whether it cleaned up. If you cannot verify the receipt, preserve it and investigate locally. Never infer the scratch paths from the filename or remove a receipt just to unblock a check.
 
 1. Stop the agent and confirm **all previous probe workers have exited**. A timeout or kill request alone is not confirmation. Keep the agent stopped throughout recovery. Preserve a separate private copy of the receipt and the original mount information before making changes.
 2. Verify both original mounts and the identities of the source and destination directories. If either is uncertain, leave the receipt and all files intact and investigate locally. Identify the exact `.dumb-check-<32hex>0` and `.dumb-check-<32hex>1` directories from the receipt. Remove only confirmed test remnants (`marker`, `probe-hard` and `probe-soft`) and then the two empty scratch directories. Never follow a replacement link, rely on a name alone or delete recursively.
@@ -201,11 +231,41 @@ The container has a read-only root, dropped capabilities, no new privileges, a 2
 
 1. Review the complete local specification, volume ownership and downtime. Choose **Review deploy**, approve and verify the service on the host.
 2. Before updating, make an independent backup of application data. Keep the old image available. Set `previous` inside `compose` to the **exact old** `current` object. Set `current` to the desired replacement. Choose **Review update** only after confirming the running service still matches the prior managed release.
-3. To roll back, keep both specifications and images available. The active release must match `current`. Choose **Review rollback** to recreate `previous`. A separately authorized automatic rollback after a failed update is limited to a replacement identified as belonging to that operation. Never assume rollback ran or succeeded.
+3. To roll back, keep both specifications and images available. The active release must match `current`. Choose **Review rollback** to recreate `previous`.
+
+Automatic rollback after a failed update requires `rollback` permission on **both** the controller and the agent for that target. DUMB must also verify that the failed replacement belongs to this update and uses the expected image. An unavailable status check alone is not proof that the replacement failed. If the result is uncertain, inspect the host before retrying. Never assume rollback ran or succeeded.
 
 Rollback changes the container specification, **not** application data, databases or volume contents. Recheck the actual service, data compatibility and any migration before proceeding.
 
+### Reconcile an interrupted Compose change
+
+If Docker changed a container but the agent stopped before recording the result, further changes can be blocked by a private `pending-<target>.json` receipt. **Do not repeat the deployment or delete the receipt.** A container with the expected name is not enough to establish ownership.
+
+1. Stop the listener on the agent host. Confirm no deployment, rollback or other Compose operation is still running. Keep other management tools idle and preserve the target policy, receipt and adoption record privately.
+2. Check the actual container name, full ID, image, state and health. Verify the Compose project and service, including that the project has no other members. Compare the `io.dumb.agent.operation` and `io.dumb.agent.release` labels with the intended change. If the original container is unchanged, verify its prior ID and release instead.
+3. For the example target `worker`, set `container_id` to the verified full ID and `operation` to the 32-character operation value in `pending-worker.json`. Run this from the matching checkout as the agent account:
+
+    ```bash
+    python3 -m utils.remote_docker /var/lib/dumb-agent \
+      --reconcile worker --expect-id "$container_id" --expect-operation "$operation"
+    ```
+
+    Use the literal `absent` instead of an ID only if you have independently verified that the container is absent, its project is empty and no deployment remains in progress. This can retire a stale local ownership record.
+
+4. Reconciliation updates the agent's private records only. It does not start, replace, remove or repair containers. On success, retain the `reconciled-<target>-<operation>.json` evidence, restart the listener and check **Status**. If ownership, policy or health cannot be verified, keep the evidence and investigate on the host. Do not edit ownership records by hand.
+
+### If automatic rollback was interrupted
+
+The failed update may still be present even though the receipt records a rollback. Follow the host checks above first. If the original release was restored, use ordinary reconciliation. **Do not treat the failed container as a successful rollback.**
+
+If the container is still `exited`, `dead` or `unhealthy`, verify its full ID against `failed_id`, its operation label against `failed_operation` and its image and release against `current`. Only if all match, add `--retain-failed-update` to the reconciliation command above. Use the failed container's full ID for `--expect-id` and the pending rollback's `operation` for `--expect-operation`, not the failed update's operation.
+
+The result `failed_update_retained` records ownership only. The container has not been repaired or replaced. Restart the listener, check **Status** and separately review and approve a rollback if appropriate. If the receipt lacks `failed_id` or any identity is uncertain, do not use this option. Preserve the receipt and investigate on the host.
+
 ## Revoke or troubleshoot access
+
+- **Inspection warning with controls unavailable:** inspect the affected target on the host first. Return to Settings to acknowledge inspection when access is restored. Acknowledgement does not resolve a connection or permission error.
+- **Controller busy:** let active requests finish before retrying. The controller limits concurrent exchanges per agent, per account and across the controller process. Check the host before retrying any change with an uncertain outcome.
 
 - **No node or missing action:** check the authenticated account, connection grants, node policy and agent target grants. A storage-only agent cannot handle Docker targets.
 - **Agent unavailable:** verify the specific address, firewall, clock, certificates, fingerprints, private file permissions and matching protocol. The controller does not queue work while the agent is offline.

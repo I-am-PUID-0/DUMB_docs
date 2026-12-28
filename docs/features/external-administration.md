@@ -59,11 +59,21 @@ Diagnostics are off by default. To enable them, the host operator sets `allow_pr
 
 **Unknown** does not mean success. The same device or mount does not prove hard links work. These checks use an isolated worker as the host-approved account in DUMB's mount namespace. They do not establish access by an external service, playback or successful import.
 
-If a write check times out or cleanup is incomplete, wait for the worker to exit. Inspect the two selected directories on the original mounts for matching `.dumb-check-<32hex>0` and `.dumb-check-<32hex>1` directories. Identify only the temporary `marker`, `probe-hard` and `probe-soft` entries that belong to that check. Never follow replacement links or delete recursively. If you cannot establish ownership, stop and investigate locally.
+The dashboard must be able to read this tab's cleanup warning before it allows storage edits or checks. If it cannot, restore access to tab storage and choose **Recheck tab storage**. A pending warning pauses storage edits and new checks until you verify cleanup. If the dashboard can confirm there is no pending warning but cannot save a new one, use a read-only check instead.
+
+If a check is interrupted, open **Diagnostics** and note the **Configuration revision**, **Original source** and **Original destination** if shown. When the configuration still matches, verify the displayed locations on the controller. If the paths are missing or the configuration has changed, **do not substitute the current paths**.
+
+The revision identifies the whole configuration. It is not a checksum of `storage.json`. Another save can replace `storage.previous.json`. Use a private copy only if a record from the time of the check ties that exact copy to the displayed revision, or independently confirms both original location IDs, controller paths and mounts. Sort the copy's locations by ID and count from 1. Verify that the two numbered entries match the recorded pair, in order, on the original mounts.
+
+If no copy can be verified, preserve the warning and any evidence. Ask the controller operator to find the original snapshot or mount records. Do not delete files or acknowledge cleanup on a guess. A restart can release a worker reservation, but it cannot identify the original directories or prove cleanup.
+
+Wait for the worker to exit. Inspect the two selected directories on the original mounts for matching `.dumb-check-<32hex>0` and `.dumb-check-<32hex>1` directories. Identify only the temporary `marker`, `probe-hard` and `probe-soft` entries that belong to that check. Never follow replacement links or delete recursively. If you cannot establish ownership, stop and investigate locally.
 
 For manual cleanup, confirm that all previous check workers have exited. Remove only identified test entries and their empty scratch directories. **Sync both selected parent directories successfully**, even if no remnants were visible. Use the [two-directory sync example](remote-agents.md#recover-an-interrupted-storage-probe) with the controller's actual roots. On failure preserve the evidence, leave the warning in place and resolve the storage problem before another check. These controller diagnostics do not use an agent receipt.
 
 After verifying cleanup, select **I verified cleanup on the controller** and **Acknowledge cleanup** if prompted. This clears a warning in the current dashboard tab only. It does not remove files, stop workers or prove cleanup on another host.
+
+A timed-out check may still be waiting on the filesystem. While the worker is running, DUMB can refuse another check, an InfiniDysk migration or an installation backup. After confirming the worker has exited and verifying cleanup, run an authorized **read-only** check to clear any remaining reservation. If that is not possible, check for active work before arranging a safe controller restart. Acknowledging the dashboard warning does not release the worker.
 
 ## Recover a previous document
 
@@ -71,7 +81,9 @@ A save retains the prior document as `access.previous.json` or `storage.previous
 
 If a save is interrupted, an `access.pending.json` or `storage.pending.json` file may hold the document that was active just before the attempted change. Another dashboard save of that document is blocked while its pending file remains.
 
+While `storage.pending.json` remains, DUMB also blocks connection edits, disconnects and mapping previews or changes. The previous storage document may still need those connections. You can inspect saved connections and view the active mapping options, but those options do not tell you which document to restore.
+
 1. Stop the controller and preserve the active, previous and pending files privately. Do not assume which generation is current from the error alone.
-2. Compare all available copies with the approved change. If the old document is still active, keep the existing previous copy. If the new document is active, the matching pending predecessor is the rollback copy. Verify the identities, paths and grants before choosing which version to keep.
+2. Compare all available copies with the approved change. If the old document is still active, keep the existing previous copy. If the new document is active, the matching pending predecessor is the rollback copy. It may be identical to the previous copy if the interruption occurred just before DUMB cleared the pending file. Verify the identities, paths and grants before choosing which version to keep.
 3. Restore the reviewed active and previous documents as controller-owned, mode-`0600` regular files. Move the pending file out of the active directory only after accounting for both versions. Do not restore an entire credential directory to recover permissions.
 4. Start DUMB and confirm that the intended administrator can sign in, review current grants and load the declarations. If any generation is uncertain, keep the files intact for local review.

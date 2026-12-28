@@ -64,17 +64,17 @@ For qBittorrent, pass a JSON **string** encoding a username and password object 
 Requires management access, `external_connection_edit: true` and `external_connection_edit_protocol: 1`. Use `/process/external-connections/{id}` as the base and send `If-Match: "revision"` using the current quoted revision on each POST.
 
 1. `POST /test` with an empty JSON object checks the saved credential and returns `service_key`, `version` and `root_count`.
-2. `POST /edit/preview` with `label` and optionally a fresh `api_key`. If supplying any of `url`, `allow_private` or `verify_tls`, include all three and a fresh credential. The result adds a single-use `confirmation` to the test fields.
+2. `POST /edit/preview` with `label` and optionally a fresh `api_key`. When recovering a missing credential or supplying any of `url`, `allow_private` or `verify_tls`, include all three and a fresh credential. The result adds a single-use `confirmation` to the test fields.
 3. `POST /edit/confirm` within five minutes as the same account with the same inputs plus `confirmation` and `consent: true`. Success returns `200` with `id`, `revision` and `service_key`. Remove storage references before editing; use the new revision for subsequent operations.
 
 ### Transfer definitions
 
 Requires management access, `external_connection_transfer: true` and `external_connection_transfer_protocol: 1`. Use `/process/external-connections/transfer` as the base. These operations handle private addresses. Never log the request, archive, passphrase or returned definitions.
 
-- `POST /export` with `passphrase` (12–256 characters) returns `archive`, an authenticated encrypted text value of at most 256 KiB. Save it intact.
+- `POST /export` with `passphrase` (12–256 characters) returns `archive`, an authenticated encrypted text value of at most 256 KiB. Save it intact. If a credential is missing, retired or present in the metadata, export can return `409` without an archive.
 - `POST /restore` with `archive` and `passphrase`, or `POST /setup` with the exact saved `plan_id`, returns `connections`. Each item has only `service_key`, `label`, `url`, `allow_private` and `verify_tls`.
 
-A successful `POST /setup` also returns `unavailable`, the number of entries omitted because the controller could not offer them for enrollment. Show this count separately from the eligible `connections`, which can be empty. A missing retained plan returns `404`. Duplicate destinations or unsafe metadata can reject the entire review with `422`.
+A successful `POST /setup` also returns `unavailable`, the number of entries omitted because the controller could not offer them for enrollment. Show this count separately from the eligible `connections`, which can be empty. A missing retained plan returns `404`. A busy setup returns `409`. An unverified credential history or mismatched plan can reject the entire preview with `422`. Entries with the same normalized destination are all omitted and counted as unavailable. Archive restore instead rejects duplicates as a group.
 
 An archive can hold up to 32 definitions. Restore validates the complete archive and returns no partial list if validation fails. Keep the encrypted text unchanged. The transfer request limit is 264 KiB, including the JSON envelope; the archive itself is still limited to 256 KiB. A changed policy or registry can invalidate a review (`409`); if recovery is busy (`429`), wait for the active operation and request a fresh preview.
 
