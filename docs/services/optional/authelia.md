@@ -123,15 +123,22 @@ normal service controls without calling unsupported integration endpoints.
 
    - **Step 2: DUMB sign-in** appears when the backend advertises `auth_oidc`
      and creates a dedicated DUMB OIDC client. **SSO + local fallback** is
-     offered only with `auth_hybrid`; keep it until sign-in is tested. When the
-     connected TPA release advertises DUMB application-route support, the same
-     step first creates or verifies the prerequisite Authelia portal route, then
-     creates or reuses the DUMB frontend's public route.
+     offered only with `auth_hybrid`; keep it until sign-in is tested. If you
+     choose automatic routing with a compatible TPA release, the wizard first
+     creates or verifies the Authelia portal route, then creates or reuses the
+     DUMB frontend's public route.
    - **Step 3: TPA admin sign-in** creates a separate TPA OIDC client. Skip it
      when TPA is not installed. A compatible TPA release also lets this step
      create or reuse TPA's own public route before configuring admin SSO.
    - **Step 4: ForwardAuth** creates a reusable middleware for selected apps
      that do not have their own OIDC login.
+
+<!-- dev:start -->
+In **Step 2**, choose **Use Traefik Proxy Admin** for both routes or
+**Manage routes manually** if you already provide them. Select
+**Review managed link** and check the issuer, callback and route targets
+before **Confirm and link**. If a step fails, [check what completed before retrying](../../features/authentication.md#review-managed-authelia-linking).
+<!-- dev:end -->
 
 ### Enroll the first authenticator
 
@@ -225,9 +232,9 @@ choose another hostname or resolve the TPA route manually.
 
 After bootstrap, the completed setup summary retains a **Create/reuse Authelia
 route** action. Use it when TPA was unavailable during bootstrap or when the
-route was skipped. Step 2 also performs this prerequisite check before linking
-DUMB authentication, because OIDC discovery cannot succeed until the public
-Authelia issuer route is reachable.
+route was skipped. Step 2 checks the portal route when you choose TPA routing.
+With manual routing, make sure the public Authelia issuer is reachable before
+linking DUMB authentication.
 
 The optional route controls in Steps 2 and 3 use the same safety model:
 
@@ -293,7 +300,7 @@ Open **DUMB Settings → Authentication → Sign-in provider** and select:
 
 - **DUMB-managed Authelia** when this service has completed bootstrap. DUMB
   prefills its public issuer and `dumb` client ID, then creates or reuses the
-  generated client when you select **Link managed Authelia**.
+  generated client when you confirm the link.
 - **External Authelia** for an independently managed Authelia deployment.
 - A named preset for Google, Authentik, Keycloak, Microsoft Entra ID, Auth0,
   Okta, ZITADEL, or Dex.
