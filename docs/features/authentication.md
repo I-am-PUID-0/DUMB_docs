@@ -307,8 +307,10 @@ Keep `/config/users.json` private: it contains the OIDC client secret and JWT si
 
 1. Open **Settings → Authentication** and choose **Hybrid** so local sign-in remains available during setup.
 2. Choose your provider preset. Except for managed Authelia, create a web application at that provider and obtain its client ID/secret.
+<!-- release:start -->3. Enter the provider's issuer and client details. Register the exact **Redirect URI** shown in DUMB at the provider; use your browser-facing HTTPS address.
+4. Select **Check discovery** and resolve any error. Select **Save provider** to persist the configuration, or **Link managed Authelia** for its managed preset.<!-- release:end --><!-- dev:start -->
 3. For an external provider, enter the issuer and client details. Register the exact **Redirect URI** shown in DUMB at the provider; use your browser-facing HTTPS address.
-4. For external sign-in, select **Check discovery** and resolve any error before **Save provider**. For managed Authelia, link the bootstrapped instance instead.
+4. For external sign-in, select **Check discovery** and resolve any error before **Save provider**. For managed Authelia, [review the link](#review-managed-authelia-linking) before confirming.<!-- dev:end -->
 5. Test **Continue with** your provider in a separate private browser window. Confirm that you return to DUMB and can open a service.
 6. Keep a working local recovery account. Select **OIDC only** only after both provider sign-in and your recovery plan have been tested; review its lockout confirmation.
 
@@ -371,7 +373,14 @@ These controls apply to outbound DUMB-to-provider requests, not
 browser-to-DUMB TLS. Changing provider presets resets them to the safe defaults
 so an exception intended for an internal provider is not silently carried to a
 different provider.
-
+<!-- release:start -->
+When a bootstrapped DUMB-managed Authelia instance is available, its preset
+fills the issuer and `dumb` client ID automatically. **Link managed Authelia**
+creates or reuses the dedicated client and transfers its generated secret
+without exposing it in the browser. Use the
+[Authelia service-page wizard](../services/optional/authelia.md) for the initial
+bootstrap, TPA linking, ForwardAuth publishing, or later integration changes.
+<!-- release:end --><!-- dev:start -->
 When a bootstrapped DUMB-managed Authelia instance is available, its preset
 fills the issuer and `dumb` client ID automatically. Linking it creates or
 reuses the dedicated client and transfers its generated secret
@@ -379,7 +388,6 @@ without exposing it in the browser. Use the
 [Authelia service-page wizard](../services/optional/authelia.md) for the initial
 bootstrap, TPA linking, ForwardAuth publishing, or later integration changes.
 
-<!-- dev:start -->
 ### Review managed Authelia linking
 
 Use **Settings → Authentication → Sign-in provider** or **Step 2: DUMB sign-in**
@@ -388,7 +396,7 @@ Keep local fallback while you test sign-in.
 
 1. Under **Route handling**, choose who manages the public HTTPS routes:
 
-    - **Use Traefik Proxy Admin**: In Settings, DUMB creates or verifies the Authelia portal route. In the wizard, it checks that route first, then creates or verifies the DUMB frontend route. Both hostnames must match the same selected TPA domain, with no ambiguous matches.
+    - **Use Traefik Proxy Admin**: In **Settings**, only the Authelia portal hostname needs a unique TPA domain match. DUMB creates or verifies just the portal route. In the **wizard**, both the portal and DUMB frontend hostnames must match the same selected TPA domain unambiguously. The wizard creates or verifies the portal route first, then the frontend route.
     - **Manage routes manually**: Verify that the public Authelia and DUMB addresses already work. DUMB leaves routes untouched and still links the managed instance. This is not the **External Authelia** preset.
 
 2. Select **Review managed link**. Check the full issuer URL, sign-in mode, callback address and any route targets. To change the plan, select **Cancel review**.
@@ -404,7 +412,6 @@ If linking succeeded but the status refresh failed, do not submit the link
 again. Use **Retry checks** to refresh the status. Verify the routes and
 sign-in before deciding whether another change is needed.
 <!-- dev:end -->
-
 ## OIDC versus ForwardAuth
 
 OIDC changes how users sign in to DUMB or TPA. ForwardAuth is a Traefik
