@@ -133,6 +133,10 @@ Open `http://<host>:3005`, then complete [onboarding](../frontend/onboarding.md)
 <!-- dev:start -->
 ### Keep or replace the configured frontend source
 
+**First start:** If the DUMB `dev` image was built with **dmbdb dev**, a fresh configuration pins the exact dashboard commit verified in that image. It does not follow later branch changes. A fresh native Proxmox installation uses the controller's pinned commit instead. [Docker Image CI](../services/dumb/dumb-frontend.md#build-a-development-image-with-a-chosen-frontend) still defaults to **Latest release**.
+
+**Existing installation:** Pulling `:dev` alone does not replace a saved selection or override your environment settings. If the dashboard differs from the image, [check the selected and installed sources](../services/dumb/dumb-frontend.md#frontend-pin) before changing either. Updating the dashboard does not enable live monitoring of external Radarr or Sonarr instances. [View activity](../features/external-connections.md#view-queue-and-library-activity) runs a one-time check.
+
 Leave `DUMB_FRONTEND_SYNC_SOURCE` unset for normal upgrades if you want to keep your selected frontend repository, branch, release or commit. Set it to `1` only if you want the image to control the frontend source. For an enabled frontend using the image-managed runtime and valid image metadata, synchronization saves the bundled repository and commit to your configuration. Removing the setting later stops future synchronization; it does not restore the previous values. Record your selections before opting in.
 <!-- dev:end -->
 
