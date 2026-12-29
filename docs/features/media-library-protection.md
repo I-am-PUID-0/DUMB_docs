@@ -22,9 +22,9 @@ New policies created by arrangement setup stay disabled until you review their m
 Use the [database conversion panel](infinidysk-v2-migration.md#library-protection-deferred-the-switch)
 rather than the ordinary service controls. A safe switch to PostgreSQL defers
 when a protected server is busy, DUMB cannot check its activity, or a required
-stop fails. On supporting builds, the panel can offer a separate confirmation
-to interrupt the listed servers. **Keep server running** is not a conversion
-option.
+stop fails. Only a backend and dashboard that both support interruption
+review can offer a separate confirmation to stop the listed servers.
+**Keep server running** is not a conversion option.
 <!-- dev:end -->
 
 ## Planned stop, restart, or update

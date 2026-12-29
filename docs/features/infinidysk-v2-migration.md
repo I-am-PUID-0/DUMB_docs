@@ -1012,23 +1012,31 @@ Keep the current job. Do not reboot, cancel the copy, drop the destination or
 try to stop services individually. DUMB can block normal service controls
 while the conversion is active.
 
-On supporting builds, review each affected server in the conversion panel:
+The interruption review requires **both** the backend changes in
+[DUMB #613](https://github.com/I-am-PUID-0/DUMB/pull/613) and the dashboard
+changes in [dmbdb #351](https://github.com/I-am-PUID-0/dmbdb/pull/351), or
+equivalent revisions. Check the installed builds, not just the image tag.
+An older backend or dashboard cannot offer this choice. Wait for idle servers,
+check their API access and retry the normal switch in DUMB. Do not bypass
+protection in InfiniDysk.
+
+With both changes, review each affected server in the conversion panel:
 
 - **Busy:** let playback, recordings or scans finish. Retry **Switch to
   PostgreSQL** for a fresh activity check.
-- **Unknown:** no visible streams does not prove the server is idle. Check
+- **Activity unknown:** no visible streams does not prove the server is idle. Check
   connectivity and the server's **Tools → Library Protection** setup. Silo
   needs a native application API key, not a compatibility key. See
   [media-server setup](media-library-protection.md#media-server-setup).
-- **Stop failed:** review the DUMB logs for the named server and resolve the
+- **Could not stop:** review the DUMB logs for the named server and resolve the
   failed stop before retrying. Do not force the switch.
 
-If you can interrupt **all listed servers** and the panel offers that choice,
-review the list, explicitly authorize stopping them and select **Stop servers
-and switch to PostgreSQL**. This can interrupt playback, scans and recordings.
-The normal switch remains the safe choice. If the review expires, retry the
-normal switch to check activity again. Older builds may show only the conflict;
-do not bypass protection in another UI.
+If a busy or unknown server blocks the switch, the panel may offer a separate
+checkbox. Select it **only if you can interrupt all listed servers**. The button
+then changes to **Stop servers and switch to PostgreSQL**. This can interrupt
+playback, scans and recordings. The normal switch remains the safe choice.
+If the review expires or the list changes, retry the normal switch to check
+activity again.
 
 ### Prepare a PostgreSQL destination
 
@@ -1187,13 +1195,32 @@ file remains blocked for investigation.
 
 #### InfiniDysk already shows PostgreSQL
 
-If someone switched in InfiniDysk after DUMB reached `syncing`, keep DUMB
-running and select **Refresh status**. Do not start another copy or switch
-again. On supporting builds, DUMB can verify that the original job reached
-its intended PostgreSQL destination, both on a status check and during
-startup. This can also resolve a previous **Native transfer disappeared**
-warning. DUMB checks the retained job, saved provider, physical destination,
-switch-time SQLite copy, service health and delivery mount.
+If InfiniDysk reports PostgreSQL but DUMB still shows synchronization or
+recovery, keep DUMB running. Do not reboot to try recovery, start another copy,
+cancel the job or switch again. Preserve PostgreSQL, both SQLite recovery
+copies, the DUMB job record, InfiniDysk's provider settings and independent
+backups.
+
+This recovery applies only if **DUMB started the original transfer and
+confirmed it reached `syncing`** before someone completed the switch in
+InfiniDysk. It cannot adopt a migration started outside DUMB. A previous
+**Native transfer disappeared** warning is not proof of success.
+
+- **Older or unknown backend:** refreshing cannot add recovery support. Do
+  not restart the old controller. Before a planned update or container
+  recreation, verify that the replacement includes
+  [DUMB #613](https://github.com/I-am-PUID-0/DUMB/pull/613) or equivalent
+  recovery changes. Verify independent backups and preserve the original
+  configuration, data and database mounts. If you cannot confirm the build
+  or the original transfer, seek help before changing the installation.
+- **Backend with those changes:** select **Refresh status**. DUMB can check
+  the retained transfer without repeating the switch. During startup after
+  an update, it also verifies the saved provider, exact PostgreSQL destination,
+  switch-time SQLite copy, service health and delivery mount before resuming
+  normal services. A database name or a working library alone is not enough.
+
+The [updated dashboard](https://github.com/I-am-PUID-0/dmbdb/pull/351) shows
+the result:
 
 - **PostgreSQL switch verified:** DUMB has recognized the completed switch.
   Keep the SQLite copy and verify an independent PostgreSQL backup. If DUMB
@@ -1203,9 +1230,9 @@ switch-time SQLite copy, service health and delivery mount.
   made outside DUMB.
 - **PostgreSQL needs verification:** preserve both databases, the conversion
   records and independent backups. If refreshing does not resolve the warning,
-  request help with the redacted status and relevant errors. Do not share
-  connection URLs, credentials or private recovery files. Do not cancel,
-  roll back or edit provider files to clear the warning.
+  request help with the redacted status and relevant errors before restarting.
+  Do not share connection URLs, credentials or private recovery files.
+  Do not cancel, roll back or edit provider files to clear the warning.
 
 #### After a switch through DUMB
 

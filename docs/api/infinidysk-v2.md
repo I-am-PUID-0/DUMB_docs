@@ -1100,8 +1100,13 @@ Only strict `status.actions[action] == true` admits an action; the backend
 rechecks native state, source/target identities and recovery evidence.
 
 A safe `POST /process/infinidysk-v2/postgres/cutover` can still return `409`
-when library protection defers the switch. On supporting backends, refresh
-`GET /process/infinidysk-v2/postgres/status` and check the optional
+when library protection defers the switch. The following review and recovery
+fields require [DUMB #613](https://github.com/I-am-PUID-0/DUMB/pull/613)
+or an equivalent backend revision. The dashboard interruption controls also
+require [dmbdb #351](https://github.com/I-am-PUID-0/dmbdb/pull/351) or equivalent.
+A `409` alone never authorizes an override.
+
+Refresh `GET /process/infinidysk-v2/postgres/status` and check the optional
 `protection` object. Protocol `1` identifies the current `job_id`, `blocked: true`,
 `allow_stop_now`, a nullable `review_id` and `media_servers`. Each entry has
 a `key` (`plex`, `jellyfin`, `emby` or `silo`) and a `state` (`idle`, `busy`,
@@ -1116,9 +1121,10 @@ minutes. If the server list or activity changes, repeat the safe check and
 obtain fresh consent. Never persist consent, automatically replay an override
 or send `keep_running`. A failed stop blocks cutover.
 
-If the native transfer has already switched outside DUMB, a supporting
-backend can reconcile a previously confirmed DUMB `syncing` job during
-startup or a status check without issuing another cutover. This requires a
+If a switch completed outside DUMB, the updated backend can reconcile only a
+transfer DUMB started and previously confirmed at `syncing`. It does not
+adopt unrelated native migrations. Verification runs during startup or a
+status check without issuing another cutover. This requires a
 matching settled provider and physical target, retained switch-time SQLite
 copy, healthy application and ready delivery mount. Verified completion
 reports `job.status: "completed"`, `job.external_cutover: true` and
