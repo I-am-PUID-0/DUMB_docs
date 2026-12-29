@@ -28,13 +28,21 @@ Use the dashboard to change DUMB settings and the settings of individual applica
 <!-- dev:start -->
 ## Verify access to managed settings
 
-The file permissions and authentication storage behavior below apply to controllers that include the [managed settings protections in DUMB #567](https://github.com/I-am-PUID-0/DUMB/issues/567). On older controllers, verify access directly rather than assuming these protections are present.
+The [managed settings protections in DUMB #567](https://github.com/I-am-PUID-0/DUMB/issues/567) limit permissions when DUMB saves supported files. On older controllers, verify access directly rather than assuming these protections are present.
 
 When DUMB saves supported settings, it restricts file access independently of [Security monitoring](security.md#what-file-checks-cover). Security reports what it can observe; it does not change permissions. DUMB does not continuously enforce permissions on files written by applications, host tools or other users.
 
 1. After a save, reopen the setting in the dashboard. Check the application's status and logs after it reloads the settings.
 2. If access fails, check the exact file and its parent directories as the account that needs them. A successful read as root does not prove the service can read the file. Compare the owner and group with the configured service account and check the host's access control lists (ACLs).
 3. Verify the mount and its write policy before changing anything. Correct only the affected file or grant on the host. Do not recursively change ownership or make the configuration tree public. If a file or link is unexpected, keep a private recovery copy and verify its target before retrying.
+
+### Keep controller settings separate
+
+On builds with controller storage isolation, the controller owns the top of `/config`. The configured service group can traverse it to reach application subdirectories. DUMB removes group and other write permissions from this top-level directory. Keep a distinct, non-root service account and preserve each application's access to its own subdirectories.
+
+At startup, DUMB checks `dumb_config.json`, its `.bak` copy, the optional `.env` and the default `users.json` in that directory. These files belong to the controller and allow at most owner read/write access. If ownership cannot be reconciled, check the exact mount and its host permissions. An individually mounted file may need its owner corrected on the host. Do not recursively change the configuration tree.
+
+If you set `DUMB_AUTH_CONFIG_PATH`, use a distinct absolute file path in a dedicated controller-owned directory. The controller must own the file too. Keep it private and avoid symlinks, shared application folders and ancestors writable by other accounts. Before switching paths, back up and preserve the existing authentication database. Verify sign-in after restarting DUMB.
 
 !!! warning "Mount the directory for editable authentication settings"
 
@@ -45,7 +53,7 @@ When DUMB saves supported settings, it restricts file access independently of [S
 
 New files created by these writers use `0600` (owner read/write). For an existing ordinary file, DUMB keeps at most the existing owner and group read/write bits. For example, `0644` becomes `0640`, while `0600` and `0400` stay as restrictive. The authentication database, controller migration backup and private AltMount credential writes allow at most `0600`.
 
-This applies to controller settings, generated Traefik configuration, supported Arr setup and database edits, Bazarr port synchronization, AltMount database changes, SABnzbd listener settings, existing Seerr settings during managed setup and supported **Service Config** saves. It does not apply to every file in an application's directory, `.env`, downloads or untouched legacy files. An application can replace its own files later.
+These general write limits apply to controller settings, generated Traefik configuration, supported Arr setup and database edits, Bazarr port synchronization, AltMount database changes, SABnzbd listener settings, existing Seerr settings during managed setup and supported **Service Config** saves. They do not apply to every file in an application's directory, downloads or untouched legacy files. The separate startup checks above cover the controller's optional `.env` on supported builds. An application can replace its own files later.
 
 Inspect metadata without printing settings. For example, inside DUMB:
 

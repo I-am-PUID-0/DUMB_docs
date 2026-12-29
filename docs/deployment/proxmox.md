@@ -245,6 +245,8 @@ systemd units are kept inactive because DUMB, not the distribution unit, supervi
 those processes inside this dedicated LXC.
 
 <!-- dev:start -->
+On controllers with [storage isolation](../features/configuration.md#keep-controller-settings-separate), check ownership inside the LXC after installation or update. The controller owns the top of `/config`; application accounts still need access to their own subdirectories.
+
 For a settings access error, [check the file inside the guest](../features/configuration.md#verify-access-to-managed-settings) as the account that uses it. For a host bind mount, also check the unprivileged guest's user and group mappings and the host ACLs. Do not change the whole data tree to fix one file.
 <!-- dev:end -->
 
