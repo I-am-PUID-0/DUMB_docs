@@ -449,6 +449,17 @@ of the current installation and keep external writers stopped throughout the
 operation, including any other DUMB container using the same mounted state.
 Restore only archives whose origin you trust.
 
+!!! note "Complete restores on Docker"
+
+    A verified archive is not proof that you can restore it. Rehearse with the **exact DUMB controller build** that created it, using isolated storage at the original container paths.
+
+    On builds with managed link and overlay checks:
+
+    - DUMB leaves standard top-level links such as `/sonarr` in place. The archived and installed links must both point to the directory DUMB expects. That directory must exist and be included separately in the archive. Do not edit links to get past a failed preview.
+    - Docker's writable overlay cannot reliably rename directories from the image's lower layers. DUMB keeps `/cli_debrid` and `/zilean` in place on that overlay only when all archived content and metadata match. A mismatch found during preview or staging blocks the restore before services stop.
+
+    These checks do not change the backup profiles or archive format.
+
 1. Provision the required container image and original container-visible mounts.
    For a fresh installation, open the backup/restore entry before rerunning
    onboarding or enabling application services.
