@@ -70,11 +70,13 @@ More frequent scans reduce the time between observations but can still miss brie
 
 ### Read a grouped connection
 
-A **Grouped** row combines routine, unflagged TCP sessions that have ended. A record becomes eligible for grouping in five-minute windows only if it is still retained at least 15 minutes after its last observation. Storage pressure can remove it sooner. DUMB groups records only for the same managed process instance, peer and server port. Restarting a process creates a new identity even if Linux reuses its process ID.
+A **Grouped** row combines routine, unflagged socket records that have ended. A record becomes eligible for grouping in five-minute windows only if it is still retained at least 15 minutes after its last observation. Storage pressure can remove it sooner. DUMB groups records only for the same managed process instance, peer and server port. Restarting a process creates a new identity even if Linux reuses its process ID.
 
-For example, if DUMB observed each of three connections twice, the grouped row shows **3 sessions** and **6 samples**. The group keeps the first and last observations, but not each temporary client port. These are observed connections, not a complete traffic log.
+For example, if DUMB observed each of three TCP connections twice, the grouped row shows **3 sessions** and **6 samples**. The group keeps the first and last observations, but not each temporary client port. These are observed connections, not a complete traffic log.
 
-Only outbound connections and local inbound traffic (loopback or a matching pair inside this installation or dedicated guest) qualify. External inbound connections, flagged activity, findings and audits are not folded into these groups. Live sockets stay separate. Older records without the required evidence may stay separate too.
+For TCP, only outbound connections and local inbound traffic (loopback or a matching pair inside this installation or dedicated guest) qualify. External inbound connections, flagged activity, findings and audits are not folded into these groups. Live sockets stay separate. Older records without the required evidence may stay separate too.
+
+On supported Docker installations, **UDP local resolver** groups cover sockets to the configured local DNS resolver. Expand the row to compare **sockets** with **Samples** on dashboards that distinguish them. Neither count tells you how many DNS queries were sent. DUMB does not inspect packets or record the names requested. Direction remains unknown. Other UDP traffic stays separate.
 
 ### Check why a connection is expected
 
@@ -89,6 +91,14 @@ Expand a row in **Network**. Compare **Context** (when shown), the owning proces
 A burst means the number of observed connections grew quickly. Compare the peers with your provider settings and connection limits in [InfiniDysk 2](../services/core/infinidysk.md#generation-2-configuration). Security checks local provider settings and connection pool data only for a possible burst. It does not look up hostnames or contact providers.
 
 If every destination matches a configured numeric IP address and port and the connections fit the configured capacity, look for an explanation in **Activity** instead of a generic burst finding. If a provider uses a hostname, a matching port and connection count cannot confirm its address. The finding remains; use the capacity information, when available, to investigate. Mixed destinations, excess connections or missing evidence also keep the finding eligible for alerts.
+
+### Investigate a SABnzbd connection burst
+
+A download can open many connections at once. On controllers that recognize the [managed SABnzbd downloader](../services/optional/sabnzbd.md#manual-first-time-setup), expand the event in **Activity** or **Findings**. Compare **Context** with the enabled servers, ports and connection limits in SABnzbd.
+
+A complete sample can explain the burst when all observed public connections belong to the same verified downloader, match configured numeric TLS server addresses and ports, and fit each server's limit. Security compares local settings, not live provider counters. It does not verify the TLS handshake.
+
+A matching count alone is not enough. Provider hostnames, untrusted settings or incomplete evidence leave the burst eligible for a finding. Keep the hostname your provider recommends rather than switching to an address just to clear a warning.
 
 ## Investigate a DUMB sign-in
 
@@ -149,6 +159,16 @@ For service configuration, search **Audit** for `read_service_config` to find re
 
 Open **Overview → Review baseline** to see learned process identities and public peers. Learning requires activity history. Learned patterns describe previous observations; they do not grant trust. For example, a new content delivery address after an update can be normal. Verify the update and its source before dismissing an unexpected executable change.
 
+### Check who can access settings
+
+In **Security → Posture**, look for separate checks for the settings file and its parent directory. On controllers with effective access checks:
+
+1. Compare the **Managed service identity** and **Non-service test identity** results for controller settings, authentication and environment files. **Expanded integrity targets** also checks selected application settings with the non-service identity.
+2. Check both results for each identity. File access concerns reading or writing; parent access concerns possible replacement. Restrictive file permissions do not guarantee that the directory is protected.
+3. Review [ownership, permissions and access control lists](configuration.md#verify-access-to-managed-settings) on the host. Preserve access needed by the responsible app. For a separately mounted file, check the source directory on the host. Recheck **Posture** after the next scheduled scan.
+
+These checks do not read the file contents or attempt writes. A warning describes possible access, not an action taken. A pass applies only to the identity and check shown. A mode-bit check alone cannot establish effective access. Missing or **Unknown** results do not establish that access is denied.
+
 ### What file checks cover
 
 1. Open **Security → Overview → Integrity targets** and select **Inspect targets**, or go directly to **Integrity**. If file checks are off, choose **Standard** or **Enhanced** in **Security → Settings**, review the retention limits and select **Save settings**.
@@ -171,6 +191,10 @@ Open **Overview → Review baseline** to see learned process identities and publ
 With open-file sampling enabled, **Integrity** can show a process holding a monitored file open. DUMB uses the same verified target identity as the integrity check, so a service path and its managed data mapping can refer to one file. An open file alone does not prove a read or identify who changed it.
 
 In Docker, DUMB needs matching process evidence to identify its packaged probe as **DUMB health check**. A Python process name, user ID or timing alone is not enough. Only the verified probe's expected read-only file descriptor for controller settings is exempt from the cross-service warning. This does not exempt authentication files, other services' settings or network activity. Ambiguous processes remain subject to normal checks.
+
+On controllers with maintenance attribution, expand a row in **Processes** and check **Context**. A verified health check can originate from Docker or the controller. **DUMB storage diagnostic** identifies a running storage check matched to the controller's own worker. That label does not exempt file or network activity from review.
+
+If the parent is not visible or the controller cannot verify the launch, a process can remain **Unrecognized**. Compare its timing with your maintenance records, but do not treat a matching time or executable name as proof.
 
 ## Understand network scope
 
