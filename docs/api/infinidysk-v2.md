@@ -1099,6 +1099,32 @@ do not reuse an expired initial preview token after a long synchronization.
 Only strict `status.actions[action] == true` admits an action; the backend
 rechecks native state, source/target identities and recovery evidence.
 
+A safe `POST /process/infinidysk-v2/postgres/cutover` can still return `409`
+when library protection defers the switch. On supporting backends, refresh
+`GET /process/infinidysk-v2/postgres/status` and check the optional
+`protection` object. Protocol `1` identifies the current `job_id`, `blocked: true`,
+`allow_stop_now`, a nullable `review_id` and `media_servers`. Each entry has
+a `key` (`plex`, `jellyfin`, `emby` or `silo`) and a `state` (`idle`, `busy`,
+`unknown` or `stop_failed`). Unknown activity is not idle.
+
+Omit override fields for the normal safe attempt. Only for the same confirmed
+`syncing` job, with `allow_stop_now: true` and fresh explicit consent to
+interrupt every listed server, send `protection_override: "stop_now"` and
+`protection_review_id` matching the current review in addition to the usual
+cutover fields. A review is single-use and held in memory for at most five
+minutes. If the server list or activity changes, repeat the safe check and
+obtain fresh consent. Never persist consent, automatically replay an override
+or send `keep_running`. A failed stop blocks cutover.
+
+If the native transfer has already switched outside DUMB, a supporting
+backend can reconcile a previously confirmed DUMB `syncing` job during
+startup or a status check without issuing another cutover. This requires a
+matching settled provider and physical target, retained switch-time SQLite
+copy, healthy application and ready delivery mount. Verified completion
+reports `job.status: "completed"`, `job.external_cutover: true` and
+`job.can_rollback: false`. An unverified PostgreSQL selection does not
+authorize cancellation or rollback.
+
 Cancel can truncate the dedicated destination's migration tables. Rollback
 does not merge later PostgreSQL writes into SQLite. Environment-managed
 `INFINIDYSK_DATABASE_URL` configurations disable native provider moves, and

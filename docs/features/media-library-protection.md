@@ -16,6 +16,15 @@ The feature covers DUMB-managed storage dependencies such as rclone, InfiniDysk,
 
 <!-- dev:start -->
 New policies created by arrangement setup stay disabled until you review their mount scope and enable them deliberately. Existing policies retain their settings.
+
+## InfiniDysk 2 database conversion
+
+Use the [database conversion panel](infinidysk-v2-migration.md#library-protection-deferred-the-switch)
+rather than the ordinary service controls. A safe switch to PostgreSQL defers
+when a protected server is busy, DUMB cannot check its activity, or a required
+stop fails. On supporting builds, the panel can offer a separate confirmation
+to interrupt the listed servers. **Keep server running** is not a conversion
+option.
 <!-- dev:end -->
 
 ## Planned stop, restart, or update
@@ -47,7 +56,7 @@ Before DUMB changes a storage dependency it:
 
 Scheduled updates use this safe policy automatically. If playback is active or activity cannot be determined, the update is deferred.
 
-For a manual operation, dmbdb always shows the choice before DUMB pauses or stops a downstream media server:
+For a manual storage stop, restart or update, the dashboard offers these choices when downstream protection applies:
 
 | Choice | Behavior |
 |---|---|
@@ -135,7 +144,7 @@ DUMB inspects native playback and scan activity, preserves active playback durin
 
 ## Recovery and troubleshooting
 
-- **Operation keeps deferring:** activity is busy or unknown. End the stream, configure the Jellyfin/Emby key, or use an explicit manual override.
+- **Operation keeps deferring:** check each server's activity and API access. Wait for active work to finish or resolve the reported setup or stop error. Use an override only if the operation offers it and you accept the impact.
 - **Unused storage services:** disabled services do not open new protection incidents. DUMB automatically retires completed-operation recovery records for disabled or removed targets only when no scan snapshot, server stop, guard error, or interrupted operation is recorded. Records with possible side effects remain available for recovery.
 - **Protection was disabled:** this prevents new guards and later idle-stop actions; it does not discard existing scan snapshots or restart servers while storage is unavailable.
 - **Protection remains active:** verify the storage process, application health probe, mount state, and directory access. Recovery begins only after all checks remain healthy for the stabilization period.
