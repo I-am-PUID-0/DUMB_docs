@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.56](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.55...1.27.56) (2026-12-29)
+
+
+### 📖 Documentation
+
+* **security:** explain access checks, history and provider context ([#466](https://github.com/I-am-PUID-0/DUMB_docs/issues/466)) ([b713365](https://github.com/I-am-PUID-0/DUMB_docs/commit/b7133655b6bb9644de7b1ebb785f3e85c9d2e6b7))
+
 ## [1.27.55](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.54...1.27.55) (2026-12-28)
 
 
