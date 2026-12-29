@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.59](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.58...1.27.59) (2026-12-29)
+
+
+### 📖 Documentation
+
+* **config:** explain controller storage ownership and recovery ([#467](https://github.com/I-am-PUID-0/DUMB_docs/issues/467)) ([8bf973d](https://github.com/I-am-PUID-0/DUMB_docs/commit/8bf973d2f100d07933310285aa26326d53011a59))
+
 ## [1.27.58](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.57...1.27.58) (2026-12-29)
 
 
