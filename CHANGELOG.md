@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.62](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.61...1.27.62) (2026-12-29)
+
+
+### 📖 Documentation
+
+* **security:** explain new evidence and bind mount recovery ([#480](https://github.com/I-am-PUID-0/DUMB_docs/issues/480)) ([503169d](https://github.com/I-am-PUID-0/DUMB_docs/commit/503169d776e7af5e4fc1b115af20f8f643229e7e))
+
 ## [1.27.61](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.60...1.27.61) (2026-12-29)
 
 
