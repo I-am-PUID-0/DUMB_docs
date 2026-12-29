@@ -57,6 +57,8 @@ A process with `ownership: "healthcheck"` and `service: "DUMB health check"` is 
 
 A supervised storage worker can report `ownership: "diagnostic"` and `service: "DUMB storage diagnostic"` while its active launch, process generation, identity and interpreter match. This does not exempt its file or network activity. For `ownership: "unrecognized"`, optional `context` can explain missing parent or launch evidence. Do not parse this text as a status code.
 
+For unrecognized processes and their sockets, optional `launch_origin` describes observed ancestry: `controller_child`, `controller_descendant`, `external_candidate` (a possible launch across the Docker PID boundary) or `unknown`. It does not identify an actor or change ownership, severity or authorization.
+
 ### Compare controller files with the installed package
 
 On supporting controllers, the integrity rows for `main.py`, `utils/processes.py` and `api/api_service.py`, and associated findings, can include:
@@ -82,15 +84,28 @@ The optional `health.storage` object describes one local security database:
 
 | Field | Meaning |
 | --- | --- |
-| `used_bytes`, `budget_bytes` | Current database usage and configured budget, in bytes. |
+| `used_bytes`, `budget_bytes` | Active SQLite pages and configured budget, in bytes. File length can differ. |
 | `history_days` | Requested activity retention, not guaranteed coverage. |
 | `oldest_activity` | Oldest retained activity `last_seen` in Unix seconds, or `null` if there is none. |
 | `growth_bytes_per_day` | Net growth of the whole database expressed as bytes per day, not a per-service write rate. `null` outside `estimating`. |
 | `measured_seconds` | Duration of the growth measurement, not the age of retained activity. |
 | `estimated_days` | Estimated effective activity retention, capped at `history_days`. `null` outside `estimating`. |
+| `seconds_to_budget` | Estimated time to consume the remaining budget at the measured growth rate. An integer in seconds, or `null` outside `estimating`. |
+| `last_pressure` | Latest budget-driven cleanup: `at` (Unix seconds), `before_bytes`, `after_bytes` and `evicted` (records removed in that pass). Otherwise `null`. Ordinary age expiry does not create this report. |
 | `state` | `off` when history is disabled, `limited` after recent age or size pruning or at budget, `measuring` for insufficient or stale samples, `stable` for insufficient positive growth, or `estimating` when a projection is available. |
 
-Samples are five minutes apart over a maximum 24-hour window. A projection needs at least an hour of usable measurements. Do not extrapolate through a gap, clock rollback, policy change or purge.
+Samples are five minutes apart over a maximum 24-hour window. A projection needs at least an hour of usable measurements. Do not extrapolate through a gap, clock rollback, policy change or purge. Saving a policy or purging history clears the pressure report. Older controllers can omit both projections and pressure data.
+
+## Read socket health
+
+The optional `operational` object in `GET /security/overview` is independent of finding counts. Treat a missing field, `state: "unavailable"` or `state: "warming_up"` as insufficient evidence. For `state: "monitoring"`, `total` counts active signals and `items` contains up to 20, highest count first. Each item includes `service`, `kind`, `summary`, `count` and `seconds`.
+
+| `kind` | Interpretation for one process instance |
+| --- | --- |
+| `close_wait` | `count` sockets observed in `CLOSE_WAIT` for at least 600 seconds. `seconds` is the longest observed wait. |
+| `connection_churn` | At least 50 TCP socket additions and 50 removals within 60 seconds, with additions across at least three intervals. `count` is the smaller total; `seconds` is the sampled window. |
+
+Only complete scheduled samples contribute. With activity history enabled, a new signal can produce an informational network record with `rule: "socket-health"`. Read `socket_count` for the signal magnitude; history reserves `count` for observations. This is not a security finding or a stream of updates. [Check socket health](../features/security.md#check-socket-health).
 
 ## Search history
 
@@ -110,7 +125,9 @@ Use `total` and `items` to page through results. `limit` accepts 1–200 (defaul
 
 A TCP history row with `status: "grouped"` combines eligible ended socket records in a five-minute window. Only records still retained at least 15 minutes after `last_seen` qualify. This is not a minimum retention guarantee; storage pressure can evict data earlier. `count` is the number of samples and `occurrences` is the number of combined socket records shown as sessions. Neither is a packet count.
 
-Groups preserve the managed process generation (PID and start ticks), peer, server port and first and last observation times. Do not expect the transient client port or individual socket inode. Only unflagged outbound or local inbound TCP traffic qualifies. Local inbound means loopback or a matching pair inside the installation or opted-in guest. Do not assume older records will be grouped. [See the operator example](../features/security.md#read-a-grouped-connection).
+Groups preserve the managed process generation (PID and start ticks), peer, server port and observation times. Do not expect the temporary client port or individual socket inode. Only unflagged outbound or local inbound TCP traffic normally qualifies. Local inbound means loopback or a matching pair inside the installation or opted-in guest.
+
+A verified Docker loopback pair can also carry `local_peer` with the peer's `service`, `pid`, `start_ticks` and `user`. This requires both managed endpoints and a unique matching service listener in the same sample. Groups keep both process generations and the peer's `port`; `occurrences` counts sockets. Both `direction` and `confidence` stay `unknown`. Do not infer a pair from old unmarked records. [See the operator example](../features/security.md#read-a-grouped-connection).
 
 ### Interpret grouped resolver sockets
 
@@ -133,6 +150,8 @@ For `current` or `historical` findings, optional `observation_at` is the Unix ti
 
 Older protocol 1 controllers can omit these fields. Treat missing or unrecognized values as unknown, not as historical or resolved. Keep `status` for the existing review filter and actions. Read the finding again for a fresh assessment; do not infer current activity from `last_seen` alone.
 
+The dashboard can group repeats on the visible preview or search page. The API still returns individual findings. Use each finding's own `id` for review actions, never a group label or count.
+
 ### Interpret later process attribution
 
 A retained `unknown-process`, `unexpected-listener` or `unknown-public-peer` finding can gain `registration_service`, `registration_ownership` (`managed`, `child` or `helper`) and `registration_at` (Unix seconds of the later match). The original `service`, severity, timestamps, count and review status remain intact. Search the later name with `q`; the service filter still uses the original label.
@@ -143,12 +162,12 @@ This is a bounded comparison of scheduled samples during service startup. It req
 
 An observation can include a `context` string explaining the classification. A network row with `infinidysk_native: true` identifies the verified InfiniDysk 2 owner; it does **not** establish that every peer or listener is expected.
 
-- A local FFprobe listener requires matching child connection evidence. Silo compatibility ports and Traefik's separate API port are evaluated against the owning service's configuration. An expected port does not remove an administrative exposure warning.
-- Only a fully matched set of numeric provider endpoints within configured capacity can explain a candidate [connection burst](../features/security.md#investigate-an-infinidysk-connection-burst) instead of a generic finding. Hostnames can provide capacity context, not proof of a matching peer. Missing or incomplete evidence is not an exemption.
+- A verified InfiniDysk loopback listener can report `ffprobe_match: "same_sample"` when a direct FFprobe child connected to it. An `unexpected-listener` finding can instead gain `previous_sample` or `next_sample` with `ffprobe_at` (Unix seconds). This requires the same listener socket and process generation in adjacent complete scheduled samples no more than 12 seconds apart. The original warning and review status remain intact.
+- Silo compatibility ports and Traefik's separate API port are checked against the owning service's configuration. An expected port does not remove an administrative exposure warning.
 
-On supporting controllers, `sabnzbd_native: true` identifies a verified managed SABnzbd process, not a verified provider. A complete sample must match the same managed listener and established outbound connections against trusted local settings. Each numeric destination must fit its enabled TLS server's connection limit. No hostname lookup, live provider counter or TLS handshake check is performed.
+A fully matched **numeric** provider pool can produce an informational `provider-pool` event in network history instead of a generic finding. [InfiniDysk 2](../features/security.md#investigate-an-infinidysk-connection-burst) compares live counts and capacity. [SABnzbd](../features/security.md#investigate-a-sabnzbd-connection-burst) compares trusted settings and configured TLS server limits, not live counters. Like `infinidysk_native`, `sabnzbd_native: true` identifies the managed owner, not the provider.
 
-A matched burst can appear as an informational `provider-pool` event in network history when activity recording is enabled. Otherwise `connection-burst` remains subject to the configured finding policy. A capacity hint in `context` is not a match. See [SABnzbd burst checks](../features/security.md#investigate-a-sabnzbd-connection-burst).
+With `provider_dns` enabled, only eligible scheduled bursts can trigger bounded forward lookups of configured provider names through the system resolver. No reverse lookups of observed peers or lookups during `scan_network`. Even a DNS match adds only `context`: it neither verifies TLS nor changes a `connection-burst` into an exemption. The finding policy still applies.
 
 ## Read and change settings
 
@@ -166,6 +185,8 @@ Send three fields to `PUT /security/settings`: copy `installation_id` into `expe
 
 Do not reuse these initial values for an existing installation. Use an explicit `profile` for every update. For a preset, the profile alone is sufficient **inside** `settings`. For individual changes, copy the full current policy into `settings`, set its `profile` to `custom` and edit the intended keys. This is not a partial update.
 
+Check for a boolean `settings.provider_dns` before offering [provider hostname checks](../features/security.md#compare-provider-hostnames-with-dns). Omit the field on older controllers. On supporting controllers, omission defaults to false. To opt in, send `"provider_dns": true` alongside `"profile": "standard"` or `"profile": "enhanced"`, or in a Custom policy with `network_sec` greater than zero. True is invalid for Minimal or Disabled. Consent is tied to the saved revision; include the reviewed choice on each update.
+
 The response is the effective policy. Re-read the overview for the current installation ID and revision before another change. Changing profiles can shorten retention or switch off external event ingestion.
 
 | Custom fields | Accepted values |
@@ -178,7 +199,7 @@ The response is the effective policy. Re-read the overview for the current insta
 | `sensitivity` | `balanced`, `strict` or `high_only`. |
 | `notify`, `cooldown_min` | `off`, `medium`, `high` or `critical`; 1–1440 minutes. |
 | `history_days`, `audit_days`, `findings_days` | 1–365 days. Activity history also accepts 0. |
-| `max_mb` | 10–1024 MB. |
+| `max_mb` | 10–1024 MiB. |
 
 All collection intervals use whole seconds up to 604800. In Custom, `network_sec` controls scheduled listener and connection scans together. Minimal is a special case: listeners are checked with the process inventory without retaining connection history. Set `settings` to `{"profile":"disabled"}` to stop monitoring, not a Custom configuration with zero intervals.
 
