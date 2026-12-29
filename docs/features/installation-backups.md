@@ -456,9 +456,9 @@ Restore only archives whose origin you trust.
     On builds with managed link and overlay checks:
 
     - DUMB leaves standard top-level links such as `/sonarr` in place. The archived and installed links must both point to the directory DUMB expects. That directory must exist and be included separately in the archive. Do not edit links to get past a failed preview.
-    - Docker's writable overlay cannot reliably rename directories from the image's lower layers. DUMB keeps `/cli_debrid` and `/zilean` in place on that overlay only when all archived content and metadata match. A mismatch found during preview or staging blocks the restore before services stop.
+    - Docker's writable overlay can prevent DUMB from replacing the image directories `/cli_debrid` and `/zilean`. DUMB keeps them in place only if contents, link targets, ownership, permissions and modification times match the archive. When startup creates `/zilean/app/data` pointing exactly to `/data/zilean` and the archive includes that directory separately, only the modification times of the link and its parent `/zilean/app` may differ. Both times must stay unchanged after preview.
 
-    These checks do not change the backup profiles or archive format.
+    A mismatch during preview or staging blocks the restore before downtime. If DUMB detects a change after services stop, it may keep them stopped for recovery. Preserve the archive and recovery files, leave links in place and follow the job's recovery instructions. Backup profiles and archive formats are unchanged.
 
 1. Provision the required container image and original container-visible mounts.
    For a fresh installation, open the backup/restore entry before rerunning
