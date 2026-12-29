@@ -480,6 +480,8 @@ not automatically submit another request. This read-only phase does not stop
 applications. Restore staging is also verified before managed writers are stopped
 and live state is replaced.
 
+On builds with [controller storage isolation](configuration.md#keep-controller-settings-separate), DUMB checks controller settings in staging before replacing live data. An older archive or a custom authentication path may need an ownership review even after preview succeeds. Keep the original archive intact and verify the destination mounts and account mappings before retrying.
+
 Archives are checked before extraction into private local staging. Paths,
 checksums and file types are validated; archive links cannot direct extraction
 outside that staging tree. The restore retains rollback evidence for replaced
