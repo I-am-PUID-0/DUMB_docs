@@ -1196,8 +1196,11 @@ warning. DUMB checks the retained job, saved provider, physical destination,
 switch-time SQLite copy, service health and delivery mount.
 
 - **PostgreSQL switch verified:** DUMB has recognized the completed switch.
-  Check library access and playback and make a verified PostgreSQL backup.
-  DUMB does **not** offer rollback for a switch made outside DUMB.
+  Keep the SQLite copy and verify an independent PostgreSQL backup. If DUMB
+  started in recovery mode and normal services are still paused after this
+  verification, restart DUMB once to resume normal startup. Check library
+  access, imports and playback. DUMB does **not** offer rollback for a switch
+  made outside DUMB.
 - **PostgreSQL needs verification:** preserve both databases, the conversion
   records and independent backups. If refreshing does not resolve the warning,
   request help with the redacted status and relevant errors. Do not share
