@@ -7,7 +7,7 @@ icon: lucide/shield-check
 
 # Security monitoring
 
-Open **Workspace → Security** to see which apps are listening for connections, investigate unusual activity and review what changed while the dashboard was closed. DUMB records observations and raises findings. It does **not** block traffic, stop processes or change file permissions.
+Open **Workspace → Security** to see which apps are listening for connections, investigate unusual activity and review what changed while the dashboard was closed. Security monitoring records observations and raises findings. It does **not** block traffic, stop processes or change file permissions.
 
 ## Turn on monitoring
 
@@ -24,6 +24,16 @@ No host agent, Docker socket, new container privileges or external reputation se
     All accepted DUMB users, including local and OpenID Connect (OIDC) users, have management access. They can inspect activity and change monitoring settings. Restrict who can sign in. Disabling DUMB authentication suspends monitoring and blocks access to the detailed views; it does not delete saved data.
 
 <!-- docs:visual scenario=security type=image -->
+
+## Start with the overview
+
+On dashboards with the new **Overview**, start with **Monitoring coverage** and the last scan. A dash means a count was not reported. A zero does not tell you whether a check ran.
+
+- **Unresolved findings** counts all retained open and acknowledged findings by severity, including historical ones. Select a severity to search **Findings**, or choose **All findings** to search across severities.
+- **Recent findings** previews up to 50 of the latest unresolved records. It shows five at first, with **Current** evidence first and higher severity first within each evidence group. Filter by evidence or service and expand a finding. These filters do not change the overall counts.
+- **Activity snapshot** shows sampled sockets by scope and processes by ownership. Choose **Inspect network** or **Inspect processes** for the underlying observations.
+
+When a snapshot has several services, **By service** shows the busiest entries by observation count, not bandwidth or risk. Select a card or choose a service from the list, then use **Filter snapshot** to narrow the results. **Clear snapshot filters** restores the full sample. Use **View history** for earlier observations.
 
 ## Choose a profile
 
@@ -159,6 +169,12 @@ For service configuration, search **Audit** for `read_service_config` to find re
 
 Open **Overview → Review baseline** to see learned process identities and public peers. Learning requires activity history. Learned patterns describe previous observations; they do not grant trust. For example, a new content delivery address after an update can be normal. Verify the update and its source before dismissing an unexpected executable change.
 
+### Review a service starting up
+
+An app can open a connection before DUMB finishes registering its process. On supporting controllers, a finding can say **Later matched to** followed by the service name. Expand it to see when DUMB matched the process and whether it was the managed app, a child or a helper.
+
+The original service remains **Unrecognized** in that finding. Use **Search records** to find the later name, then check **Processes** and **Network** for the current owner and any separate warnings. The match does not establish that a connection was safe or change your review decision.
+
 ### Check who can access settings
 
 In **Security → Posture**, look for separate checks for the settings file and its parent directory. On controllers with effective access checks:
@@ -168,6 +184,8 @@ In **Security → Posture**, look for separate checks for the settings file and 
 3. Review [ownership, permissions and access control lists](configuration.md#verify-access-to-managed-settings) on the host. Preserve access needed by the responsible app. For a separately mounted file, check the source directory on the host. Recheck **Posture** after the next scheduled scan.
 
 These checks do not read the file contents or attempt writes. A warning describes possible access, not an action taken. A pass applies only to the identity and check shown. A mode-bit check alone cannot establish effective access. Missing or **Unknown** results do not establish that access is denied.
+
+A file that passes today can become readable by other accounts when the app replaces it. **Permissive default access** means a directory access control list (ACL) can grant that access to new files. Review the [directory and inherited permissions](configuration.md#check-the-settings-directory) and check again after the app saves its settings. **No default access list** is not a file permission check.
 
 ### What file checks cover
 
@@ -185,6 +203,16 @@ These checks do not read the file contents or attempt writes. A warning describe
 | Unavailable | DUMB could not safely check the target. Do not treat it as missing or unchanged. |
 
 **Expanded integrity targets** adds eligible application settings without walking the media library. DUMB checks direct files and recognizes a managed alias only when it matches the exact location declared for that service under the configured data root. It does not follow arbitrary symlinks. A changed mapping or an unsupported mount can limit coverage. [Check access to the affected file](configuration.md#verify-access-to-managed-settings) rather than widening permissions across the directory.
+
+### Review a controller change after an upgrade
+
+In **Integrity**, expand a changed controller file. On supporting builds, compare the saved fingerprint with the separate local package check:
+
+- **Changed · matches package**: the file differs from the saved baseline but matches the local Docker image manifest. Check that the upgrade was intentional and compare the installed image digest with a trusted release before acknowledging the finding.
+- **Package mismatch**: the observed content differs from the local package record. Investigate even if this is the first scan. Check for unexpected file changes and verify the installed image independently.
+- **Package check unavailable**: the comparison could not be made. This can happen with older images, native installations or a file mounted over packaged code. Verify the installation source separately.
+
+A local match does not authenticate the publisher. An upgrade does not replace the saved integrity baseline or automatically resolve a warning. Resetting the learned process and network baseline does not accept changed files.
 
 ### Interpret open files and health checks
 

@@ -57,6 +57,15 @@ A process with `ownership: "healthcheck"` and `service: "DUMB health check"` is 
 
 A supervised storage worker can report `ownership: "diagnostic"` and `service: "DUMB storage diagnostic"` while its active launch, process generation, identity and interpreter match. This does not exempt its file or network activity. For `ownership: "unrecognized"`, optional `context` can explain missing parent or launch evidence. Do not parse this text as a status code.
 
+### Compare controller files with the installed package
+
+On supporting controllers, the integrity rows for `main.py`, `utils/processes.py` and `api/api_service.py`, and associated findings, can include:
+
+- `package_state`: `matched` or `mismatch` compares the observed content with local Docker build evidence. `unavailable` means no reliable comparison, including native or unsupported layouts, missing hashes or a shadowed target.
+- `baseline_changed`: a boolean when both a saved baseline and a current fingerprint are available. Omission is not equivalent to `false`.
+
+A changed baseline can still produce a high-severity `executable-integrity` finding on a local package match. A `controller-package-mismatch` finding is independent of baseline history and can occur on the first observation. Neither check authenticates the publisher. Keep the original rule, review status and observation state separate.
+
 ### Read settings access checks
 
 On supporting controllers, `inventory.posture` reports separate file and parent checks. Read `service`, `summary` and `result` (`pass`, `finding` or `unknown`). A finding can include an `access-` rule, for example `access-sample-application-settings-parent`. The existing `permission-` rules describe world read/write mode bits only.
@@ -64,6 +73,8 @@ On supporting controllers, `inventory.posture` reports separate file and parent 
 - `service` in the rule identifies the configured service account; `sample` identifies one distinct test identity. Probes run without supplementary groups or effective capabilities.
 - `file` checks read and write access. `parent` checks potential replacement through the containing directory, accounting for sticky permissions. A separate file mount makes the parent check inconclusive.
 - `expanded: true` adds selected application settings for the test identity. These checks follow `posture_sec`, not the file integrity schedule. Unavailable probes or unverified targets are not passes. See [settings access checks](../features/security.md#check-who-can-access-settings).
+
+With expanded targets, a separate application settings check can report `inheritance`. A parent-directory check may also carry this field. `permissive` means a simple POSIX default ACL allows read or write for other accounts and can produce a medium-severity `permissive-settings-inheritance` finding. `restricted` means those bits are clear, `none` means no default ACL was detected and `unknown` means the check was inconclusive. Missing data is not a pass. These values describe inheritance, not current file access.
 
 ### Read the retention estimate
 
@@ -121,6 +132,12 @@ Findings in `GET /security/overview` and `POST /security/history` can include `o
 For `current` or `historical` findings, optional `observation_at` is the Unix timestamp in seconds of the sample used for that assessment. It is not the review time. It can be later than `last_seen` when the condition is no longer observed.
 
 Older protocol 1 controllers can omit these fields. Treat missing or unrecognized values as unknown, not as historical or resolved. Keep `status` for the existing review filter and actions. Read the finding again for a fresh assessment; do not infer current activity from `last_seen` alone.
+
+### Interpret later process attribution
+
+A retained `unknown-process`, `unexpected-listener` or `unknown-public-peer` finding can gain `registration_service`, `registration_ownership` (`managed`, `child` or `helper`) and `registration_at` (Unix seconds of the later match). The original `service`, severity, timestamps, count and review status remain intact. Search the later name with `q`; the service filter still uses the original label.
+
+This is a bounded comparison of scheduled samples during service startup. It requires matching process generation, executable path identity, account and ancestry, plus a live managed registration. A reused process ID, incomplete evidence or a similar name is not sufficient. A match does not verify the safety of earlier traffic or suppress separate warnings. Missing fields do not prove a process was unrelated.
 
 ### Interpret network context
 
