@@ -2,7 +2,7 @@
   "channels": {
     "dev": {
       "backend": {
-        "commit": "cae0c423c4602924faa6c52c4031a405bfd355bd",
+        "commit": "5a34248eafb24c26717b20423d6988b364f4b0fe",
         "ref": "dev",
         "repository": "https://github.com/I-am-PUID-0/DUMB",
         "tag": null,
@@ -17,10 +17,10 @@
         "tag": null,
         "version": "1.94.0"
       },
-      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/cae0c423c460-3702c20f7aa1-71194dc28e38/manifest.json",
+      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/5a34248eafb2-3702c20f7aa1-25fd1a700f53/manifest.json",
       "plan": {
         "backend": {
-          "commit": "cae0c423c4602924faa6c52c4031a405bfd355bd",
+          "commit": "5a34248eafb24c26717b20423d6988b364f4b0fe",
           "ref": "dev",
           "repository": "https://github.com/I-am-PUID-0/DUMB",
           "tag": null,
@@ -195,6 +195,8 @@
           "infinidysk_v2_reviewed_skips": true,
           "infinidysk_v2_runtime_updates": true,
           "infinidysk_v2_runtime_updates_protocol": 1,
+          "infinidysk_v2_setup_checks": true,
+          "infinidysk_v2_setup_checks_protocol": 1,
           "infinidysk_v2_stage_retry": true,
           "infinidysk_v2_stage_retry_protocol": 1,
           "install_cache_cleanup": true,
@@ -290,7 +292,7 @@
           "transactional_service_installs": true,
           "update_timing_metrics": true
         },
-        "capability_source_sha256": "7b08bff8d7362169446875f72d6ad39b28296541a3676f0b4591262b8e29f517",
+        "capability_source_sha256": "ec7ab4a0f2c3cdc047aa0cb26b15fd8f3a97bf7100c13ea372e1f63771f6b2c3",
         "catalog_sha256": "c61132760c56c789c8512c9c94d685096a000b4492829d188d6ae71713427eab",
         "channel": "dev",
         "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
@@ -557,7 +559,7 @@
             "version": "4.0.20.3014"
           }
         },
-        "plan_sha256": "aa8fce05ed3650fa190043086d54558524a9b37e394c88f3e3b0cc6f7f1dd078",
+        "plan_sha256": "6cca48b21eddec0afd5ee033b6077a46f5f61b417bc27f618ece9a994fb22b2a",
         "required_scenarios": [
           "dashboard",
           "dashboard-expanded",
@@ -686,8 +688,8 @@
           "installation_backup_zstd"
         ]
       },
-      "plan_sha256": "aa8fce05ed3650fa190043086d54558524a9b37e394c88f3e3b0cc6f7f1dd078",
-      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/cae0c423c460-3702c20f7aa1-71194dc28e38/manifest.json",
+      "plan_sha256": "6cca48b21eddec0afd5ee033b6077a46f5f61b417bc27f618ece9a994fb22b2a",
+      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/5a34248eafb2-3702c20f7aa1-25fd1a700f53/manifest.json",
       "tooling_sha256": "2130d23c0fb607740d4d38f67814568609e09ad085b01d6d35c75ce4359e294b"
     },
     "release": {
