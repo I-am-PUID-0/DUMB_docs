@@ -30,10 +30,25 @@ No host agent, Docker socket, new container privileges or external reputation se
 On dashboards with the new **Overview**, start with **Monitoring coverage** and the last scan. A dash means a count was not reported. A zero does not tell you whether a check ran.
 
 - **Unresolved findings** counts all retained open and acknowledged findings by severity, including historical ones. Select a severity to search **Findings**, or choose **All findings** to search across severities.
-- **Recent findings** previews up to 50 of the latest unresolved records. It shows five at first, with **Current** evidence first and higher severity first within each evidence group. Filter by evidence or service and expand a finding. These filters do not change the overall counts.
+- **Recent findings** previews up to 50 of the latest unresolved records. It shows five cards at first, with **Current** evidence first and higher severity first within each evidence group. Filter by evidence or service and expand a finding. These filters do not change the overall counts.
 - **Activity snapshot** shows sampled sockets by scope and processes by ownership. Choose **Inspect network** or **Inspect processes** for the underlying observations.
 
 When a snapshot has several services, **By service** shows the busiest entries by observation count, not bandwidth or risk. Select a card or choose a service from the list, then use **Filter snapshot** to narrow the results. **Clear snapshot filters** restores the full sample. Use **View history** for earlier observations.
+
+### Review repeated findings
+
+On **Overview** and in **Findings**, a card can group similar warnings on the current preview or results page. Expand it to compare individual records. **Show individually** and **Group repeats** change only the view. The totals still count findings, not groups. Review each record separately; an exception can still apply to the entire service and rule.
+
+### Check socket health
+
+On supporting versions, **Overview → Operational anomalies** highlights patterns worth troubleshooting, separate from security findings. Select **View sockets** to inspect the service in **Network**.
+
+- **CLOSE_WAIT:** the other side closed the connection, but the app has held the socket for at least ten minutes of sampling. Check whether the count keeps growing.
+- **Socket replacements:** rapid turnover can come from a busy download or repeated retries. Compare the timing with service logs before treating it as a problem.
+
+Turnover checks need three consecutive intervals between complete scheduled samples within one minute. A long **Custom** network interval or collector backoff can leave turnover unavailable even when DUMB can still report waiting sockets. A missing panel, a warm-up message or an unavailable check is not an all-clear.
+
+With activity history enabled, search **Activity** for the rule `socket-health`. Compare the process ID and start ticks to distinguish different runs of the same service. DUMB records up to 20 new signals per sample, not their full duration or resolution.
 
 ## Choose a profile
 
@@ -60,7 +75,7 @@ All three active presets include administrative auditing. Notifications and inco
 | Open files | Off | Off | 15 sec |
 | Activity history | Off | 7 days | 30 days |
 | Findings and audit | 30 days | 90 days | 180 days |
-| Storage budget | 25 MB | 150 MB | 500 MB |
+| Storage budget | 25 MiB | 150 MiB | 500 MiB |
 
 To adapt a preset, select it first, then edit a field. The profile becomes **Custom**. For example, start with **Standard** and change the network interval to `30` seconds for fewer connection and listener samples without reducing the activity history period. Set a collection interval to `0` to switch off that collector. **Integrity scan window** uses UTC, not your browser's local time.
 
@@ -84,7 +99,7 @@ A **Grouped** row combines routine, unflagged socket records that have ended. A 
 
 For example, if DUMB observed each of three TCP connections twice, the grouped row shows **3 sessions** and **6 samples**. The group keeps the first and last observations, but not each temporary client port. These are observed connections, not a complete traffic log.
 
-For TCP, only outbound connections and local inbound traffic (loopback or a matching pair inside this installation or dedicated guest) qualify. External inbound connections, flagged activity, findings and audits are not folded into these groups. Live sockets stay separate. Older records without the required evidence may stay separate too.
+DUMB can group outbound TCP connections and local inbound traffic. On supported Docker installations, it can also group a managed loopback pair when both sockets and the listening service match. These rows count **sockets**, not requests. Direction stays unknown. External inbound connections, flagged activity, findings and audits remain separate. Live sockets and older records without the required evidence stay separate too.
 
 On supported Docker installations, **UDP local resolver** groups cover sockets to the configured local DNS resolver. Expand the row to compare **sockets** with **Samples** on dashboards that distinguish them. Neither count tells you how many DNS queries were sent. DUMB does not inspect packets or record the names requested. Direction remains unknown. Other UDP traffic stays separate.
 
@@ -92,15 +107,13 @@ On supported Docker installations, **UDP local resolver** groups cover sockets t
 
 Expand a row in **Network**. Compare **Context** (when shown), the owning process, bind address and port. Expected sockets stay visible. A familiar port alone never identifies a service.
 
-- **InfiniDysk 2:** a temporary loopback listener can serve a local FFprobe media check. DUMB must match the managed listener to a connection from its FFprobe child. An unrelated listener on the same machine or a wildcard bind such as `0.0.0.0` does not qualify.
+- **InfiniDysk 2:** a temporary loopback listener can serve a local FFprobe media check. A match in the previous or next sample adds context to the original warning; it does not clear it. DUMB must see a direct FFprobe child connect to the same listener. Timing, a reused port or a wildcard bind such as `0.0.0.0` is not enough.
 - **Silo:** compare the listener with that instance's [native and compatibility ports](../services/core/silo.md#browser-and-client-access). A client using the configured Jellyfin interface need not use Silo's main port.
 - **Traefik:** the [dashboard/API port](../reference/ports.md#dumb-listeners) is one above the managed web port (for example, 18081 for 18080). Even when the port matches, an administrative listener bound beyond loopback still needs review.
 
 ### Investigate an InfiniDysk connection burst
 
-A burst means the number of observed connections grew quickly. Compare the peers with your provider settings and connection limits in [InfiniDysk 2](../services/core/infinidysk.md#generation-2-configuration). Security checks local provider settings and connection pool data only for a possible burst. It does not look up hostnames or contact providers.
-
-If every destination matches a configured numeric IP address and port and the connections fit the configured capacity, look for an explanation in **Activity** instead of a generic burst finding. If a provider uses a hostname, a matching port and connection count cannot confirm its address. The finding remains; use the capacity information, when available, to investigate. Mixed destinations, excess connections or missing evidence also keep the finding eligible for alerts.
+A burst means the observed public socket count grew quickly. Compare the peers with [InfiniDysk 2 provider settings](../services/core/infinidysk.md#generation-2-configuration). If all numeric destinations and ports match the live pool counts and fit the configured capacity, look for an explanation in **Activity** instead of a generic burst finding. Missing evidence or a mismatch keeps the burst eligible for a finding.
 
 ### Investigate a SABnzbd connection burst
 
@@ -108,7 +121,15 @@ A download can open many connections at once. On controllers that recognize the 
 
 A complete sample can explain the burst when all observed public connections belong to the same verified downloader, match configured numeric TLS server addresses and ports, and fit each server's limit. Security compares local settings, not live provider counters. It does not verify the TLS handshake.
 
-A matching count alone is not enough. Provider hostnames, untrusted settings or incomplete evidence leave the burst eligible for a finding. Keep the hostname your provider recommends rather than switching to an address just to clear a warning.
+A matching count alone is not enough. Keep the hostname your provider recommends rather than switching to an address just to clear a warning.
+
+### Compare provider hostnames with DNS
+
+This option is **off by default**. In **Security → Settings**, choose **Standard**, **Enhanced** or **Custom** with a nonzero network interval. On supporting versions, select **Match provider hostnames with DNS** and **Save settings**.
+
+For eligible InfiniDysk 2 or SABnzbd bursts, DUMB can send configured provider names to the system resolver. The resolver may forward or log those names. This check does not contact the provider or run during **Scan now**. Leave it off if you do not want these extra lookups.
+
+Expand the finding and check **Context**. A matching answer helps explain a destination but does not prove who operates it, verify TLS or clear the finding. Missing, changing or overlapping answers can leave the comparison inconclusive.
 
 ## Investigate a DUMB sign-in
 
@@ -168,6 +189,10 @@ For service configuration, search **Audit** for `read_service_config` to find re
 **Detection sensitivity** controls which rules produce findings. **Balanced** starts at medium severity. **Strict** includes low severity, while **High only** starts at high. This is distinct from which findings send a notification.
 
 Open **Overview → Review baseline** to see learned process identities and public peers. Learning requires activity history. Learned patterns describe previous observations; they do not grant trust. For example, a new content delivery address after an update can be normal. Verify the update and its source before dismissing an unexpected executable change.
+
+### Check an unrecognized process
+
+Expand the record in **Processes** or **Findings**. **Controller child** and **Controller descendant** describe process ancestry, not a verified task. **Possible external launch** means the process or one of its ancestors may have started outside the visible Docker process tree. Compare the time with maintenance records and container events. This label does not identify an operator or confirm authorization.
 
 ### Review a service starting up
 
@@ -272,6 +297,8 @@ Selecting **Disabled** stops monitoring but keeps the previous retention limits.
 Open **Security → Overview → History and storage** or **Security → Settings → History and storage**. Compare **Requested activity history** with **Estimated activity history**, the space used, the budget and the oldest retained activity. The oldest activity is based on when a retained record was last observed, not when you enabled monitoring.
 
 DUMB measures **net growth of the whole security database**, including findings and audit records. It samples at five-minute intervals over at most 24 hours. The estimate needs at least one hour of usable measurements and never exceeds the requested activity period. For example, a seven-day setting can yield less than seven days of history on a busy installation.
+
+**Estimated time to budget** answers a different question: how long until the remaining space runs out at this rate? It is not a deletion deadline. **Last storage pressure** shows the latest budget-driven cleanup, including the number of records removed and usage before and after. Ordinary age expiry does not produce this report.
 
 A missing estimate does not mean unlimited retention. History can be off, still measuring, stable without enough positive growth, or limited by pruning or the storage budget. Stale samples and changes to the measurement window can interrupt the estimate. DUMB does not increase your budget or switch profiles automatically.
 
