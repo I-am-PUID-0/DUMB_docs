@@ -305,12 +305,18 @@ Keep `/config/users.json` private: it contains the OIDC client secret and JWT si
 
 ## Configure an OIDC provider
 
-1. Open **Settings → Authentication** and choose **Hybrid** so local sign-in remains available during setup.
+<!-- release:start -->1. Open **Settings → Authentication** and choose **Hybrid** so local sign-in remains available during setup.
 2. Choose your provider preset. Except for managed Authelia, create a web application at that provider and obtain its client ID/secret.
 3. Enter the provider's issuer and client details. Register the exact **Redirect URI** shown in DUMB at the provider; use your browser-facing HTTPS address.
 4. Select **Check discovery** and resolve any error. Select **Save provider** to persist the configuration, or **Link managed Authelia** for its managed preset.
 5. Test **Continue with** your provider in a separate private browser window. Confirm that you return to DUMB and can open a service.
-6. Keep a working local recovery account. Select **OIDC only** only after both provider sign-in and your recovery plan have been tested; review its lockout confirmation.
+6. Keep a working local recovery account. Select **OIDC only** only after both provider sign-in and your recovery plan have been tested; review its lockout confirmation.<!-- release:end --><!-- dev:start -->
+1. Open **Settings → Authentication → Sign-in provider**. Under **Authentication mode**, choose **SSO + local fallback (recommended)** if available. Keep your current session open.
+2. Choose a **Provider preset**. For an external provider, create a web application at the provider and obtain its client ID and secret. DUMB creates the client for managed Authelia.
+3. For an external provider, enter the issuer and client details. Register the exact **Redirect URI** shown in DUMB using your browser-facing HTTPS address.
+4. For an external provider, select **Check discovery** and resolve any error before **Save provider**. For managed Authelia, [review the link](#review-managed-authelia-linking) before confirming.
+5. Test **Continue with** your provider in a separate private browser window. Confirm that you return to DUMB and can open a service.
+6. Keep a working recovery account. Test sign-in and recovery before switching to **SSO only**. Confirm that you understand this disables local sign-in.<!-- dev:end -->
 
 
 
@@ -356,7 +362,7 @@ For Google, standard OpenID Connect does not return Google Group membership in
 DUMB's `groups` claim. Leave **Allowed groups** blank unless an intermediary or
 custom provider mapping deliberately supplies that claim.
 
-Use **Check discovery**, then **Save provider**. Discovery fetches and validates provider
+<!-- release:start -->Use **Check discovery**, then **Save provider**.<!-- release:end --><!-- dev:start -->For external providers, use **Check discovery**, then **Save provider**.<!-- dev:end --> Discovery fetches and validates provider
 metadata without changing the active login configuration.
 
 ### Provider connection safety
@@ -371,14 +377,45 @@ These controls apply to outbound DUMB-to-provider requests, not
 browser-to-DUMB TLS. Changing provider presets resets them to the safe defaults
 so an exception intended for an internal provider is not silently carried to a
 different provider.
-
+<!-- release:start -->
 When a bootstrapped DUMB-managed Authelia instance is available, its preset
 fills the issuer and `dumb` client ID automatically. **Link managed Authelia**
 creates or reuses the dedicated client and transfers its generated secret
 without exposing it in the browser. Use the
 [Authelia service-page wizard](../services/optional/authelia.md) for the initial
 bootstrap, TPA linking, ForwardAuth publishing, or later integration changes.
+<!-- release:end --><!-- dev:start -->
+When a bootstrapped DUMB-managed Authelia instance is available, its preset
+fills the issuer and `dumb` client ID automatically. Linking it creates or
+reuses the dedicated client and transfers its generated secret
+without exposing it in the browser. Use the
+[Authelia service-page wizard](../services/optional/authelia.md) for the initial
+bootstrap, TPA linking, ForwardAuth publishing, or later integration changes.
 
+### Review managed Authelia linking
+
+Use **Settings → Authentication → Sign-in provider** or **2. Recommended — Use Authelia for DUMB sign-in**
+in the [Authelia wizard](../services/optional/authelia.md#guided-setup).
+Linking restarts Authelia. Keep a recovery session open until you have tested sign-in in another browser window.
+
+1. Under **Route handling**, choose who manages the public HTTPS routes:
+
+    - **Use Traefik Proxy Admin**: In **Settings**, only the Authelia portal hostname needs a unique TPA domain match. DUMB creates or verifies just the portal route. In the **wizard**, both the portal and DUMB frontend hostnames must match the same selected TPA domain unambiguously. The wizard creates or verifies the portal route first, then the frontend route.
+    - **Manage routes manually**: Verify that the public Authelia and DUMB addresses already work. DUMB leaves routes untouched and still links the managed instance. This is not the **External Authelia** preset.
+
+2. Select **Review managed link**. Check the full issuer URL, sign-in mode, callback address and any route targets. To change the plan, select **Cancel review**.
+3. Select **Confirm and link**. DUMB checks again before making changes. If the account, issuer or routing choice changes, review the new plan. **SSO only** requires explicit confirmation before any route or sign-in change.
+
+**If a check fails**, do not assume TPA is disabled. Restore access or resolve
+an ambiguous domain selection, then select **Retry checks** to refresh the
+status without changing routes or sign-in.
+
+**If linking stops partway through**, check which steps completed and which
+are unconfirmed. A route may already exist even if sign-in was not linked.
+If linking succeeded but the status refresh failed, do not submit the link
+again. Use **Retry checks** to refresh the status. Verify the routes and
+sign-in before deciding whether another change is needed.
+<!-- dev:end -->
 ## OIDC versus ForwardAuth
 
 OIDC changes how users sign in to DUMB or TPA. ForwardAuth is a Traefik

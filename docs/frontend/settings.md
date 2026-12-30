@@ -289,18 +289,26 @@ The [dependency-panel example](service-pages.md#dependency-graph-view) shows its
 
 ### Authentication provider
 
-Choose **Local**, **Hybrid**, or **OIDC only** when supported by the connected API. Hybrid retains local login for recovery. OIDC-only requires an explicit lockout-risk confirmation.
+<!-- release:start -->Choose **Local**, **Hybrid**, or **OIDC only** when supported by the connected API. Hybrid retains local login for recovery. OIDC-only requires an explicit lockout-risk confirmation.<!-- release:end --><!-- dev:start -->Under **Authentication mode**, choose **Local accounts only**, **SSO + local fallback (recommended)** when available, or **SSO only**. Local fallback lets you sign in if your provider is unavailable. Switching to **SSO only** requires explicit confirmation that you understand the lockout risk.<!-- dev:end -->
 
 The provider editor supports managed/external Authelia and provider presets including Google, Authentik, Keycloak, Entra ID, Auth0, Okta, ZITADEL, Dex, and generic OIDC. Each external provider needs a web application, client ID/secret, and the exact browser-facing HTTPS callback:
 
 ```text
 https://dumb.example.com/api/auth/oidc/callback
 ```
-
+<!-- dev:start -->
+For external providers, register the exact callback at the provider. If Settings opened through a local address or IP, enter the browser-facing HTTPS address first. Select **Check discovery**, resolve any errors and select **Save provider**. Keep local fallback enabled while you test sign-in in a separate private browser window.
+<!-- dev:end --><!-- release:start -->
 Opening Settings through localhost or an IP address leaves the callback blank. Enter the real HTTPS FQDN and register the exact value at the provider. Select **Check discovery**, correct any reported error, then select **Save provider**. Keep Hybrid mode while testing provider sign-in in a separate private browser window.
 
 For bootstrapped DUMB-managed Authelia, **Link managed Authelia** creates/reuses a dedicated client and transfers its secret without displaying it. Use the [Authelia wizard](../services/optional/authelia.md) for bootstrap and route setup.
+<!-- release:end --><!-- dev:start -->
+For bootstrapped DUMB-managed Authelia, linking creates or reuses a dedicated client and transfers its secret without displaying it. Use the [Authelia wizard](../services/optional/authelia.md) for bootstrap and route setup.
 
+For the managed preset, choose **Route handling**, then **Review managed link**.
+Settings can configure the Authelia portal route, not the DUMB frontend route.
+See [Review managed Authelia linking](../features/authentication.md#review-managed-authelia-linking) for confirmation and recovery.
+<!-- dev:end -->
 Provider TLS verification stays enabled by default. **Allow private endpoint IPs** and **Allow HTTP** are explicit outbound connection exceptions for a trusted provider; changing presets resets them. The full [authentication guide](../features/authentication.md#configure-an-oidc-provider) covers claim mapping and provider restrictions.
 
 <!-- docs:visual scenario=settings-auth-provider type=image -->
