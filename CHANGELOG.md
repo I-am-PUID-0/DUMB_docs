@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.73](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.72...1.27.73) (2026-12-30)
+
+
+### 📖 Documentation
+
+* **infinidysk:** explain native setup checks and version-specific migration support ([#503](https://github.com/I-am-PUID-0/DUMB_docs/issues/503)) ([c049a45](https://github.com/I-am-PUID-0/DUMB_docs/commit/c049a4583e62c67916b2b5a37a3332eb15a73c37))
+
 ## [1.27.72](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.71...1.27.72) (2026-12-30)
 
 
