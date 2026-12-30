@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.69](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.68...1.27.69) (2026-12-30)
+
+
+### 📖 Documentation
+
+* **security:** explain grouped reviews and socket health ([#496](https://github.com/I-am-PUID-0/DUMB_docs/issues/496)) ([94867f1](https://github.com/I-am-PUID-0/DUMB_docs/commit/94867f1f2a8b1685d85f3e1aed441e79d869372d))
+
 ## [1.27.68](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.67...1.27.68) (2026-12-30)
 
 
