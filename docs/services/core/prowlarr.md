@@ -167,6 +167,8 @@ DUMB reads Arr API keys after initialization and can create managed Prowlarr app
 
 <!-- dev:start -->
 The setup checklist retains exact targets per Prowlarr instance and asks you to review adoption of existing entries.
+
+[Chaptarr](../optional/chaptarr.md#add-prowlarr-indexers) is a separate opt-in. Select one download service for Chaptarr, enable `use_prowlarr`, then choose Chaptarr on the intended Prowlarr instance. DUMB tests the Readarr adapter against the Chaptarr URL and uses book categories, not the standard Arr workflow tags below. The new link defaults to **Add indexers only**. Existing manually configured book applications are not adopted or overwritten.
 <!-- dev:end -->
 <!-- release:start -->
 DUMB 2.23.0 synchronizes enabled Arr applications broadly. Review those entries in Prowlarr before relying on automatic indexer synchronization.

@@ -17,6 +17,7 @@ still allowing multiple instances of the same Arr service.
 | Arr instances (`sonarr`, `radarr`, `lidarr`, `whisparr`) | Selects the download workflow(s) to auto-wire. |
 <!-- dev:start -->
 | [Sportarr](../services/core/sportarr.md) | Connects the sports instance to the selected streaming clients. |
+| [Chaptarr](../services/optional/chaptarr.md#first-setup) | Leave blank for manual book setup or select one download service. |
 <!-- dev:end -->
 | NeutArr instances | Filters which Arr instances are sent to NeutArr. |
 | Profilarr instances | Filters which Arr instances are auto-linked to Profilarr. |
@@ -63,6 +64,10 @@ Use one or more of the core workflow keys:
 Leave `core_service` empty if you do not want DUMB to auto-wire a service into a
 workflow. To combine workflows, set `core_service` to a list or use a
 comma-separated string.
+
+<!-- dev:start -->
+**Chaptarr is a single-service exception.** Set `chaptarr.core_service` to one of the three keys above, not a list or comma-separated string. An empty value keeps the native setup manual even when a downloader is enabled. Selecting a core enables [book clients, separate format categories and library roots](../services/optional/chaptarr.md#connect-one-download-service). Prowlarr assignment and Audiobookshelf import notifications are separate choices, not automatic results of the routing map.
+<!-- dev:end -->
 
 ## What DUMB does with it
 
