@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.78](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.77...1.27.78) (2026-12-30)
+
+
+### 📖 Documentation
+
+* **docker:** explain dashboard selection on first start ([#478](https://github.com/I-am-PUID-0/DUMB_docs/issues/478)) ([376c7ac](https://github.com/I-am-PUID-0/DUMB_docs/commit/376c7ac0e816cfafd3e5d84c0fc6c9a8c6cba934))
+
 ## [1.27.77](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.76...1.27.77) (2026-12-30)
 
 
