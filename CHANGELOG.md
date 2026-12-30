@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.71](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.70...1.27.71) (2026-12-30)
+
+
+### 📖 Documentation
+
+* **chaptarr:** explain optional book setup and verification ([#498](https://github.com/I-am-PUID-0/DUMB_docs/issues/498)) ([28d4ac4](https://github.com/I-am-PUID-0/DUMB_docs/commit/28d4ac424146560ee2b9e80e4a5846ed928334f5)), refs [#497](https://github.com/I-am-PUID-0/DUMB_docs/issues/497)
+
 ## [1.27.70](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.69...1.27.70) (2026-12-30)
 
 
