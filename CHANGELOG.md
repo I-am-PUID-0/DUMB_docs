@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.76](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.75...1.27.76) (2026-12-30)
+
+
+### 🐛 Bug Fixes
+
+* **deps:** update create-pull-request to 8.1.5 ([#512](https://github.com/I-am-PUID-0/DUMB_docs/issues/512)) ([edd2493](https://github.com/I-am-PUID-0/DUMB_docs/commit/edd2493f419eaf24e033517a5ed4768d85eabdec))
+
 ## [1.27.75](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.74...1.27.75) (2026-12-30)
 
 
