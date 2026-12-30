@@ -1,7 +1,7 @@
 ---
 development_only: true
 title: Chaptarr
-description: Find and organize audiobooks and ebooks with optional Chaptarr in DUMB, persistent storage, manual download connections, and Audiobookshelf playback.
+description: Set up Chaptarr for audiobooks and ebooks in DUMB. Keep manual connections or select a download service, book folders, Prowlarr and Audiobookshelf.
 icon: lucide/book-open
 ---
 
@@ -15,14 +15,18 @@ Chaptarr is beta software. Choose its search, import, rename, upgrade, and recyc
 
 ```mermaid
 flowchart TD
-    A["Enable and start Chaptarr"] --> B["Configure account, indexers, client, roots and profiles"]
+    A["Enable Chaptarr and secure its account"] --> S{"Choose a download service?"}
+    S -->|No| M["Keep or configure your own connections"]
+    S -->|Yes| G["Review the selected client, categories and book folders"]
+    G --> B["Check indexers, profiles and import policy"]
+    M --> B
     B --> C["Acquire or import a deliberately chosen book"]
     C --> D["Verify imported files and metadata"]
     D --> E["Scan the matching Audiobookshelf library"]
     E --> F["Open the actual item and verify playback or reading"]
 ```
 
-DUMB manages installation, updates, process control, and embedded web access. Indexer credentials, download-client connections and categories, root folders, quality/metadata profiles, and Audiobookshelf credentials remain under your control. Enabling Chaptarr does not rewrite existing streaming clients, move libraries, or add a Keep Locally workflow.
+DUMB manages installation, updates, process control and embedded web access in either mode. **Leave the core service blank to keep your current setup.** Choosing a core service opts Chaptarr into download-client and book-folder setup. Prowlarr and Audiobookshelf each require a separate choice.
 
 ## Enable and open Chaptarr
 
@@ -37,13 +41,47 @@ The default port is **8789**, with the native path **`/chaptarr/`**. DUMB may as
 
 ## First setup
 
-1. Open Chaptarr and configure its access protection.
-2. Choose persistent, writable audiobook and ebook root folders. Use paths visible inside DUMB, not host-only paths or the managed runtime directory.
-3. Configure metadata and quality profiles, monitored titles, rename behavior, and the recycling bin before allowing automated imports or upgrades.
-4. Add only the intended indexers and download client. Set a dedicated category and compare completed-download paths with the paths Chaptarr sees.
-5. Test a deliberately chosen import or authorized small download. Verify the resulting files and metadata before broadening automation.
+In **Book downloads → Chaptarr core service**, choose **Manual configuration** or one supported download service. If Chaptarr is already enabled, select **Review Chaptarr connections** in the companion services step to revisit these choices, or leave it unchecked to make no changes. If your backend does not offer these options, continue with manual setup.
 
-A successful download-client **Test** confirms a connection, not a complete search/download/import workflow. Prowlarr synchronization is not configured automatically; only use upstream connection methods that support the installed Chaptarr version.
+### Keep manual configuration
+
+Leave `chaptarr.core_service` empty (the default). DUMB does not infer a connection from other running services, create book folders, or configure Chaptarr's clients, Prowlarr or Audiobookshelf. Existing native connections keep working independently. Clearing the selection later stops future automatic book setup; it does **not** undo saved changes or delete files.
+
+In Chaptarr, choose the library folders and profiles, configure your own indexers and download client, and check the completed-download paths and categories. Use this mode for a separately configured [SABnzbd](sabnzbd.md) client. A standalone SABnzbd service is not the same as a core service's SABnzbd-compatible interface.
+
+### Connect one download service
+
+1. Enable and configure the intended download service. Select **one** of the following values for `chaptarr.core_service`. Chaptarr accepts one core service, not a list or comma-separated combination.
+2. Review `audiobook_category` (default `chaptarr`) and `ebook_category` (default `chaptarr-ebooks`). Use 1–64 ASCII letters, digits, hyphens or underscores. Start each name with a letter or digit. DUMB ignores case when comparing the two names, so `Books` and `books` conflict. Keep them separate from other apps' categories.
+3. Choose the [book folders](#choose-book-folders) or accept the shared default. Review the [setup checklist](../../features/setup-checklist.md) and apply the connection tasks. With a core saved, DUMB also attempts to configure missing clients, categories and roots at DUMB startup. Configure optional links in the checklist, not by relying on a restart.
+
+| Core service | Chaptarr download client | Shared default book folder |
+|---|---|---|
+| [Decypharr](../core/decypharr.md) (`decypharr`) | qBittorrent-compatible client, plus a SABnzbd-compatible client when Usenet accounts are configured | `/mnt/debrid/decypharr_symlinks/chaptarr` |
+| [InfiniDysk](../core/infinidysk.md) (`infinidysk`) | SABnzbd-compatible client; finish native setup first for generation 2 | `/mnt/debrid/infinidysk-symlinks/chaptarr` |
+| [AltMount](../core/altmount.md) (`altmount`) | SABnzbd-compatible client; enable AltMount's SAB API and choose its import layout first | `/mnt/debrid/altmount_symlinks/chaptarr` |
+
+An existing InfiniDysk installation using the legacy namespace keeps `/mnt/debrid/nzbdav-symlinks/chaptarr`. The folder names alone do not guarantee symlink imports, hardlinks or working mounts.
+
+If setup reports a conflicting client, inspect its address, categories and credentials in Chaptarr. DUMB does not overwrite it. If Decypharr saved the categories but has not refreshed its SAB cache, restart Decypharr when idle and retry the connection task.
+
+### Choose book folders
+
+- **Both fields empty with a core selected:** DUMB creates the shared folder above and registers one mixed audiobook and ebook root. The underlying `/mnt/debrid` directory must already be present. Verify your intended storage is mounted before applying.
+- **One format:** Set only `audiobook_root` or `ebook_root`. DUMB sets up only that format's root.
+- **Both formats:** Set both fields to the same path for a mixed root or use two separate, non-overlapping paths. DUMB can create missing directories inside its selected Chaptarr folder. Other paths must be existing directories visible inside DUMB. Use real paths, not directory symlinks.
+
+DUMB sets ownership only on directories it creates. Existing roots, ownership and profile settings are preserved. For a new root, DUMB uses each format's matching quality and metadata profiles. If a choice is ambiguous, enter a native profile ID or exact name in the checklist. New roots start without automatic monitoring. Review monitored titles, rename and upgrade behavior, sidecar metadata and recycling in Chaptarr before importing.
+
+### Add Prowlarr indexers
+
+Enable **Set up Prowlarr** (`use_prowlarr`) in Chaptarr's options, then select **Chaptarr** under **Connect these Arr instances** for the intended [Prowlarr](../core/prowlarr.md) instance. Review the synchronization policy and apply that connection. A new link defaults to **Add indexers only** unless you choose another policy. The switch alone does not select a Prowlarr instance.
+
+DUMB uses Prowlarr's **Readarr** application adapter with Chaptarr's saved port, `/chaptarr` URL base and book categories. It tests compatibility before adding the connection. If the adapter is unavailable, the test fails or an existing application needs review, check the entry in Prowlarr instead of creating a duplicate. Confirm the intended indexers actually appear in Chaptarr.
+
+### Verify one book
+
+Run the client's **Test**, then try one small, authorized download or import. Check the category, final file path and book metadata. If you use Audiobookshelf, open the imported item and test listening or reading before enabling broader monitoring. A successful connection test does not verify a download or import.
 
 ## Storage and persistence
 
@@ -65,7 +103,15 @@ Disabling or resetting Chaptarr keeps files. For removal, review the exact previ
 
 ## Connect Audiobookshelf deliberately
 
-Either use Audiobookshelf's own library watcher or configure Chaptarr's **Audiobookshelf** connection to request a scan after relevant import events. The applications remain independently configured.
+Use Audiobookshelf's library watcher, set up an import notification, or configure the connection yourself. Enabling the two services alone does not link them.
+
+### Guided import notification
+
+1. Configure the Chaptarr roots and create or reuse a **book** library in [Audiobookshelf](audiobookshelf.md). Each root must match exactly one library folder. For ebooks, the library must not be restricted to audiobooks.
+2. With a core selected, enable **Set up Audiobookshelf** (`use_audiobookshelf`). In the checklist, use the managed Audiobookshelf server's protected setup key or provide a dedicated API key linked to an active administrator. Chaptarr stores the key for future notifications.
+3. Apply the connection task. DUMB tests the native connector, saves the import notification and checks the saved mappings. A mixed root needs two mappings, one per format, even when both use the same folder. Setup does not start a scan or replace an existing notification. You can enable other events, such as upgrades, in Chaptarr yourself.
+
+### Manual connection
 
 For Audiobookshelf in the same DUMB installation:
 
@@ -79,7 +125,7 @@ For Audiobookshelf in the same DUMB installation:
 
 Keep the key private; it is not a DUMB dashboard token. Current upstream Chaptarr requires administrator access for its Audiobookshelf connection. In **Library mappings**, select the intended **Chaptarr root folder**, **audiobook or ebook media type**, and destination **Audiobookshelf library and folder**. Save and re-open the connection to confirm those mappings persisted. Select only the import/upgrade events you intend to trigger scans, and retain the native application access settings.
 
-Create the Audiobookshelf library yourself and include the exact imported folder with suitable read permissions. After an import, locate the actual item in Audiobookshelf and verify playback or reading. A connection **Test** can succeed with empty library mappings; it does not validate the complete mapping or event handoff. A watcher notification or scan HTTP 200 likewise does not prove that the item was scanned, matched correctly, or playable.
+Include the exact imported folder in the Audiobookshelf library and grant the server read access. After an import, locate the actual item in Audiobookshelf and verify playback or reading. A connection **Test** can succeed with empty library mappings; it does not validate the complete mapping or event handoff. A watcher notification or scan HTTP 200 likewise does not prove that the item was scanned, matched correctly, or playable.
 
 ## Optional MP3-to-M4B conversion
 
@@ -202,7 +248,8 @@ for accepted-target records and cache maintenance.
 
 Stop Chaptarr before copying its native SQLite directory, or use a SQLite-consistent backup method. Back up native configuration/state, DUMB configuration, and media separately. Native backups and settings contain credentials; keep them private. Restore matching native data when reverting an application version that cannot read a newer database schema.
 
-- **UI unavailable:** check assigned port, `/chaptarr/`, service logs, and native access settings.
+- **UI unavailable:** check the assigned port, `/chaptarr/`, service logs and native access settings.
+- **Remote access reports an invalid or restricted host:** Open Chaptarr locally and check **Settings → General → Host → Allowed Hosts**. If you restrict the list, preserve trusted entries and add the hostnames or IPs used for DUMB, Chaptarr and your reverse proxy, including any custom non-loopback Traefik host. Separate entries with commas; omit schemes, ports and paths. Keep **Authentication Required** set to **Enabled** under **Security**. Do not publish the native port to work around a proxy error. DUMB does not change your account or host list.
 - **Build fails:** retain the existing runtime and check the selected source and image/native prerequisites. Do not replace a working installation with an incomplete build.
 - **Imports cannot see files:** compare downloader/category paths, roots, permissions, and deliberate remote path mappings.
 - **Converter or PHP dependency missing:** apply the image/devcontainer rebuild or matching native helper update, then recheck tool discovery as the service account. Do not enable additional conversion profiles to work around a missing dependency.

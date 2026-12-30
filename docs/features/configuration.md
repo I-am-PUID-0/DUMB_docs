@@ -214,6 +214,10 @@ This is a partial example. Use the existing instance's complete configuration or
 | `"altmount"` | AltMount |
 | `["decypharr", "infinidysk", "altmount"]` | Combined workflows |
 
+<!-- dev:start -->
+[Chaptarr](../services/optional/chaptarr.md#first-setup) accepts only one core service. Leave `chaptarr.core_service` empty for manual setup; a list or comma-separated combination is not supported.
+<!-- dev:end -->
+
 For example, set `"core_service": "infinidysk"` on an InfiniDysk-backed Radarr instance. Connections still require the chosen workflow's prerequisites and setup steps. See [Core service routing](../reference/core-service.md) for matching rules and migration considerations.
 
 </details>

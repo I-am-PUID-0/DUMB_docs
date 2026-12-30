@@ -41,7 +41,7 @@ flowchart TD
 | Read ebooks, comics and manga | [Kavita](optional/kavita.md) | Library folders and user access |
 | Update Plex collections and metadata | [Kometa](optional/kometa.md) | Plex credentials, library rules and schedules |
 | Serve books or podcasts | [Audiobookshelf](optional/audiobookshelf.md) | Book/podcast folders and library access |
-| Acquire and organize books | [Chaptarr](optional/chaptarr.md) | Manual indexers, download client, profiles, roots, and optional Audiobookshelf connection |
+| Acquire and organize books | [Chaptarr](optional/chaptarr.md) | Keep manual connections or select one download service; review book folders and optional Prowlarr and Audiobookshelf links |
 <!-- dev:end -->
 | Take requests | [Seerr](core/seerr.md) or [Pulsarr](optional/pulsarr.md) | Exact media-server and Arr connections, approvals, and quotas |
 | Use Stremio addons | [AIOStreams](optional/aiostreams.md) | Sources and a dedicated public HTTPS addon address |
