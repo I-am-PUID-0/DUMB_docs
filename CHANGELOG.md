@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.68](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.67...1.27.68) (2026-12-30)
+
+
+### 🐛 Bug Fixes
+
+* **deps:** update pyyaml to 6.0.5 ([#394](https://github.com/I-am-PUID-0/DUMB_docs/issues/394)) ([89bf29f](https://github.com/I-am-PUID-0/DUMB_docs/commit/89bf29ffb646337a3f64328b0e3f9c5f66ce048b))
+
 ## [1.27.67](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.66...1.27.67) (2026-12-29)
 
 
