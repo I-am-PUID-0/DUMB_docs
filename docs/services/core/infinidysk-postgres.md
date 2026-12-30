@@ -63,7 +63,7 @@ for the complete rehearsal, cutover, validation, backup, and rollback flow.
 See [PostgreSQL](../dependent/postgres.md) for DUMB-managed database details and
 the [pgAdmin/pgAgent backup example](../../faq/pgadmin.md#example-scheduled-backups-with-pgagent)
 for scheduled logical backups. Upstream references include the
-[official PostgreSQL guide](https://github.com/infinidysk/infinidysk/blob/main/docs/operations/postgresql.md),
+[official PostgreSQL guide](https://www.infinidysk.com/v1/operations/postgresql/),
 [InfiniDysk v1.2.0](https://github.com/infinidysk/infinidysk/releases/tag/v1.2.0),
 [native migration issue #1012](https://github.com/infinidysk/infinidysk/issues/1012),
 and [InfiniDysk PR #1013](https://github.com/infinidysk/infinidysk/pull/1013).
@@ -96,7 +96,11 @@ and a successful rehearsal is required. Official v1.2.0 commit
 is the audited schema baseline rather than a runtime pin. Official stable
 v1.2.0-or-newer runtimes are allowed only if both the source SQLite database
 and migration-only staged PostgreSQL database exactly match DUMB's supported
-contract. The newest audited database contract is InfiniDysk v1.2.5.
+contract. DUMB recognizes the v1.2.0, v1.2.3, v1.2.5 and v1.7.3 layouts.
+The v1.7.3 layout adds `SetupWizardStates`: DUMB checks all 24 application
+tables, 58 SQLite migrations and 13 PostgreSQL migrations. Earlier contracts
+still require their own 23 tables. A version number or table count alone
+never qualifies a database.
 Missing, extra, or changed schema objects or migration-history
 entries block the operation until DUMB is updated. Cutover takes a fresh
 cold backup, resets the named target, imports and validates the main store,
@@ -104,13 +108,13 @@ and changes the provider only after validation succeeds. A failed cutover
 restores the saved SQLite configuration automatically.
 
 InfiniDysk v1.2.6 and newer write a machine-readable
-[`db-contract.json`](https://www.infinidysk.com/operations/postgresql/#database-contract-file-since-126)
+[`db-contract.json`](https://www.infinidysk.com/v1/operations/postgresql/#database-contract-file-since-126)
 after every successful migration pass. DUMB verifies that the source file
 describes the live SQLite provider and exact applied migration history, then
 requires the isolated staging run to write a matching PostgreSQL contract.
 A present but malformed, stale, unsafe, or mismatched contract blocks the
 operation. A missing file warns and falls back to DUMB's exact audited checks
-so v1.2.0-v1.2.5 remain supported. The file does not make an unknown schema
+so older installations without the file can still be checked. The file does not make an unknown schema
 automatically safe; DUMB must still carry an audited schema/catalog contract
 for that history.
 

@@ -85,8 +85,11 @@ Normal post-activation runtime updates require
 `infinidysk_v2_runtime_updates: true` and
 `infinidysk_v2_runtime_updates_protocol: 1`. They use the existing
 `POST /process/update-check` and `POST /process/update-install` routes.
-Existing-source migration preparation and recovery remain fixed to the verified
-`v2.0.0-beta.6` importer. Fresh installation uses the saved official v2 release
+Existing-source migration preparation and recovery use the importer bound to
+the reviewed plan. Status advertises `importer_version`; the preview target
+and retained job identify the selected version. The v2.4.0 converter requires
+a source with history links. Earlier layouts and jobs prepared with the older
+pin retain v2.0.0-beta.6. Fresh previews have no importer. Fresh installation uses the saved official v2 release
 selection, defaulting to latest. Completed migration activation releases its
 internal pin once required recovery and restart work are finished. The active
 service uses standard `release_version` and
@@ -128,6 +131,24 @@ uses `reason: "native_runtime_recovery"`; `can_retry_update: true` authorizes
 an explicit retry through the existing install route for the same retained
 replacement. Interrupted prelaunch work or changed evidence remains blocked.
 
+### Active installation checks
+
+Require the normal migration capabilities plus `infinidysk_v2_setup_checks: true`
+and `infinidysk_v2_setup_checks_protocol: 1`. These requests require a running
+generation 2 service. Neither endpoint installs an update or restarts a service.
+
+- `GET /process/infinidysk-v2/setup-checks` reports `category_status`,
+  `missing_categories`, `fuse_tuning`, `rclone_refresh` and `restart_required`.
+  Only an `available` refresh result includes a non-null `review` value.
+- `POST /process/infinidysk-v2/rclone-refresh` requires `enable: true` and
+  the last `review` value, with no other fields. The endpoint comes from
+  the verified, running managed rclone mount, never from the caller.
+  The response uses the same checks and reports whether a restart is pending.
+
+A stale review, unavailable service or conflicting operation returns 409.
+After a conflict or lost response, check again instead of replaying the write.
+See [Check the active installation](../features/infinidysk-v2-migration.md#check-the-active-installation).
+
 ### Major installation and upgrade
 
 | Method | Route | Purpose |
@@ -166,7 +187,7 @@ Preview body:
 `mount_backend` is `rclone` or explicit `fuse`. The initial major workflow accepts
 only `import_strategy: "preserve"`; it does not regenerate existing outputs.
 The exact consumer-visible mount path is retained. Generation 2 uses separate
-runtime/data directories. `mode: "migrate"` uses the fixed verified beta.6
+runtime/data directories. `mode: "migrate"` uses the reviewed, source-compatible
 importer; `mode: "fresh"` uses the saved `release_version` and
 `release_version_enabled` controls. These release controls belong to the service
 configuration, not the preview body. Disabled selection, or enabled blank or
