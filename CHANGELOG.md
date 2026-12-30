@@ -1,6 +1,19 @@
 # Changelog
 
 
+## [1.27.79](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.78...1.27.79) (2026-12-30)
+
+
+### 🐛 Bug Fixes
+
+* **deps:** update setup-python to 7.1.0 ([#396](https://github.com/I-am-PUID-0/DUMB_docs/issues/396)) ([1b5a53d](https://github.com/I-am-PUID-0/DUMB_docs/commit/1b5a53d0e1bdce43c5c270d738dc0882bb71a9b7))
+
+
+### 📖 Documentation
+
+* **backup:** clarify complete restore checks and recovery holds ([#479](https://github.com/I-am-PUID-0/DUMB_docs/issues/479)) ([529ec2f](https://github.com/I-am-PUID-0/DUMB_docs/commit/529ec2f176736fef557c9ed83d5bcca45e8b19af))
+* **infinidysk:** explain protected cutover and power-loss recovery ([#494](https://github.com/I-am-PUID-0/DUMB_docs/issues/494)) ([d009df5](https://github.com/I-am-PUID-0/DUMB_docs/commit/d009df5f462af1e7965d20e9e5837d6591bebc17))
+
 ## [1.27.78](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.77...1.27.78) (2026-12-30)
 
 
