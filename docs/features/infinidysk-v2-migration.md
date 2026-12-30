@@ -1207,11 +1207,11 @@ is not proof of a successful switch.
 
 - [DUMB #613](https://github.com/I-am-PUID-0/DUMB/pull/613) covers a job that
   DUMB last saw synchronizing (`syncing`).
-- InfiniDysk may have finished copying and switched before DUMB checked
-  again. If the saved job still says `copying` or its last stage was
-  `verifying`, only startup on a build with the changes from
-  [DUMB #637](https://github.com/I-am-PUID-0/DUMB/issues/637) can verify
-  that earlier record. These stages alone never authorize a switch.
+- [DUMB #638](https://github.com/I-am-PUID-0/DUMB/pull/638) covers an
+  earlier record: InfiniDysk may have finished and switched while DUMB
+  still showed `copying` or `verifying`. Only startup on a build that
+  **includes this change** can verify that record. The stages alone
+  never authorize a switch.
 - On an older or unknown build, **Refresh status** cannot add recovery
   support. Verify the replacement build, independent backups and the original
   configuration, data and database mounts before a planned update or container

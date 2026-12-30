@@ -1124,15 +1124,23 @@ or send `keep_running`. A failed stop blocks cutover.
 If a switch completed in InfiniDysk's own UI, DUMB can verify it at startup
 after power loss or during a status read. Neither path sends another cutover
 request or automatically rolls back. DUMB must have started the transfer
-and recorded that InfiniDysk accepted it. A live status read requires a
-confirmed `syncing` stage. On builds with the changes from
-[DUMB #637](https://github.com/I-am-PUID-0/DUMB/issues/637), **startup only**
-can also verify an admitted job still recorded as `copying` with its last
-stage at `copying` or `verifying`. An active native transfer is not a completed
-switch. An unconfirmed start or a migration started outside DUMB does not
-qualify. If verification of an earlier record stalls, a status read cannot
-clear it. After correcting and checking the failed prerequisite, restart
-DUMB once to retry startup verification, not the copy or switch.
+and recorded that InfiniDysk accepted it. An active native transfer is not
+a completed switch. An unconfirmed start or a migration started outside
+DUMB does not qualify.
+
+- [DUMB #613](https://github.com/I-am-PUID-0/DUMB/pull/613) requires a
+  confirmed `syncing` stage. This remains the rule for live status reads.
+- [DUMB #638](https://github.com/I-am-PUID-0/DUMB/pull/638) extends
+  **cold startup only**. On builds containing this change, DUMB can also
+  check a job with `status: "copying"` and `stage: "copying"` or
+  `stage: "verifying"`. An older `recovery_required` record at one of
+  these stages qualifies only for the specific disappeared-transfer
+  warning with a recorded PostgreSQL selection. Other recovery errors
+  do not qualify.
+
+A status read cannot clear an earlier copy record. After correcting and
+checking the failed prerequisite, restart DUMB once to retry startup
+verification, not the copy or switch.
 
 Completion requires a settled PostgreSQL selection, the exact physical
 destination, both retained SQLite copies, a healthy InfiniDysk instance
