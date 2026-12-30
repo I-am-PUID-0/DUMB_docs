@@ -64,9 +64,10 @@ Services that use PostgreSQL only, such as mediastorm, Riven Backend, Zilean, an
     [`8c960ffc39fc85fdf9166aafd6cb2846878ec3c2`](https://github.com/infinidysk/infinidysk/commit/8c960ffc39fc85fdf9166aafd6cb2846878ec3c2)
     is the audited contract baseline, not a runtime pin. DUMB accepts an
     official stable v1.2.0-or-newer runtime only when the live SQLite database
-    and the migration-only staged PostgreSQL database exactly match that
-    supported contract. The newest audited database contract is InfiniDysk
-    v1.2.5. A missing, extra, or changed table, column, index,
+    and the migration-only staged PostgreSQL database exactly match the
+    same audited contract. The v1.7.3 contract covers 24 application tables,
+    including setup wizard state. DUMB still accepts the exact earlier 23-table
+    contracts. A missing, extra, or changed table, column, index,
     trigger, foreign key, identity, function, or migration-history entry fails
     preflight until DUMB is updated. The workflow requires a successful
     rehearsal, imports and validates only the main store, and switches
@@ -74,7 +75,7 @@ Services that use PostgreSQL only, such as mediastorm, Riven Backend, Zilean, an
     `usenet-migration.db` remain local SQLite files.
 
     Since InfiniDysk v1.2.6, the application writes
-    [`db-contract.json`](https://www.infinidysk.com/operations/postgresql/#database-contract-file-since-126)
+    [`db-contract.json`](https://www.infinidysk.com/v1/operations/postgresql/#database-contract-file-since-126)
     after each successful database migration pass. DUMB validates the
     `infinidysk-db-v1` shape, provider, exact transient-object declaration,
     top-level/main-entry agreement, and the migration count, terminal ID, and
@@ -136,7 +137,7 @@ The workflow:
 1. Confirms that the service is enabled, still configured for SQLite, and has a healthy SQLite source.
 2. Verifies PostgreSQL connectivity, database-creation privileges, and storage for staging plus backups.
 3. Creates consistent SQLite backups with SQLite's backup API and verifies each copy.
-4. Lets the service create its current schema in isolated PostgreSQL staging databases. For InfiniDysk, DUMB runs only the installed v1.2 backend's `--db-migration` maintenance command with an isolated configuration path; it never boots the normal application against staging.
+4. Lets the service create its current schema in isolated PostgreSQL staging databases. For InfiniDysk, DUMB runs only the installed v1 backend's `--db-migration` maintenance command with an isolated configuration path; it never boots the normal application against staging.
 5. Imports data into that schema, converts values according to PostgreSQL target types, resets sequences, and compares every imported table's row count.
 6. For cutover, clones the validated application schema into the named production databases, imports a fresh cold snapshot, and enables `postgres_enabled` only after validation succeeds.
 7. Restores the saved application configuration and SQLite mode automatically if cutover fails.
@@ -266,7 +267,7 @@ Rehearsal is required before dmbdb enables cutover. It:
 - validates all table counts and selected high-value tables; and
 - removes the staging databases.
 
-Other supported services may need a short schema-bootstrap interruption. InfiniDysk uses its migration-only maintenance command instead because its normal v1.2 runtime starts background cleanup and integration services. Do not restart DUMB or manually start/stop the service while a job is active.
+Other supported services may need a short schema-bootstrap interruption. InfiniDysk uses its migration-only maintenance command instead because its normal v1 runtime starts background cleanup and integration services. Do not restart DUMB or manually start/stop the service while a job is active.
 
 Closing the migration popup does not cancel an active job. dmbdb asks for confirmation, then keeps a **Database migration running in the background** indicator on the service page with current progress and an **Open progress** action. For InfiniDysk, the 99% `finalizing` stage remains active while DUMB writes the durable PostgreSQL cutover authorization; the indicator and polling remain in place until the backend publishes a terminal result. Reopen the panel at any time to resume the detailed event view. Do not restart the DUMB API or container while the job is active.
 
@@ -384,7 +385,7 @@ and other local state are protected alongside the PostgreSQL logical backup.
 - [Bazarr PostgreSQL database](https://wiki.bazarr.media/Additional-Configuration/PostgreSQL-Database/)
 - [Pulsarr SQLite-to-PostgreSQL migration](https://jamcalli.github.io/Pulsarr/docs/installation/postgres-migration)
 - [Seerr database configuration and migration](https://docs.seerr.dev/extending-seerr/database-config/)
-- [InfiniDysk PostgreSQL guide](https://github.com/infinidysk/infinidysk/blob/main/docs/operations/postgresql.md)
+- [InfiniDysk PostgreSQL guide](https://www.infinidysk.com/v1/operations/postgresql/)
 - [InfiniDysk native migration tracking issue #1012](https://github.com/infinidysk/infinidysk/issues/1012)
 
 <!-- dev:start -->

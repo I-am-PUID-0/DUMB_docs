@@ -35,8 +35,13 @@ controls.
 The wizard requires DUMB API **2.24.0 or newer**, explicit InfiniDysk 2 capabilities
 and migration protocol **1**. An older, unknown or temporarily unavailable
 backend cannot start a migration. Previously discovered job identities and
-recovery information remain visible. Migration of existing 1.x data uses the
-verified **`v2.0.0-beta.6`** importer. An eligible fresh installation uses the
+recovery information remain visible. For a 1.x migration, review the **importer
+version on the preview**. DUMB uses the verified **v2.4.0** importer for a
+compatible source with history links. Older layouts without that column and
+retained jobs prepared with **v2.0.0-beta.6** keep the earlier converter.
+DUMB does not switch converters to retry a failed import.
+
+An eligible fresh installation uses the
 saved official **2.x** release selection, which defaults to **latest**.
 Review the exact selected tag: a selected prerelease is still a prerelease,
 even though stable 2.x releases are available. The pinned importer is not a
@@ -423,7 +428,10 @@ source locations and available space, and resolve the blocker before retrying.
    Review the detected fresh/migration mode, any source, target directories,
    database and exact mount path.
 2. Keep **historical rclone over WebDAV**, or explicitly choose **native FUSE**.
-   The backend must verify ownership, prerequisites and consumer visibility.
+   For a fresh rclone installation, first enable one managed InfiniDysk
+   rclone mount at the exact library path. The wizard does not create an owner
+   or take over a different mount. If you do not have one, choose native FUSE
+   after checking the requirements below. Review the path in every consumer.
 3. Generate a preview. Review its checks, blockers, warnings and recorded scope,
    including the queued-download policy and any observed count.
    Existing migrations preserve the exact mount path; they do not rename the
@@ -433,9 +441,9 @@ source locations and available space, and resolve the blocker before retrying.
    paths, then type the displayed confirmation. Existing-data migration also
    requires the independent source backup; fresh mode has no v1 source to restore.
    Review the selected 2.x release and its differences from v1; this is not a
-   blanket acknowledgement that stable 2.x is beta. **Existing-source migration
-   still uses the beta.6-pinned importer** and retains its importer-specific risk
-   warning. Fresh mode does not use that importer.
+   blanket acknowledgement that stable 2.x is beta. Review the exact importer
+   in the preview, especially if an older source needs the beta converter.
+   Fresh mode does not run an importer.
    The downstream review confirms existing Arr/media mount paths, remote path
    mappings, symlinks and STRM origins, and that external writers/scanners are
    stopped. It is an operator review, not an automatic audit of external players.
@@ -511,7 +519,7 @@ waiting for activation, which has its own restart-safe verification record.
 ### Fresh preparation reports a changed runtime
 
 An eligible empty installation uses the selected official 2.x release; the
-fixed `v2.0.0-beta.6` importer is for converting existing 1.x data. Supporting
+pinned importer is only for converting existing 1.x data. Supporting
 builds verify a fresh candidate against its selected runtime and retain the
 exact prepared runtime and database fingerprints for activation.
 
@@ -904,7 +912,7 @@ must still identify the same media.
 
 | Mount | Consequences |
 |-------|--------------|
-| rclone over WebDAV | Native FUSE stays off. DUMB uses the generation 2 HTTP endpoint and Basic login, keeps `--links`, and uses a shorter directory-cache policy because 1.x RC refresh notifications are absent. Rclone settings remain rclone-owned. |
+| rclone over WebDAV | Native FUSE stays off. DUMB uses the generation 2 HTTP endpoint and Basic login, keeps `--links`, and keeps a 20-second directory cache even with optional refresh notifications. The first start uses the new endpoint without rewriting the saved command or credentials needed for rollback. |
 | Native FUSE | Requires working FUSE access, permissions and mount visibility in every consumer namespace. The old associated rclone owner must stop and detach before the native mount takes its exact path. Rclone flags and optimizer recommendations do not apply. |
 
 A foreign, ambiguous, busy or stale mount blocks a transition. DUMB does not
@@ -1287,7 +1295,36 @@ while compatibility forwarding is enabled, including after native UI/API changes
 To use native authentication policy without this relay, configure matching
 backend and frontend ports. Review and update existing client and stream origins
 before removing the old port. Authentication requirements on the native listener
-then follow its own configuration.
+then follow its own configuration. Setup and restart preserve an explicit
+shared port for generation 2. If another service owns the port, both values
+move together. Check any host mapping after a change. Generation 1 still
+requires two separate ports.
+
+## Check the active installation
+
+After activation or a service update, open **Tools → InfiniDysk 2 migration**
+and select **Check setup**. This checks the running service, not a release
+preference. It does not install an update, restart a service or change settings.
+If the control is missing, check that both DUMB and the dashboard support it
+and finish any pending recovery first.
+
+- **Arr categories:** InfiniDysk advertises the manual category as well as
+  the saved list. A wildcard does not stand in for a named Arr category.
+  For a missing category, check the linked Arr client and native SAB settings.
+  If the list is locked, change it at its source. Older releases may require
+  a service update or a manual addition before you retry setup.
+- **FUSE tuning:** Support means the running release provides the required
+  settings. It does not prove that the kernel accepted them. Check the
+  [tuning result](../services/core/infinidysk-troubleshooting.md#native-infinidysk-2-reports-fuse-tuning-warnings)
+  and read a file from the consuming application.
+- **rclone refresh:** If offered, select **Enable rclone refresh** to notify
+  the local managed mount when directories change. Restart InfiniDysk when
+  idle, then check again. DUMB preserves custom endpoints, credentials and
+  locked settings. If the RC port changes, review the old address in
+  InfiniDysk before using it again. The short directory cache remains in place.
+
+If a check requires a newer runtime, finish recovery before using the
+service's normal update controls. Do not repeat the migration.
 
 ## Validate and recover
 
@@ -1361,7 +1398,7 @@ commit selection.
 
 Existing `v2_release_version` settings are converted automatically when DUMB
 loads the configuration; do not rename or delete the field yourself. Conversion
-preserves the selected version. A completed migration's initial beta.6 pin is
+preserves the selected version. A completed migration's internal pin is
 released once, while a later deliberate pin is preserved.
 
 Historical rollback actions created with the older release-setting format are

@@ -90,7 +90,7 @@ Silo's embedded UI uses the native Silo port and API. Its separate Jellyfin and 
 <!-- dev:end -->
 
 <!-- dev:start -->
-InfiniDysk 2 currently requires its own root URL. Use its direct local address or configured public origin; embedded subpath login/playback remain unavailable until the backend advertises a validated adapter. Preserve existing stream URL origins and signed paths. See [InfiniDysk 2 authentication](infinidysk-v2-migration.md#authentication-with-the-retained-backend-port).
+InfiniDysk 2 supports embedded sign-in when the backend advertises the native UI adapter and the dashboard supports it. Otherwise, use its direct local address or configured public origin. Preserve existing stream URL origins and signed paths. See [InfiniDysk 2 authentication](infinidysk-v2-migration.md#authentication-with-the-retained-backend-port).
 <!-- dev:end -->
 
 <details class="geek-details" markdown="1">
