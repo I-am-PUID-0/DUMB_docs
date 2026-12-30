@@ -1120,6 +1120,57 @@ do not reuse an expired initial preview token after a long synchronization.
 Only strict `status.actions[action] == true` admits an action; the backend
 rechecks native state, source/target identities and recovery evidence.
 
+A safe `POST /process/infinidysk-v2/postgres/cutover` can still return `409`
+when library protection defers the switch. The following review and recovery
+fields require [DUMB #613](https://github.com/I-am-PUID-0/DUMB/pull/613)
+or an equivalent backend revision. The dashboard interruption controls also
+require [dmbdb #351](https://github.com/I-am-PUID-0/dmbdb/pull/351) or equivalent.
+A `409` alone never authorizes an override.
+
+Refresh `GET /process/infinidysk-v2/postgres/status` and check the optional
+`protection` object. Protocol `1` identifies the current `job_id`, `blocked: true`,
+`allow_stop_now`, a nullable `review_id` and `media_servers`. Each entry has
+a `key` (`plex`, `jellyfin`, `emby` or `silo`) and a `state` (`idle`, `busy`,
+`unknown` or `stop_failed`). Unknown activity is not idle.
+
+Omit override fields for the normal safe attempt. Only for the same confirmed
+`syncing` job, with `allow_stop_now: true` and fresh explicit consent to
+interrupt every listed server, send `protection_override: "stop_now"` and
+`protection_review_id` matching the current review in addition to the usual
+cutover fields. A review is single-use and held in memory for at most five
+minutes. If the server list or activity changes, repeat the safe check and
+obtain fresh consent. Never persist consent, automatically replay an override
+or send `keep_running`. A failed stop blocks cutover.
+
+If a switch completed in InfiniDysk's own UI, DUMB can verify it at startup
+after power loss or during a status read. Neither path sends another cutover
+request or automatically rolls back. DUMB must have started the transfer
+and recorded that InfiniDysk accepted it. An active native transfer is not
+a completed switch. An unconfirmed start or a migration started outside
+DUMB does not qualify.
+
+- [DUMB #613](https://github.com/I-am-PUID-0/DUMB/pull/613) requires a
+  confirmed `syncing` stage. This remains the rule for live status reads.
+- [DUMB #638](https://github.com/I-am-PUID-0/DUMB/pull/638) extends
+  **cold startup only**. On builds containing this change, DUMB can also
+  check a job with `status: "copying"` and `stage: "copying"` or
+  `stage: "verifying"`. An older `recovery_required` record at one of
+  these stages qualifies only for the specific disappeared-transfer
+  warning with a recorded PostgreSQL selection. Other recovery errors
+  do not qualify.
+
+A status read cannot clear an earlier copy record. After correcting and
+checking the failed prerequisite, restart DUMB once to retry startup
+verification, not the copy or switch.
+
+Completion requires a settled PostgreSQL selection, the exact physical
+destination, both retained SQLite copies, a healthy InfiniDysk instance
+and the selected delivery mount. A verified switch reports
+`job.status: "completed"`, `job.external_cutover: true` and
+`job.can_rollback: false`. An unverified provider selection does not
+authorize cancellation or rollback. See
+[recovery after a switch outside DUMB](../features/infinidysk-v2-migration.md#infinidysk-already-shows-postgresql).
+
 Cancel can truncate the dedicated destination's migration tables. Rollback
 does not merge later PostgreSQL writes into SQLite. Environment-managed
 `INFINIDYSK_DATABASE_URL` configurations disable native provider moves, and

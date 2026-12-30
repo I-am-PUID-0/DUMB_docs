@@ -968,11 +968,14 @@ not DUMB's generation 1 SQLite-to-PostgreSQL adapter.
    one. External destinations use **Check destination and review**.
 3. Confirm backups and the destination reset acknowledgement, type the exact
    confirmation, then start native copying and synchronization.
-4. Wait for **Ready to switch — awaiting your approval**. SQLite continues
-   serving your library until you review the backup and destination
-   acknowledgements, type the exact switch confirmation and confirm the switch
-   to PostgreSQL. DUMB never switches automatically. The native restart may
-   retain its process ID; wait for confirmed provider state and service health.
+4. When you see **Ready to switch — awaiting your approval**, the initial
+   copy is complete. The job can stay in `syncing` indefinitely: SQLite still
+   serves your library and PostgreSQL receives new changes. Closing the panel
+   does not interrupt synchronization or approve the switch.
+5. In **DUMB**, review both acknowledgements, type `SWITCH TO POSTGRESQL` and
+   select **Switch to PostgreSQL**. Do not switch in InfiniDysk's own UI.
+   DUMB never switches automatically. The native restart may retain its process
+   ID; wait for DUMB to verify the provider and service health.
 
 The ready notice requires a current, confirmed status check permitting the
 switch for this job. If a check fails or a blocker appears, refresh status and
@@ -1006,6 +1009,42 @@ also works while a request is pending and reports whether the latest check
 succeeded. An uncertain Start is retained without its token or credentials;
 DUMB does not automatically send another Start. Keep checking status instead
 of starting a second copy. Cutover still requires its separate confirmation.
+
+### Library protection deferred the switch
+
+If you see **Library protection deferred PostgreSQL cutover** (HTTP 409),
+DUMB has not asked InfiniDysk to switch. Waiting for `syncing` to finish
+will not resolve it.
+
+Keep the current job. Do not reboot, cancel the copy, drop the destination or
+try to stop services individually. DUMB can block normal service controls
+while the conversion is active.
+
+The interruption review requires **both** the backend changes in
+[DUMB #613](https://github.com/I-am-PUID-0/DUMB/pull/613) and the dashboard
+changes in [dmbdb #351](https://github.com/I-am-PUID-0/dmbdb/pull/351), or
+equivalent revisions. Check the installed builds, not just the image tag.
+An older backend or dashboard cannot offer this choice. Wait for idle servers,
+check their API access and retry the normal switch in DUMB. Do not bypass
+protection in InfiniDysk.
+
+With both changes, review each affected server in the conversion panel:
+
+- **Busy:** let playback, recordings or scans finish. Retry **Switch to
+  PostgreSQL** for a fresh activity check.
+- **Activity unknown:** no visible streams does not prove the server is idle. Check
+  connectivity and the server's **Tools → Library Protection** setup. Silo
+  needs a native application API key, not a compatibility key. See
+  [media-server setup](media-library-protection.md#media-server-setup).
+- **Could not stop:** review the DUMB logs for the named server and resolve the
+  failed stop before retrying. Do not force the switch.
+
+If a busy or unknown server blocks the switch, the panel may offer a separate
+checkbox. Select it **only if you can interrupt all listed servers**. The button
+then changes to **Stop servers and switch to PostgreSQL**. This can interrupt
+playback, scans and recordings. The normal switch remains the safe choice.
+If the review expires or the list changes, retry the normal switch to check
+activity again.
 
 ### Prepare a PostgreSQL destination
 
@@ -1152,13 +1191,84 @@ destination or changing capture state. The private bundle also contains
 connection credentials. If the native
 warning calls for a restart, use a normal managed restart after reviewing it;
 do not delete tables or provider files to clear the notice. A nonempty destination
-still fails a later preview.
+still fails a later preview. If the job is confirmed cancelled and SQLite
+is still active, prepare a **new, empty database** for a new attempt. Keep the
+previous database intact.
 
 Rollback can restore the retained SQLite source while PostgreSQL is unreachable.
 DUMB records the restored file identity before restarting it. If mount recovery
 is delayed, retrying verifies that same SQLite file and its health without
 restoring over writes accepted since the first restart. A missing or replaced
 file remains blocked for investigation.
+
+#### InfiniDysk already shows PostgreSQL
+
+If you switched in InfiniDysk's own UI, **do not switch again in DUMB**.
+Keep DUMB running while you check the result. Do not start another copy,
+cancel or roll back. Preserve PostgreSQL, both SQLite copies, the DUMB
+job record, InfiniDysk's provider settings and independent backups.
+
+DUMB can recognize the completed switch only if **DUMB started the transfer
+and confirmed that InfiniDysk accepted it**. A migration started entirely in
+InfiniDysk, an unconfirmed start or a **Native transfer disappeared** warning
+is not proof of a successful switch.
+
+- [DUMB #613](https://github.com/I-am-PUID-0/DUMB/pull/613) covers a job that
+  DUMB last saw synchronizing (`syncing`).
+- [DUMB #638](https://github.com/I-am-PUID-0/DUMB/pull/638) covers an
+  earlier record: InfiniDysk may have finished and switched while DUMB
+  still showed `copying` or `verifying`. Only startup on a build that
+  **includes this change** can verify that record. The stages alone
+  never authorize a switch.
+- On an older or unknown build, **Refresh status** cannot add recovery
+  support. Verify the replacement build, independent backups and the original
+  configuration, data and database mounts before a planned update or container
+  recreation. If you cannot confirm them, seek help before making changes.
+
+**After a power loss:** Let the next startup on a compatible build check
+whether the switch finished before power was lost. If InfiniDysk is still
+copying or synchronizing, that is not a completed switch. DUMB does not
+replay the switch or roll back to SQLite. It checks the saved provider
+and the original PostgreSQL destination, verifies the SQLite snapshot taken
+before copying and the original SQLite file retained at the switch, and
+checks InfiniDysk health and the selected delivery mount. It can start the
+recorded database and delivery services as needed. Normal service startup
+continues only after verification. A running database or a working library
+alone is not enough.
+
+**If startup pauses for verification**, check the original database, data
+mounts and service availability. **Refresh status** in the conversion panel
+can verify a switch after a confirmed `syncing` stage. It cannot verify an
+earlier copy record or start missing services.
+
+For an earlier `copying` or `verifying` record, first identify and correct
+the failed prerequisite. For example, restore access to the original mount
+and verify that it contains the expected data. Only then restart DUMB once
+to retry the startup checks. This retry does not require a verified message
+in the panel. Do not repeat the copy or switch. If the cause is unclear or
+verification still fails, stop and seek help rather than restarting again.
+
+The [updated dashboard](https://github.com/I-am-PUID-0/dmbdb/pull/351)
+shows the result:
+
+- **PostgreSQL switch verified:** keep both SQLite copies and verify an
+  independent PostgreSQL backup. If verification succeeded during startup,
+  no extra restart is needed. If the switch was verified later in recovery
+  mode and normal services are still paused, restart DUMB once. Check
+  library access, imports and playback. DUMB does not offer rollback for a
+  switch made outside DUMB.
+- **PostgreSQL needs verification:** keep both databases and all recovery
+  files. Follow the checks above. Do not edit provider files or treat this
+  warning as permission to switch again.
+
+If normal startup is paused and the dashboard is unavailable, use an
+authenticated [status request](../api/infinidysk-v2.md#native-generation-2-postgresql)
+(`GET /process/infinidysk-v2/postgres/status`) if the API is available.
+Otherwise, preserve the installation and seek help. Share only redacted
+status and relevant errors, never connection details, credentials or private
+recovery files.
+
+#### After a switch through DUMB
 
 After confirmed PostgreSQL cutover, `infinidysk.sqlite.pre-postgres` is the
 SQLite rollback copy. Keep it until you have a verified PostgreSQL backup and
