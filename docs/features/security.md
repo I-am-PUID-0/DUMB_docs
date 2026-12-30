@@ -46,7 +46,9 @@ On supporting versions, **Overview → Operational anomalies** highlights patter
 - **CLOSE_WAIT:** the other side closed the connection, but the app has held the socket for at least ten minutes of sampling. Check whether the count keeps growing.
 - **Socket replacements:** rapid turnover can come from a busy download or repeated retries. Compare the timing with service logs before treating it as a problem.
 
-These checks need consecutive scheduled network samples. A missing panel, a warm-up message or an unavailable sample is not an all-clear. With activity history enabled, search **Activity** for the rule `socket-health` to find when a pattern was first detected. This is not a record of its duration or resolution.
+Turnover checks need three consecutive intervals between complete scheduled samples within one minute. A long **Custom** network interval or collector backoff can leave turnover unavailable even when DUMB can still report waiting sockets. A missing panel, a warm-up message or an unavailable check is not an all-clear.
+
+With activity history enabled, search **Activity** for the rule `socket-health`. Compare the process ID and start ticks to distinguish different runs of the same service. DUMB records up to 20 new signals per sample, not their full duration or resolution.
 
 ## Choose a profile
 
@@ -190,7 +192,7 @@ Open **Overview → Review baseline** to see learned process identities and publ
 
 ### Check an unrecognized process
 
-Expand the record in **Processes** or **Findings**. **Controller child** and **Controller descendant** describe process ancestry, not a verified task. **Possible external launch** means the parent was not visible across the Docker boundary. Compare the time with maintenance records and container events. This label does not identify an operator or confirm authorization.
+Expand the record in **Processes** or **Findings**. **Controller child** and **Controller descendant** describe process ancestry, not a verified task. **Possible external launch** means the process or one of its ancestors may have started outside the visible Docker process tree. Compare the time with maintenance records and container events. This label does not identify an operator or confirm authorization.
 
 ### Review a service starting up
 

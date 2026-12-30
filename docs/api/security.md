@@ -57,7 +57,7 @@ A process with `ownership: "healthcheck"` and `service: "DUMB health check"` is 
 
 A supervised storage worker can report `ownership: "diagnostic"` and `service: "DUMB storage diagnostic"` while its active launch, process generation, identity and interpreter match. This does not exempt its file or network activity. For `ownership: "unrecognized"`, optional `context` can explain missing parent or launch evidence. Do not parse this text as a status code.
 
-For unrecognized processes and their sockets, optional `launch_origin` describes observed ancestry: `controller_child`, `controller_descendant`, `external_candidate` (a possible launch across the Docker PID boundary) or `unknown`. It does not identify an actor or change ownership, severity or authorization.
+For unrecognized processes and their sockets, optional `launch_origin` describes observed ancestry: `controller_child`, `controller_descendant`, `external_candidate` (the process or an ancestor may have launched across the Docker PID boundary) or `unknown`. It does not identify an actor or change ownership, severity or authorization.
 
 ### Compare controller files with the installed package
 
@@ -98,14 +98,16 @@ Samples are five minutes apart over a maximum 24-hour window. A projection needs
 
 ## Read socket health
 
-The optional `operational` object in `GET /security/overview` is independent of finding counts. Treat a missing field, `state: "unavailable"` or `state: "warming_up"` as insufficient evidence. For `state: "monitoring"`, `total` counts active signals and `items` contains up to 20, highest count first. Each item includes `service`, `kind`, `summary`, `count` and `seconds`.
+The optional `operational` object in `GET /security/overview` is independent of finding counts. Treat a missing field, `state: "unavailable"` or `state: "warming_up"` as insufficient evidence. For `state: "monitoring"`, `total` counts active signals and `items` contains up to 20, highest count first. Each item includes `service`, `kind`, `summary`, `count` and `seconds`. Identify the process instance by `pid`, `start_ticks` and `user`, plus `guest_process` when present. A service can have several process instances.
+
+Check `operational.churn_available` separately. When false, fewer than three consecutive complete sample intervals fit within the last 60 seconds. This can happen with a slow Custom interval or collector backoff, even while other socket checks are active. Do not interpret missing turnover evidence as zero turnover.
 
 | `kind` | Interpretation for one process instance |
 | --- | --- |
 | `close_wait` | `count` sockets observed in `CLOSE_WAIT` for at least 600 seconds. `seconds` is the longest observed wait. |
 | `connection_churn` | At least 50 TCP socket additions and 50 removals within 60 seconds, with additions across at least three intervals. `count` is the smaller total; `seconds` is the sampled window. |
 
-Only complete scheduled samples contribute. With activity history enabled, a new signal can produce an informational network record with `rule: "socket-health"`. Read `socket_count` for the signal magnitude; history reserves `count` for observations. This is not a security finding or a stream of updates. [Check socket health](../features/security.md#check-socket-health).
+Only complete scheduled samples contribute. With activity history enabled, up to 20 newly detected signals per sample can produce informational network records with `rule: "socket-health"`. These records retain the process identity. Read `socket_count` for the signal magnitude; history reserves `count` for observations. This is not a security finding or a stream of updates. [Check socket health](../features/security.md#check-socket-health).
 
 ## Search history
 
