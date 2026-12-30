@@ -188,6 +188,11 @@ in the release settings below. An exact release pin disables automatic updates.
 
 ### Upgrade from 2.x to 3.x
 
+Before upgrading, check any integrations that sign in with a legacy user
+API token. [Audiobookshelf 3.0 removed those tokens](https://github.com/audiobookshelf/audiobookshelf/releases/tag/v3.0.0).
+Switch each affected integration to an API key and verify that it can
+still access the intended library before you upgrade the server.
+
 1. Verify a [backup of your configuration database and metadata](#backups-and-recovery)
    before changing versions. Keep the original media mounts and data paths.
 2. Open Audiobookshelf's **DUMB Config**, clear `commit_sha`, turn off
