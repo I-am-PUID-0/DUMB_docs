@@ -1195,44 +1195,70 @@ file remains blocked for investigation.
 
 #### InfiniDysk already shows PostgreSQL
 
-If InfiniDysk reports PostgreSQL but DUMB still shows synchronization or
-recovery, keep DUMB running. Do not reboot to try recovery, start another copy,
-cancel the job or switch again. Preserve PostgreSQL, both SQLite recovery
-copies, the DUMB job record, InfiniDysk's provider settings and independent
-backups.
+If you switched in InfiniDysk's own UI, **do not switch again in DUMB**.
+Keep DUMB running while you check the result. Do not start another copy,
+cancel or roll back. Preserve PostgreSQL, both SQLite copies, the DUMB
+job record, InfiniDysk's provider settings and independent backups.
 
-This recovery applies only if **DUMB started the original transfer and
-confirmed it reached `syncing`** before someone completed the switch in
-InfiniDysk. It cannot adopt a migration started outside DUMB. A previous
-**Native transfer disappeared** warning is not proof of success.
+DUMB can recognize the completed switch only if **DUMB started the transfer
+and confirmed that InfiniDysk accepted it**. A migration started entirely in
+InfiniDysk, an unconfirmed start or a **Native transfer disappeared** warning
+is not proof of a successful switch.
 
-- **Older or unknown backend:** refreshing cannot add recovery support. Do
-  not restart the old controller. Before a planned update or container
-  recreation, verify that the replacement includes
-  [DUMB #613](https://github.com/I-am-PUID-0/DUMB/pull/613) or equivalent
-  recovery changes. Verify independent backups and preserve the original
-  configuration, data and database mounts. If you cannot confirm the build
-  or the original transfer, seek help before changing the installation.
-- **Backend with those changes:** select **Refresh status**. DUMB can check
-  the retained transfer without repeating the switch. During startup after
-  an update, it also verifies the saved provider, exact PostgreSQL destination,
-  switch-time SQLite copy, service health and delivery mount before resuming
-  normal services. A database name or a working library alone is not enough.
+- [DUMB #613](https://github.com/I-am-PUID-0/DUMB/pull/613) covers a job that
+  DUMB last saw synchronizing (`syncing`).
+- InfiniDysk may have finished copying and switched before DUMB checked
+  again. If the saved job still says `copying` or its last stage was
+  `verifying`, only startup on a build with the changes from
+  [DUMB #637](https://github.com/I-am-PUID-0/DUMB/issues/637) can verify
+  that earlier record. These stages alone never authorize a switch.
+- On an older or unknown build, **Refresh status** cannot add recovery
+  support. Verify the replacement build, independent backups and the original
+  configuration, data and database mounts before a planned update or container
+  recreation. If you cannot confirm them, seek help before making changes.
 
-The [updated dashboard](https://github.com/I-am-PUID-0/dmbdb/pull/351) shows
-the result:
+**After a power loss:** Let the next startup on a compatible build check
+whether the switch finished before power was lost. If InfiniDysk is still
+copying or synchronizing, that is not a completed switch. DUMB does not
+replay the switch or roll back to SQLite. It checks the saved provider
+and the original PostgreSQL destination, verifies the SQLite snapshot taken
+before copying and the original SQLite file retained at the switch, and
+checks InfiniDysk health and the selected delivery mount. It can start the
+recorded database and delivery services as needed. Normal service startup
+continues only after verification. A running database or a working library
+alone is not enough.
 
-- **PostgreSQL switch verified:** DUMB has recognized the completed switch.
-  Keep the SQLite copy and verify an independent PostgreSQL backup. If DUMB
-  started in recovery mode and normal services are still paused after this
-  verification, restart DUMB once to resume normal startup. Check library
-  access, imports and playback. DUMB does **not** offer rollback for a switch
-  made outside DUMB.
-- **PostgreSQL needs verification:** preserve both databases, the conversion
-  records and independent backups. If refreshing does not resolve the warning,
-  request help with the redacted status and relevant errors before restarting.
-  Do not share connection URLs, credentials or private recovery files.
-  Do not cancel, roll back or edit provider files to clear the warning.
+**If startup pauses for verification**, check the original database, data
+mounts and service availability. **Refresh status** in the conversion panel
+can verify a switch after a confirmed `syncing` stage. It cannot verify an
+earlier copy record or start missing services.
+
+For an earlier `copying` or `verifying` record, first identify and correct
+the failed prerequisite. For example, restore access to the original mount
+and verify that it contains the expected data. Only then restart DUMB once
+to retry the startup checks. This retry does not require a verified message
+in the panel. Do not repeat the copy or switch. If the cause is unclear or
+verification still fails, stop and seek help rather than restarting again.
+
+The [updated dashboard](https://github.com/I-am-PUID-0/dmbdb/pull/351)
+shows the result:
+
+- **PostgreSQL switch verified:** keep both SQLite copies and verify an
+  independent PostgreSQL backup. If verification succeeded during startup,
+  no extra restart is needed. If the switch was verified later in recovery
+  mode and normal services are still paused, restart DUMB once. Check
+  library access, imports and playback. DUMB does not offer rollback for a
+  switch made outside DUMB.
+- **PostgreSQL needs verification:** keep both databases and all recovery
+  files. Follow the checks above. Do not edit provider files or treat this
+  warning as permission to switch again.
+
+If normal startup is paused and the dashboard is unavailable, use an
+authenticated [status request](../api/infinidysk-v2.md#native-generation-2-postgresql)
+(`GET /process/infinidysk-v2/postgres/status`) if the API is available.
+Otherwise, preserve the installation and seek help. Share only redacted
+status and relevant errors, never connection details, credentials or private
+recovery files.
 
 #### After a switch through DUMB
 

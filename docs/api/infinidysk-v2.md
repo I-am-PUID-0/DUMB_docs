@@ -1121,15 +1121,26 @@ minutes. If the server list or activity changes, repeat the safe check and
 obtain fresh consent. Never persist consent, automatically replay an override
 or send `keep_running`. A failed stop blocks cutover.
 
-If a switch completed outside DUMB, the updated backend can reconcile only a
-transfer DUMB started and previously confirmed at `syncing`. It does not
-adopt unrelated native migrations. Verification runs during startup or a
-status check without issuing another cutover. This requires a
-matching settled provider and physical target, retained switch-time SQLite
-copy, healthy application and ready delivery mount. Verified completion
-reports `job.status: "completed"`, `job.external_cutover: true` and
-`job.can_rollback: false`. An unverified PostgreSQL selection does not
-authorize cancellation or rollback.
+If a switch completed in InfiniDysk's own UI, DUMB can verify it at startup
+after power loss or during a status read. Neither path sends another cutover
+request or automatically rolls back. DUMB must have started the transfer
+and recorded that InfiniDysk accepted it. A live status read requires a
+confirmed `syncing` stage. On builds with the changes from
+[DUMB #637](https://github.com/I-am-PUID-0/DUMB/issues/637), **startup only**
+can also verify an admitted job still recorded as `copying` with its last
+stage at `copying` or `verifying`. An active native transfer is not a completed
+switch. An unconfirmed start or a migration started outside DUMB does not
+qualify. If verification of an earlier record stalls, a status read cannot
+clear it. After correcting and checking the failed prerequisite, restart
+DUMB once to retry startup verification, not the copy or switch.
+
+Completion requires a settled PostgreSQL selection, the exact physical
+destination, both retained SQLite copies, a healthy InfiniDysk instance
+and the selected delivery mount. A verified switch reports
+`job.status: "completed"`, `job.external_cutover: true` and
+`job.can_rollback: false`. An unverified provider selection does not
+authorize cancellation or rollback. See
+[recovery after a switch outside DUMB](../features/infinidysk-v2-migration.md#infinidysk-already-shows-postgresql).
 
 Cancel can truncate the dedicated destination's migration tables. Rollback
 does not merge later PostgreSQL writes into SQLite. Environment-managed
