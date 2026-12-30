@@ -199,8 +199,8 @@ in the release settings below. An exact release pin disables automatic updates.
    approval to change major versions.
 4. Sign in with your existing account and check the library, listening progress
    and playback. To resume release updates on 3.x, clear any commit pin,
-   disable branch selection, set `release_version` to `latest` and review
-   the automatic update schedule.
+   disable branch selection and set `release_version` to `latest`. Select
+   **Save to File**, then review the automatic update schedule.
 
 DUMB refuses to install 2.x over a recognized 3.x installation. Changing
 the program version cannot undo a database migration. Do not open 3.x data
