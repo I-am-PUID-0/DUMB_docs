@@ -132,16 +132,16 @@ normal service controls without calling unsupported integration endpoints.
      create or reuse TPA's own public route before configuring admin SSO.
    - **Step 4: ForwardAuth** creates a reusable middleware for selected apps
      that do not have their own OIDC login.<!-- release:end --><!-- dev:start -->
-    - **Step 2: DUMB sign-in** appears when the backend advertises `auth_oidc` and creates a dedicated DUMB OIDC client. When `auth_hybrid` is supported, keep **SSO + local fallback** until sign-in is tested. With TPA routing, the wizard creates or verifies the Authelia portal route first, then the DUMB frontend route.
-    - **Step 3: TPA admin sign-in** creates a separate TPA OIDC client. Skip it when TPA is not installed. A compatible TPA release also lets this step create or reuse TPA's own public route before configuring admin SSO.
-    - **Step 4: ForwardAuth** creates a reusable middleware for selected apps that do not have their own OIDC login.<!-- dev:end -->
+    - **2. Recommended — Use Authelia for DUMB sign-in** appears when the backend advertises `auth_oidc` and creates a dedicated DUMB OIDC client. When `auth_hybrid` is supported, keep **SSO + local fallback (recommended)** until sign-in is tested. With TPA routing, the wizard creates or verifies the Authelia portal route first, then the DUMB frontend route.
+    - **3. Optional — Use Authelia for TPA admin sign-in** creates a separate TPA OIDC client. Skip it when TPA is not installed. A compatible TPA release also lets this step create or reuse TPA's own public route before configuring admin SSO.
+    - **4. Optional — Protect other apps with ForwardAuth** creates a reusable middleware for selected apps that do not have their own OIDC login.<!-- dev:end -->
 <!-- dev:start -->
 
 In **Step 2**, choose **Use Traefik Proxy Admin** only if both hostnames
 match the same selected TPA domain. Choose **Manage routes manually** if
 you already provide both routes. Select
 **Review managed link** and check the issuer, callback and route targets
-before **Confirm and link**. If a step fails, [check what completed before retrying](../../features/authentication.md#review-managed-authelia-linking).
+before **Confirm and link**. Linking restarts Authelia, so keep a recovery session open until you have tested sign-in. If a step fails, [check what completed before retrying](../../features/authentication.md#review-managed-authelia-linking).
 <!-- dev:end -->
 ### Enroll the first authenticator
 
