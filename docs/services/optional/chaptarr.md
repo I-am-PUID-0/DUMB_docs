@@ -52,7 +52,7 @@ In Chaptarr, choose the library folders and profiles, configure your own indexer
 ### Connect one download service
 
 1. Enable and configure the intended download service. Select **one** of the following values for `chaptarr.core_service`. Chaptarr accepts one core service, not a list or comma-separated combination.
-2. Review `audiobook_category` (default `chaptarr`) and `ebook_category` (default `chaptarr-ebooks`). Use distinct names of 1–64 letters, digits, hyphens or underscores, starting with a letter or digit. Keep them separate from other apps' categories.
+2. Review `audiobook_category` (default `chaptarr`) and `ebook_category` (default `chaptarr-ebooks`). Use 1–64 ASCII letters, digits, hyphens or underscores. Start each name with a letter or digit. DUMB ignores case when comparing the two names, so `Books` and `books` conflict. Keep them separate from other apps' categories.
 3. Choose the [book folders](#choose-book-folders) or accept the shared default. Review the [setup checklist](../../features/setup-checklist.md) and apply the connection tasks. With a core saved, DUMB also attempts to configure missing clients, categories and roots at DUMB startup. Configure optional links in the checklist, not by relying on a restart.
 
 | Core service | Chaptarr download client | Shared default book folder |
