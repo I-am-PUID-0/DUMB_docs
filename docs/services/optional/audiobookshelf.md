@@ -188,21 +188,29 @@ in the release settings below. An exact release pin disables automatic updates.
 
 ### Upgrade from 2.x to 3.x
 
-Before upgrading, check any integrations that sign in with a legacy user
-API token. [Audiobookshelf 3.0 removed those tokens](https://github.com/audiobookshelf/audiobookshelf/releases/tag/v3.0.0).
-Switch each affected integration to an API key and verify that it can
-still access the intended library before you upgrade the server.
-
 1. Verify a [backup of your configuration database and metadata](#backups-and-recovery)
    before changing versions. Keep the original media mounts and data paths.
-2. Open Audiobookshelf's **DUMB Config**, clear `commit_sha`, turn off
+2. Check whether any integrations use legacy user API tokens.
+   [Audiobookshelf 3.0 removed these tokens](https://github.com/audiobookshelf/audiobookshelf/releases/tag/v3.0.0).
+   If none do, continue to step 3. Otherwise:
+
+    - [API keys were introduced in 2.26.0](https://github.com/audiobookshelf/audiobookshelf/releases/tag/v2.26.0).
+      If your server is older, first update to a compatible **2.x** release
+      that supports API keys, such as `v2.39.0`, using the exact release
+      controls below. Verify the library and take a new backup before
+      proceeding. Keep the original backup too.
+    - While still on 2.x, switch each affected integration to an API key
+      and test access to the intended library. If an integration cannot
+      use API keys, check its upgrade options before moving to 3.x.
+
+3. Open Audiobookshelf's **DUMB Config**, clear `commit_sha`, turn off
    `branch_enabled`, set `release_version_enabled` to `true` and enter a
    published 3.x tag such as `v3.0.1` in `release_version`. Select **Save to File**.
-3. Select **Check for updates**, confirm the target and select **Install
+4. Select **Check for updates**, confirm the target and select **Install
    configured release**. For an exact source build, you can instead use a
    [full commit pin](#branches-and-source-commits). A moving branch is not
    approval to change major versions.
-4. Sign in with your existing account and check the library, listening progress
+5. Sign in with your existing account and check the library, listening progress
    and playback. To resume release updates on 3.x, clear any commit pin,
    disable branch selection and set `release_version` to `latest`. Select
    **Save to File**, then review the automatic update schedule.
