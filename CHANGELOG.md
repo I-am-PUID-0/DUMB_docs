@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.82](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.81...1.27.82) (2026-12-31)
+
+
+### 📖 Documentation
+
+* **audiobookshelf:** explain release selection and major upgrades ([#495](https://github.com/I-am-PUID-0/DUMB_docs/issues/495)) ([d01d14e](https://github.com/I-am-PUID-0/DUMB_docs/commit/d01d14eb36fa7724f8ee1e55cac81819f78738f9))
+
 ## [1.27.81](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.80...1.27.81) (2026-12-31)
 
 
