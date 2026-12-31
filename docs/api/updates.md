@@ -94,12 +94,41 @@ these fields:
 | `major_update_available` | `true` signals a potentially breaking upgrade that requires individual review. |
 | `major_update_version` | Version to show and review. It may differ from `available_version`, the target for the selected source. |
 
-For example, Audiobookshelf on `2.39.0` with `latest` can report
-`available_version: "2.39.0"` alongside a 3.x advisory. When only the major
-remains, expect `status: "blocked"` and `reason: "major_update_requires_selection"`.
-If an older 2.x install also has a compatible update, `status` can still be
-`update_available`. Display both versions; don't substitute the major for
-the eligible 2.x release. Older backends can omit these fields.
+Show the installed version, the eligible target and the major warning
+separately. An advisory alone is **not** an installable update. For example,
+Audiobookshelf on `latest` can return this `update_status`:
+
+```json
+{
+  "status": "update_available",
+  "current_version": "2.38.0",
+  "available_version": "2.39.0",
+  "major_update_available": true,
+  "major_update_version": "v3.0.1"
+}
+```
+
+Here only `2.39.0` is eligible. Once it's installed, Audiobookshelf can report
+`status: "blocked"` and `reason: "major_update_requires_selection"` until the
+operator selects a 3.x release.
+
+Older backends can omit the flag. In that case, use their normal update
+status without inferring a major upgrade. A **true** flag without a usable
+target is different. For example, this incomplete status still needs review:
+
+```json
+{
+  "status": "update_available",
+  "current_version": "1.8.4",
+  "available_version": "2.0.0",
+  "major_update_available": true
+}
+```
+
+If `major_update_version` is missing, blank or invalid, keep the warning
+visible and mark the target as unknown. Don't guess it from `available_version`.
+Block individual and bulk installs for that service, check again and review
+the configured source if the target is still unknown.
 <!-- dev:end -->
 
 ### `POST /process/update-install`
