@@ -43,7 +43,7 @@ through **Install selected**.
 3. If the new major is the install target, choose **Review major update**
    or the matching **Install configured release** action for a saved tag.
    Confirm only the version you reviewed, then handle any separate playback
-   or library protection prompt. If the target changes, check again.
+   or library protection prompt. If the target changes or is missing, check again.
 4. Verify the running version and test the service and its integrations.
 
 If **Override + latest** discovers a major release, the first attempt can

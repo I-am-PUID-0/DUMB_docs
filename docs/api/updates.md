@@ -125,9 +125,15 @@ matching configured-target installation action only when it is needed.
 ```
 
 <!-- dev:start -->
-For an upgrade to a higher major version, ask the operator to review the
-exact target, then send that check's `major_update_version` as
-`confirm_major_version`. For example, if the selected source offers `2.0.0`:
+Send `confirm_major_version` only when all of the following are true:
+
+- The controller advertises `major_update_confirmation: true`.
+- The check for this action reports `major_update_available: true` and a
+  nonempty, valid SemVer `major_update_version` matching `available_version`
+  (ignore only an optional leading `v` or `V`).
+- The operator has reviewed and approved that exact version for this service.
+
+Copy the returned `major_update_version` unchanged. For example:
 
 ```json
 {
@@ -136,16 +142,21 @@ exact target, then send that check's `major_update_version` as
 }
 ```
 
-Confirmation does not select a different source or grant a playback override.
-If the major is only an advisory, follow the service's upgrade procedure and
-check the new selection first. Never supply confirmation from a bulk or
-scheduled job.
+Never infer approval from version numbers, dates, four-part builds, branches,
+commits, or unknown versions. If a flagged target is missing or invalid, stop
+for manual review and check again. For an advisory with a different eligible
+version, follow the service's upgrade procedure and check the new selection
+first. Confirmation neither changes the source nor overrides playback
+protection. Never send it from a bulk or scheduled job.
 
 A missing or stale confirmation returns HTTP 409. Inspect `detail.reason`:
 `major_update_confirmation_required` means the major needs explicit approval;
 `major_update_target_changed` means the reviewed version no longer matches.
-The latter may omit the major fields if the new target isn't a major upgrade.
-Check again and ask for a fresh decision rather than retrying automatically.
+An override can resolve a different release than the saved-source check.
+Apply the same checks to the target in `detail`. After fresh approval, repeat
+the same action (including `allow_override` or `target`) with that exact
+version. If the response lacks a valid major target, run a new check. Never
+retry automatically.
 <!-- dev:end -->
 
 A completed install response can include backend-measured timing fields when
