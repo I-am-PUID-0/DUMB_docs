@@ -180,13 +180,21 @@ Audiobookshelf 2.x still needs an explicit 3.x selection.
 unknown or not comparable as SemVer, DUMB may install without returning
 HTTP 409. Don't send an install or override request to discover the target.
 First verify the installed build, intended release and compatibility manually.
-If you can't verify them, stop. Use `POST /process/update-check` for a
-check of the selected source without installing anything.
+If you can't verify them, stop.
 
-Use the check result for that source. **Override + latest** can resolve a
-different release, so never use a saved-source check to confirm an override.
-If an operator-requested install returns a major upgrade HTTP 409, use the
-`detail` object from that response for that action only.
+`POST /process/update-check` checks the saved source without installing.
+It accepts `process_name` and optional `force`, not `target` or
+`allow_override`. It cannot preview **Override + latest**.
+
+- **Need an exact release?** Don't override. Review the release notes and,
+  if supported, save the exact tag in the service configuration. That
+  changes the saved source. Run a fresh check and use `target: "configured"`
+  only if the reported target matches the reviewed tag. If you can't select
+  and verify the tag, stop.
+- **Want the latest eligible release instead?** Use an override only if
+  the operator accepts a moving target. Never confirm it from a saved-source
+  check. If the install returns a major upgrade HTTP 409, use the `detail`
+  object from that response for that action only.
 
 Send `confirm_major_version` only when all of the following are true:
 
@@ -198,11 +206,13 @@ Send `confirm_major_version` only when all of the following are true:
   and matches `available_version` exactly, ignoring only a leading `v` or `V`.
 - The operator has reviewed and approved that exact version for this service.
 
-Copy the returned `major_update_version` unchanged. For example:
+Copy the returned `major_update_version` unchanged. For example, if the
+configured release was checked and approved as `2.0.0`:
 
 ```json
 {
   "process_name": "Example Service",
+  "target": "configured",
   "confirm_major_version": "2.0.0"
 }
 ```
