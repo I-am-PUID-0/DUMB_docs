@@ -170,7 +170,7 @@ flowchart TD
     accDescr: Check enabled services, review pinned source choices individually and confirm only the available updates you intend to install.
     Open["Open dashboard Updates"] --> Check["Check all"]
     Check --> Rows["Review versions and each service result"]
-    Rows --> Source{"Row says Review source?"}
+    Rows --> Source{"Individual review required?"}
     Source -->|Yes| Individual["Open that service's Updates panel"]
     Source -->|No| Available{"Update available?"}
     Available -->|No| Keep["Keep the current service version"]
@@ -220,6 +220,15 @@ Only rows in the normal **Update available** state can be bulk-selected. A row
 marked **Review source** has a saved release, branch, commit, or version choice;
 open that service page to decide whether to install its configured target or use
 the explicit **Override + latest** action. The bulk workflow never overrides it.
+
+<!-- dev:start -->
+**Major update available** counts once for that service, even when a compatible
+update is available too. **Select available** and **Install selected** never
+include the major upgrade. If a compatible update is offered separately, you
+can still select it. Choose **Review service** to
+[review the major update](../features/auto-update.md#review-a-major-update)
+on the service page.
+<!-- dev:end -->
 
 <!-- dev:start -->
 ### Review protection before a dashboard update

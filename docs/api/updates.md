@@ -83,6 +83,25 @@ Runs a manual update check without installing it.
 }
 ```
 
+<!-- dev:start -->
+On backends advertising `major_update_confirmation` in
+[`GET /process/capabilities`](process.md#get-processcapabilities), a check
+result, cached `update_status`, or an available update notice can include
+these fields:
+
+| Field | Meaning |
+| --- | --- |
+| `major_update_available` | `true` signals a potentially breaking upgrade that requires individual review. |
+| `major_update_version` | Version to show and review. It may differ from `available_version`, the target for the selected source. |
+
+For example, Audiobookshelf on `2.39.0` with `latest` can report
+`available_version: "2.39.0"` alongside a 3.x advisory. When only the major
+remains, expect `status: "blocked"` and `reason: "major_update_requires_selection"`.
+If an older 2.x install also has a compatible update, `status` can still be
+`update_available`. Display both versions; don't substitute the major for
+the eligible 2.x release. Older backends can omit these fields.
+<!-- dev:end -->
+
 ### `POST /process/update-install`
 
 Installs an available update. `allow_override: true` temporarily ignores the
@@ -104,6 +123,30 @@ matching configured-target installation action only when it is needed.
   "target": "configured"
 }
 ```
+
+<!-- dev:start -->
+For an upgrade to a higher major version, ask the operator to review the
+exact target, then send that check's `major_update_version` as
+`confirm_major_version`. For example, if the selected source offers `2.0.0`:
+
+```json
+{
+  "process_name": "Example Service",
+  "confirm_major_version": "2.0.0"
+}
+```
+
+Confirmation does not select a different source or grant a playback override.
+If the major is only an advisory, follow the service's upgrade procedure and
+check the new selection first. Never supply confirmation from a bulk or
+scheduled job.
+
+A missing or stale confirmation returns HTTP 409. Inspect `detail.reason`:
+`major_update_confirmation_required` means the major needs explicit approval;
+`major_update_target_changed` means the reviewed version no longer matches.
+The latter may omit the major fields if the new target isn't a major upgrade.
+Check again and ask for a fresh decision rather than retrying automatically.
+<!-- dev:end -->
 
 A completed install response can include backend-measured timing fields when
 `update_timing_metrics` is advertised:

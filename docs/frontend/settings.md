@@ -236,6 +236,8 @@ Saving applies only the edited policy fields. It does not install an update,
 enable a service, start or stop a process, change a source pin, or save unrelated
 temporary configuration edits. Logging changes may need a separate normal
 service restart. Pins and source-specific update restrictions remain in force.
+**Install updates** does not approve a
+[major update](../features/auto-update.md#review-a-major-update).
 
 **Global auto-restart defaults** has a separate **Save global restart defaults**
 button. Its master switch and defaults apply only to opted-in services, without
