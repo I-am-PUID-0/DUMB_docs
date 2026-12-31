@@ -176,10 +176,17 @@ matching configured-target installation action only when it is needed.
 A source override doesn't bypass major upgrade rules. For example,
 Audiobookshelf 2.x still needs an explicit 3.x selection.
 
-Use the update check for the selected source, or the `detail` object from
-an HTTP 409 major upgrade response for that specific install action. An
-override can resolve a different release: never use a saved-source check
-to confirm **Override + latest**. Use the override's own 409 details.
+**An install request is not a dry run.** If the installed version is missing,
+unknown or not comparable as SemVer, DUMB may install without returning
+HTTP 409. Don't send an install or override request to discover the target.
+First verify the installed build, intended release and compatibility manually.
+If you can't verify them, stop. Use `POST /process/update-check` for a
+check of the selected source without installing anything.
+
+Use the check result for that source. **Override + latest** can resolve a
+different release, so never use a saved-source check to confirm an override.
+If an operator-requested install returns a major upgrade HTTP 409, use the
+`detail` object from that response for that action only.
 
 Send `confirm_major_version` only when all of the following are true:
 
@@ -207,7 +214,8 @@ version, follow the service's upgrade procedure and check the new selection
 first. Confirmation neither changes the source nor overrides playback
 protection. Never send it from a bulk or scheduled job.
 
-A missing or stale confirmation returns HTTP 409. Inspect `detail.reason`:
+When DUMB detects a major upgrade or a changed confirmation target, it
+can stop the install with HTTP 409. Inspect `detail.reason`:
 `major_update_confirmation_required` means the major needs explicit approval;
 `major_update_target_changed` means the reviewed version no longer matches.
 Discard the previous confirmation. Apply the checks above to `detail`.
