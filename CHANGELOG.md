@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.87](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.86...1.27.87) (2026-12-31)
+
+
+### 📖 Documentation
+
+* **updates:** explain major release review and automatic holds ([#523](https://github.com/I-am-PUID-0/DUMB_docs/issues/523)) ([9ad63f0](https://github.com/I-am-PUID-0/DUMB_docs/commit/9ad63f099fb2d9e612035f62aed6655cad5cd378))
+
 ## [1.27.86](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.85...1.27.86) (2026-12-31)
 
 
