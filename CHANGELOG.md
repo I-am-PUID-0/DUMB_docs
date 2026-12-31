@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.86](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.85...1.27.86) (2026-12-31)
+
+
+### 📖 Documentation
+
+* **security:** explain history budgets and current evidence ([#528](https://github.com/I-am-PUID-0/DUMB_docs/issues/528)) ([d4b7686](https://github.com/I-am-PUID-0/DUMB_docs/commit/d4b7686af7bedd09835317ac59ee2a2fbcccea64))
+
 ## [1.27.85](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.84...1.27.85) (2026-12-31)
 
 
