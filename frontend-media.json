@@ -11,13 +11,13 @@
       "catalog_sha256": "c61132760c56c789c8512c9c94d685096a000b4492829d188d6ae71713427eab",
       "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
       "frontend": {
-        "commit": "76c5ea8461394ffff718493165d3ed4b15cb8f24",
+        "commit": "22dc2b6293662c8a1c50cc5cd487ba860affab89",
         "ref": "dev",
         "repository": "https://github.com/I-am-PUID-0/dmbdb",
         "tag": null,
         "version": "1.94.0"
       },
-      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/911adaa70da9-76c5ea846139-c61837a931b9/manifest.json",
+      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/911adaa70da9-22dc2b629366-31d4e90476f2/manifest.json",
       "plan": {
         "backend": {
           "commit": "911adaa70da9e9465b0a7af5188cdc6ea4716364",
@@ -298,7 +298,7 @@
         "channel": "dev",
         "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
         "frontend": {
-          "commit": "76c5ea8461394ffff718493165d3ed4b15cb8f24",
+          "commit": "22dc2b6293662c8a1c50cc5cd487ba860affab89",
           "ref": "dev",
           "repository": "https://github.com/I-am-PUID-0/dmbdb",
           "tag": null,
@@ -560,7 +560,7 @@
             "version": "4.0.20.3014"
           }
         },
-        "plan_sha256": "3b086ed144ab33139d39b25fe98400d87fc05e8ee906c22490ecb0768db3d757",
+        "plan_sha256": "90279371bea9109e04536ae61c645e9839f129ede5dd20aabf58b4f02c0f0fc1",
         "required_scenarios": [
           "dashboard",
           "dashboard-expanded",
@@ -689,8 +689,8 @@
           "installation_backup_zstd"
         ]
       },
-      "plan_sha256": "3b086ed144ab33139d39b25fe98400d87fc05e8ee906c22490ecb0768db3d757",
-      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/911adaa70da9-76c5ea846139-c61837a931b9/manifest.json",
+      "plan_sha256": "90279371bea9109e04536ae61c645e9839f129ede5dd20aabf58b4f02c0f0fc1",
+      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/911adaa70da9-22dc2b629366-31d4e90476f2/manifest.json",
       "tooling_sha256": "2130d23c0fb607740d4d38f67814568609e09ad085b01d6d35c75ce4359e294b"
     },
     "release": {
