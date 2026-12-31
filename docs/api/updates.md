@@ -176,10 +176,15 @@ matching configured-target installation action only when it is needed.
 A source override doesn't bypass major upgrade rules. For example,
 Audiobookshelf 2.x still needs an explicit 3.x selection.
 
+Use the update check for the selected source, or the `detail` object from
+an HTTP 409 major upgrade response for that specific install action. An
+override can resolve a different release: never use a saved-source check
+to confirm **Override + latest**. Use the override's own 409 details.
+
 Send `confirm_major_version` only when all of the following are true:
 
 - The controller advertises `major_update_confirmation: true`.
-- The check for this action reports `major_update_available: true`.
+- That check or 409 `detail` reports `major_update_available: true`.
 - `current_version`, `available_version` and `major_update_version` are all
   comparable SemVer releases, not placeholders, dates or four-part builds.
 - `major_update_version` has a strictly higher major than `current_version`
@@ -205,11 +210,10 @@ protection. Never send it from a bulk or scheduled job.
 A missing or stale confirmation returns HTTP 409. Inspect `detail.reason`:
 `major_update_confirmation_required` means the major needs explicit approval;
 `major_update_target_changed` means the reviewed version no longer matches.
-An override can resolve a different release than the saved-source check.
-Apply the same checks to the target in `detail`. After fresh approval, repeat
-the same action (including `allow_override` or `target`) with that exact
-version. If the response lacks a valid major target, run a new check. Never
-retry automatically.
+Discard the previous confirmation. Apply the checks above to `detail`.
+After fresh approval, repeat the same action (including `allow_override` or
+`target`) with that exact version. If the response lacks a valid major
+target, run a new check. Never retry automatically.
 <!-- dev:end -->
 
 A completed install response can include backend-measured timing fields when
