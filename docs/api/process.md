@@ -250,9 +250,15 @@ The graph omits raw configuration, paths, connection details, credentials and ex
 | Error | What to check |
 |---|---|
 | `400` or `422` | Correct the scope (`400`) or the boolean value for `include_disabled` (`422`). |
-| `409` | Check the inventory for duplicate or invalid process names. Each must be nonempty, no longer than 256 characters and suitable for display, not a path, hostname or URL. |
+| `409` | Check every `process_name`, including disabled processes, for duplicates or invalid characters. See the rules below. |
 | `413` | The inventory exceeds 128 processes (including disabled ones), the graph exceeds 4,096 directed edges or the response exceeds 2 MiB. The request fails rather than returning a truncated map. |
 | `500` | DUMB could not build the shared graph. The response does not expose the underlying exception. |
+
+**Process names:** The route validates the whole inventory before filtering disabled processes.
+
+- Names must be unique, with case preserved: `Example` and `example` are distinct. Use 1–256 characters with at least one letter or number and no leading or trailing whitespace.
+- Use letters, numbers, ordinary spaces, underscores, or the punctuation `.`, `(`, `)`, `+`, `,`, `'`, `&`, `[`, `]` and `-`. A slash is allowed only in the literal sequence ` w/ ` (with a space on each side), as in `rclone w/ RealDebrid`. For example, `Worker #2` fails but `Worker (2)` is valid.
+- Avoid paths, URLs and address-like names. A dot directly between a word character and an ASCII letter is rejected, so `App.Test` fails but `App 2.0` is valid. The route also rejects IPv4-style dotted numbers.
 
 Fall back to per-process reads only if the capability is unsupported or the route is absent. Do not retry each service separately on access denial, timeouts, capacity limits, server errors, or incomplete or malformed responses.
 
