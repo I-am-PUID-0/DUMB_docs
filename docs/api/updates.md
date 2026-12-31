@@ -112,12 +112,24 @@ Here only `2.39.0` is eligible. Once it's installed, Audiobookshelf can report
 `status: "blocked"` and `reason: "major_update_requires_selection"` until the
 operator selects a 3.x release.
 
-Older backends can omit `major_update_available`. If both versions are known,
-display the reported update status. A missing flag proves neither compatibility
-nor consent. If `current_version` is missing, unknown or unparseable, show
-**Installed version unknown** rather than assuming a safe upgrade. Check the
-installed version and review the release notes before including the service
-in an automatic or bulk install.
+Older backends can omit `major_update_available`. Display the reported status;
+a missing flag proves neither compatibility nor consent. For example:
+
+```json
+{
+  "status": "update_available",
+  "current_version": "4.1.2.3456",
+  "available_version": "5.0.0.1234"
+}
+```
+
+Keep the reported label (`4.1.2.3456`) visible for diagnosis. Four-part builds
+and calendar versions can be valid service versions even though DUMB can't
+compare them as SemVer. If `current_version` is absent, unknown, the `0.0.0`
+placeholder or otherwise not comparable, show **Installed SemVer unknown**
+alongside any raw label. Have the operator check the installed build and
+release notes for compatibility before automatic or bulk installation.
+This is client guidance, not a blanket restriction on non-SemVer services.
 
 A **true** flag without a usable target is different. For example, this
 incomplete status still needs review:
@@ -131,20 +143,21 @@ incomplete status still needs review:
 }
 ```
 
-If `major_update_version` is missing, blank or invalid, keep the warning
-visible and mark the target as unknown. Don't guess it from `available_version`.
-Block individual and bulk installs for that service, check again and review
-the configured source if the target is still unknown.
+If any of the three versions is missing, invalid or inconsistent, keep the
+warning visible and mark the upgrade as unverified. Don't guess the major
+target from `available_version`. Block individual and bulk installs for that
+service, check again and review the configured source. A separate eligible
+update on the installed major, as in the Audiobookshelf example, isn't a
+conflict.
 <!-- dev:end -->
 
 ### `POST /process/update-install`
 
-Installs an available update. `allow_override: true` temporarily ignores the
-saved release, branch, commit, or pinned-version selection and installs the
-latest stable release; DUMB restores the saved configuration afterward.
-`target` optionally supplies a supported release selector; `target:
-"configured"` applies the currently configured pinned commit/release/branch
-without clearing or bypassing it.
+Set `allow_override: true` without `target` to request the newest eligible
+stable release for one install. DUMB restores the saved selection afterward.
+`target` accepts supported selectors, not arbitrary release tags.
+For an exact tag, save it in the service configuration and use
+`target: "configured"` to apply that selection without overriding it.
 
 Configured-target update-check responses include
 `configured_target_kind` (`release`, `branch`, or `commit`) and
@@ -160,12 +173,17 @@ matching configured-target installation action only when it is needed.
 ```
 
 <!-- dev:start -->
+A source override doesn't bypass major upgrade rules. For example,
+Audiobookshelf 2.x still needs an explicit 3.x selection.
+
 Send `confirm_major_version` only when all of the following are true:
 
 - The controller advertises `major_update_confirmation: true`.
-- The check for this action reports `major_update_available: true` and a
-  nonempty, valid SemVer `major_update_version` matching `available_version`
-  (ignore only an optional leading `v` or `V`).
+- The check for this action reports `major_update_available: true`.
+- `current_version`, `available_version` and `major_update_version` are all
+  comparable SemVer releases, not placeholders, dates or four-part builds.
+- `major_update_version` has a strictly higher major than `current_version`
+  and matches `available_version` exactly, ignoring only a leading `v` or `V`.
 - The operator has reviewed and approved that exact version for this service.
 
 Copy the returned `major_update_version` unchanged. For example:
