@@ -27,6 +27,7 @@ Concurrent start, stop, restart, update, reset or removal requests for the same 
 | Benchmark an InfiniDysk-backed rclone mount | [Rclone optimizer](rclone-optimizer.md) |
 | Rename a legacy NzbDAV installation to InfiniDysk | [Namespace migration](infinidysk-migration.md) |
 <!-- dev:start -->
+| Map dependencies across services | [Aggregate dependency graph](#get-processdependency-graphaggregate) |
 | Plan and complete a service arrangement | [Setup](setup.md) |
 | Back up or restore a managed installation | [Installation backups](installation-backups.md) |
 | Register an archive destination | [Backup storage](backup-storage.md) |
@@ -226,6 +227,41 @@ If the process manager refuses the stop step, DUMB returns HTTP 409 without laun
 ```
 
 <!-- dev:start -->
+### `GET /process/dependency-graph/aggregate`
+
+Use one read to build a map across services instead of fetching a graph for each process. Check [capabilities](#capabilities) for both `dependency_graph_aggregate: true` and `dependency_graph_aggregate_protocol: 1`. Use the same authentication as for the [single-process graph](#get-processdependency-graph): supply an access token when authentication is enabled. Read [startup readiness](#get-processstartup-status) separately.
+
+```http
+GET /process/dependency-graph/aggregate?scope=all&include_disabled=false HTTP/1.1
+```
+
+Omit `scope` or use `runtime` for required links only. Use `all` to include optional and documented links. With `include_disabled=false` (the default), only enabled processes are queried. A disabled neighbor can still appear in a link. Set `include_disabled=true` to query disabled processes too. Only `true` and `false` are accepted, regardless of case.
+
+A `200` response contains the requested `scope`, a UTC `updated_at` timestamp and three lists:
+
+| List | How to interpret it |
+|---|---|
+| `results` | One `process_name` and `status` per queried process. An `ok` result with no links is valid. A `failed` result marks an incomplete map, not a stopped service. No error detail is returned for that process. Keep the successful results and offer a retry. |
+| `nodes` | Match instances by `process_name` (also `id`), not by service `key` or display `label`. Use `state` only when live status is unavailable. |
+| `edges` | Each `source` → `target` pair points from provider to consumer. Each edge has sorted, unique `signals` codes. For multiple reasons, `strength` takes the strongest value: `hard_runtime`, then `hard_configured`, then `soft_linkage`. The corresponding `classification` is `hard` for required links and `linkage` for optional ones. |
+
+The graph omits raw configuration, paths, connection details, credentials and exception messages. Treat service names and relationships as private.
+
+| Error | What to check |
+|---|---|
+| `400` or `422` | Correct the scope (`400`) or the boolean value for `include_disabled` (`422`). |
+| `409` | Check every `process_name`, including disabled processes, for duplicates or invalid characters. See the rules below. |
+| `413` | The inventory exceeds 128 processes (including disabled ones), the graph exceeds 4,096 directed edges or the response exceeds 2 MiB. The request fails rather than returning a truncated map. |
+| `500` | DUMB could not build the shared graph. The response does not expose the underlying exception. |
+
+**Process names:** The route validates the whole inventory before filtering disabled processes.
+
+- Names must be unique, with case preserved: `Example` and `example` are distinct. Use 1–256 characters with at least one letter or number and no leading or trailing whitespace.
+- Use letters, numbers, ordinary spaces, underscores, or the punctuation `.`, `(`, `)`, `+`, `,`, `'`, `&`, `[`, `]` and `-`. A slash is allowed only in the literal sequence ` w/ ` (with a space on each side), as in `rclone w/ RealDebrid`. For example, `Worker #2` fails but `Worker (2)` is valid.
+- Avoid paths, URLs and address-like names. A dot directly between a word character and an ASCII letter is rejected, so `App.Test` fails but `App 2.0` is valid. The route also rejects IPv4-style dotted numbers.
+
+Fall back to per-process reads only if the capability is unsupported or the route is absent. Do not retry each service separately on access denial, timeouts, capacity limits, server errors, or incomplete or malformed responses.
+
 ### POST `/process/kometa/instances` { #kometa-create }
 
 Use this endpoint when `kometa_instances=true` and you want to **save a disabled instance** without installing or starting it. To plan and start several instances together, use [setup plans](setup.md#kometa-plans) instead.
@@ -603,6 +639,7 @@ Common capability groups:
 | `rclone_optimizer_infinidysk` | InfiniDysk generation 1 rclone optimizer |
 | `mediastorm_initial_admin_password` | No-store bootstrap credential readback |
 <!-- dev:start -->
+| `dependency_graph_aggregate`, `dependency_graph_aggregate_protocol` | [Dependency map for multiple processes](#get-processdependency-graphaggregate); protocol `1` |
 | `setup_arrangements` | Retained service setup plans and action runs |
 | `kometa_instances` | Create one disabled Kometa instance |
 | `kometa_onboarding_instances` | Include named Kometa instances and daily times in setup |
