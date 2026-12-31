@@ -11,13 +11,13 @@
       "catalog_sha256": "c61132760c56c789c8512c9c94d685096a000b4492829d188d6ae71713427eab",
       "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
       "frontend": {
-        "commit": "b9aeb9393bfb289face6c325af517ba4f7c99a3d",
+        "commit": "76c5ea8461394ffff718493165d3ed4b15cb8f24",
         "ref": "dev",
         "repository": "https://github.com/I-am-PUID-0/dmbdb",
         "tag": null,
         "version": "1.94.0"
       },
-      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/694597da408a-b9aeb9393bfb-a542994cebb7/manifest.json",
+      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/694597da408a-76c5ea846139-2af979c025bd/manifest.json",
       "plan": {
         "backend": {
           "commit": "694597da408a7dc0639a068ba67560fa0260ca96",
@@ -298,7 +298,7 @@
         "channel": "dev",
         "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
         "frontend": {
-          "commit": "b9aeb9393bfb289face6c325af517ba4f7c99a3d",
+          "commit": "76c5ea8461394ffff718493165d3ed4b15cb8f24",
           "ref": "dev",
           "repository": "https://github.com/I-am-PUID-0/dmbdb",
           "tag": null,
@@ -337,7 +337,7 @@
                 "dashboard-expanded",
                 "disabled-services"
               ],
-              "sha256": "d4536c736e0e1608dc147bd0b70a91367fbd8f1205edca5ab58ad2b6ee57ffdf"
+              "sha256": "61fbc4f32c74e5a06a8fc1fbc60f04fa84eb357f736744140307c2534b07a58f"
             },
             {
               "path": "pages/login.vue",
@@ -403,7 +403,7 @@
                 "infinidysk-namespace-migration",
                 "postgres-migration"
               ],
-              "sha256": "8cec3e910631fd0fc4a0bac6b991ef5ebcc2d183ff98d80989e3b5edf4df5d53"
+              "sha256": "c50c44013910074cff21371045999e586c27388392ea1eabc3e7319f285b1490"
             },
             {
               "path": "pages/settings.vue",
@@ -426,7 +426,7 @@
                 "settings-onboarding",
                 "settings-contributors"
               ],
-              "sha256": "4f2d9941d05179d6db8a4be8956395a62e877acb16fe3814f0de3c8c36615f2b"
+              "sha256": "81918b720763239558a0a65ce7f5896c59f1f85c32ff3b234c29e6ecf9451f3b"
             },
             {
               "path": "pages/setup-connections.vue",
@@ -560,7 +560,7 @@
             "version": "4.0.20.3014"
           }
         },
-        "plan_sha256": "865a3fd740d5c05881ef30da4ed2127e448544e16b171e8f5710266c2c2af6b7",
+        "plan_sha256": "da05ae4f04cfa3faec038068760d0c38524a61c968718b6a11e5b00095ee26f3",
         "required_scenarios": [
           "dashboard",
           "dashboard-expanded",
@@ -689,8 +689,8 @@
           "installation_backup_zstd"
         ]
       },
-      "plan_sha256": "865a3fd740d5c05881ef30da4ed2127e448544e16b171e8f5710266c2c2af6b7",
-      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/694597da408a-b9aeb9393bfb-a542994cebb7/manifest.json",
+      "plan_sha256": "da05ae4f04cfa3faec038068760d0c38524a61c968718b6a11e5b00095ee26f3",
+      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/694597da408a-76c5ea846139-2af979c025bd/manifest.json",
       "tooling_sha256": "2130d23c0fb607740d4d38f67814568609e09ad085b01d6d35c75ce4359e294b"
     },
     "release": {
