@@ -1,6 +1,18 @@
 # Changelog
 
 
+## [1.27.80](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.79...1.27.80) (2026-12-30)
+
+
+### 🐛 Bug Fixes
+
+* **deps:** update setup-node to 7.2.0 ([#397](https://github.com/I-am-PUID-0/DUMB_docs/issues/397)) ([007c7a6](https://github.com/I-am-PUID-0/DUMB_docs/commit/007c7a65867c9ebd5b1e94bbca5fef5bc2a761af))
+
+
+### 📖 Documentation
+
+* **auth:** explain managed linking and recovery after incomplete changes ([#488](https://github.com/I-am-PUID-0/DUMB_docs/issues/488)) ([2cb3821](https://github.com/I-am-PUID-0/DUMB_docs/commit/2cb38216dd4608f89aea347b51bac4ed9463f53c))
+
 ## [1.27.79](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.78...1.27.79) (2026-12-30)
 
 
