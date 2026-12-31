@@ -639,6 +639,9 @@ Common capability groups:
 | `rclone_optimizer_infinidysk` | InfiniDysk generation 1 rclone optimizer |
 | `mediastorm_initial_admin_password` | No-store bootstrap credential readback |
 <!-- dev:start -->
+| `major_update_confirmation` | [Major release warnings and exact-version confirmation](updates.md#post-processupdate-install) |
+<!-- dev:end -->
+<!-- dev:start -->
 | `dependency_graph_aggregate`, `dependency_graph_aggregate_protocol` | [Dependency map for multiple processes](#get-processdependency-graphaggregate); protocol `1` |
 | `setup_arrangements` | Retained service setup plans and action runs |
 | `kometa_instances` | Create one disabled Kometa instance |
