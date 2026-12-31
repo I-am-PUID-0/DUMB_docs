@@ -29,9 +29,12 @@ No host agent, Docker socket, new container privileges or external reputation se
 
 On dashboards with the new **Overview**, start with **Monitoring coverage** and the last scan. A dash means a count was not reported. A zero does not tell you whether a check ran.
 
+- **Evidence now** separates conditions still observed from historical findings, one-time events and unknowns. It assesses up to the latest 1,000 unresolved findings. Check how many were assessed before interpreting a zero. **Review current findings** opens up to 50 current records, highest severity first. Choose **Back to recent findings** to return to the preview.
 - **Unresolved findings** counts all retained open and acknowledged findings by severity, including historical ones. Select a severity to search **Findings**, or choose **All findings** to search across severities.
 - **Recent findings** previews up to 50 of the latest unresolved records. It shows five cards at first, with **Current** evidence first and higher severity first within each evidence group. Filter by evidence or service and expand a finding. These filters do not change the overall counts.
 - **Activity snapshot** shows sampled sockets by scope and processes by ownership. Choose **Inspect network** or **Inspect processes** for the underlying observations.
+
+A high-severity finding can remain open after a fix. Check its [evidence](#investigate-a-finding) before acting. If the snapshot is stale, refresh it. Older controllers may show only the recent preview, not the evidence breakdown.
 
 When a snapshot has several services, **By service** shows the busiest entries by observation count, not bandwidth or risk. Select a card or choose a service from the list, then use **Filter snapshot** to narrow the results. **Clear snapshot filters** restores the full sample. Use **View history** for earlier observations.
 
@@ -43,7 +46,7 @@ On **Overview** and in **Findings**, a card can group similar warnings on the cu
 
 On supporting versions, **Overview → Operational anomalies** highlights patterns worth troubleshooting, separate from security findings. Select **View sockets** to inspect the service in **Network**.
 
-- **CLOSE_WAIT:** the other side closed the connection, but the app has held the socket for at least ten minutes of sampling. Check whether the count keeps growing.
+- **CLOSE_WAIT:** the other side closed the connection, but the app still holds the socket. DUMB needs ten minutes of observed wait on the same socket and process. An incomplete scan can still confirm an individual wait. Check whether the count grows; other sockets may not have been assessed.
 - **Socket replacements:** rapid turnover can come from a busy download or repeated retries. Compare the timing with service logs before treating it as a problem.
 
 Turnover checks need three consecutive intervals between complete scheduled samples within one minute. A long **Custom** network interval or collector backoff can leave turnover unavailable even when DUMB can still report waiting sockets. A missing panel, a warm-up message or an unavailable check is not an all-clear.
@@ -77,13 +80,21 @@ All three active presets include administrative auditing. Notifications and inco
 | Findings and audit | 30 days | 90 days | 180 days |
 | Storage budget | 25 MiB | 150 MiB | 500 MiB |
 
-To adapt a preset, select it first, then edit a field. The profile becomes **Custom**. For example, start with **Standard** and change the network interval to `30` seconds for fewer connection and listener samples without reducing the activity history period. Set a collection interval to `0` to switch off that collector. **Integrity scan window** uses UTC, not your browser's local time.
+To change collection intervals, start with a preset and edit the interval. The profile becomes **Custom**. For example, start with **Standard** and change the network interval to `30` seconds for fewer connection and listener samples without reducing the activity history period. Set a collection interval to `0` to switch off that collector. **Integrity scan window** uses UTC, not your browser's local time.
 
 **Minimal** checks listeners with processes even though connections are on demand. Once you switch to **Custom**, a zero network interval turns off both scheduled listener and connection checks. Set a nonzero network interval if you need them.
 
-Review the limits before you **Save settings**. A shorter policy can expire existing records. Switching to **Minimal** or setting activity history to zero discards earlier activity history. To restore a preset, select it again and save.
+Review the limits before you **Save settings**. A shorter policy can expire existing records. Switching to **Minimal** or setting activity history to zero discards earlier activity history. To restore a preset, select it again, check the budget and save.
 
 More frequent scans reduce the time between observations but can still miss brief activity. A smaller history budget can shorten the time you have to investigate. Check collection health after changing the profile, particularly on a busy host or a small NAS.
+
+### Set a storage budget
+
+In **Security → Settings**, choose an active profile and enter a positive whole number in **Storage budget (MiB)**. For example, enter `2048` for 2 GiB. Select **Save settings**. Changing just the budget does not switch the profile to Custom. When switching profiles, check the value or choose **Use profile default** to use the size in the table.
+
+The budget is a cleanup target, not reserved disk space or a hard limit. Reducing it can delete older records in batches. Usage can stay above target while cleanup catches up or if the remaining data cannot fit. Check free space on the volume and compare [estimated history and time to budget](#how-much-activity-history-will-fit).
+
+Older controllers may require **Custom** and accept only 10–1,024 MiB. [Check your saved budget before downgrading](#before-downgrading-dumb).
 
 ## Look up an earlier connection
 
@@ -107,19 +118,21 @@ On supported Docker installations, **UDP local resolver** groups cover sockets t
 
 Expand a row in **Network**. Compare **Context** (when shown), the owning process, bind address and port. Expected sockets stay visible. A familiar port alone never identifies a service.
 
-- **InfiniDysk 2:** a temporary loopback listener can serve a local FFprobe media check. A match in the previous or next sample adds context to the original warning; it does not clear it. DUMB must see a direct FFprobe child connect to the same listener. Timing, a reused port or a wildcard bind such as `0.0.0.0` is not enough.
+- **InfiniDysk 2:** a temporary loopback listener can serve a local FFprobe media check. A match in the previous or next sample adds context to the original warning; it does not clear it. DUMB must see a direct FFprobe child connect to the same listener. **Probe activity nearby** is a weaker clue: a probe was active but no direct connection to that listener was verified. An unpaired or incomplete observation is not a confirmed match either.
 - **Silo:** compare the listener with that instance's [native and compatibility ports](../services/core/silo.md#browser-and-client-access). A client using the configured Jellyfin interface need not use Silo's main port.
 - **Traefik:** the [dashboard/API port](../reference/ports.md#dumb-listeners) is one above the managed web port (for example, 18081 for 18080). Even when the port matches, an administrative listener bound beyond loopback still needs review.
 
 ### Investigate an InfiniDysk connection burst
 
-A burst means the observed public socket count grew quickly. Compare the peers with [InfiniDysk 2 provider settings](../services/core/infinidysk.md#generation-2-configuration). If all numeric destinations and ports match the live pool counts and fit the configured capacity, look for an explanation in **Activity** instead of a generic burst finding. Missing evidence or a mismatch keeps the burst eligible for a finding.
+A burst means the observed public socket count grew quickly. If **Context** reports that the pool is still connecting or the live counts are stale, compare again once the service settles. Compare the peers with [InfiniDysk 2 provider settings](../services/core/infinidysk.md#generation-2-configuration). If all numeric destinations and ports match the live pool counts and fit the configured capacity, look for an explanation in **Activity** instead of a generic burst finding. Missing evidence or a mismatch keeps the burst eligible for a finding.
 
 ### Investigate a SABnzbd connection burst
 
 A download can open many connections at once. On controllers that recognize the [managed SABnzbd downloader](../services/optional/sabnzbd.md#manual-first-time-setup), expand the event in **Activity** or **Findings**. Compare **Context** with the enabled servers, ports and connection limits in SABnzbd.
 
 A complete sample can explain the burst when all observed public connections belong to the same verified downloader, match configured numeric TLS server addresses and ports, and fit each server's limit. Security compares local settings, not live provider counters. It does not verify the TLS handshake.
+
+If **Context** says settings permissions do not establish trust, check who can write the file or replace it through its parent. Group write access can still prevent verification even after the [directory protection](configuration.md#check-the-settings-directory) runs. Do not change an entire mount to clear a warning.
 
 A matching count alone is not enough. Keep the hostname your provider recommends rather than switching to an address just to clear a warning.
 
@@ -129,7 +142,7 @@ This option is **off by default**. In **Security → Settings**, choose **Standa
 
 For eligible InfiniDysk 2 or SABnzbd bursts, DUMB can send configured provider names to the system resolver. The resolver may forward or log those names. This check does not contact the provider or run during **Scan now**. Leave it off if you do not want these extra lookups.
 
-Expand the finding and check **Context**. A matching answer helps explain a destination but does not prove who operates it, verify TLS or clear the finding. Missing, changing or overlapping answers can leave the comparison inconclusive.
+Expand the finding and check **Context**. A matching answer helps explain a destination but does not prove who operates it, verify TLS or clear the finding. Missing, changing or overlapping answers can leave the comparison inconclusive. If the check timed out, check both the service and the system resolver. If a lookup stopped after a settings change, review your saved choice rather than assuming the destination failed.
 
 ## Investigate a DUMB sign-in
 
@@ -197,6 +210,8 @@ Expand the record in **Processes** or **Findings**. **Controller child** and **C
 ### Review a service starting up
 
 An app can open a connection before DUMB finishes registering its process. On supporting controllers, a finding can say **Later matched to** followed by the service name. Expand it to see when DUMB matched the process and whether it was the managed app, a child or a helper.
+
+If the detail says the same socket was observed after registration, DUMB verified that specific socket before and after the app registered. This can work even if other parts of the scan were incomplete.
 
 The original service remains **Unrecognized** in that finding. Use **Search records** to find the later name, then check **Processes** and **Network** for the current owner and any separate warnings. The match does not establish that a connection was safe or change your review decision.
 
@@ -302,6 +317,14 @@ DUMB measures **net growth of the whole security database**, including findings 
 
 A missing estimate does not mean unlimited retention. History can be off, still measuring, stable without enough positive growth, or limited by pruning or the storage budget. Stale samples and changes to the measurement window can interrupt the estimate. DUMB does not increase your budget or switch profiles automatically.
 
+### Check why sampling slowed
+
+In **History and storage → Collection pace**, compare **Network sample gap** with the configured interval. The gap measures time between saved network samples. **Sampling slowed** means DUMB is spacing out checks to reduce load.
+
+- If **Collection** is slow, check the number of running processes and sockets. Consider less frequent checks.
+- If **Storage work** is slow, check the configuration volume for contention or low free space.
+- **Compaction lag** tracks how far behind DUMB is in checking older socket records for grouping. It excludes the recent activity DUMB deliberately keeps separate. A backlog does not mean collection stopped.
+
 ### Require the original security store
 
 After first setup, you can pin the security store to this installation. Copy the `installation_id` UUID from the [Security overview](../api/security.md#read-and-change-settings) into `DUMB_SECURITY_EXPECTED_INSTALLATION_ID` in the controller's deployment environment, **outside the managed volume**. Restart DUMB and verify that Security opens with the expected history.
@@ -315,6 +338,8 @@ DUMB excludes the entire `.dumb-security` directory from new [installation backu
 If you need a separate copy, stop DUMB first and protect the entire directory as controller-only data. A host or volume snapshot can include this directory even though DUMB's installation archive does not.
 
 ## Before downgrading DUMB
+
+If the target controller supports Security but limits storage to 10–1,024 MiB, save a budget within that range **before** switching versions. Otherwise it may not load the saved policy. Preserve any history you need before shrinking the budget. Disabling monitoring alone keeps the saved limits.
 
 !!! danger "Disabling monitoring does not protect saved data on an older version"
 
