@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.83](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.82...1.27.83) (2026-12-31)
+
+
+### 📖 Documentation
+
+* **api:** document aggregate dependency reads and fallback ([#493](https://github.com/I-am-PUID-0/DUMB_docs/issues/493)) ([dc7fa0e](https://github.com/I-am-PUID-0/DUMB_docs/commit/dc7fa0ec5ee77bb5a3b88dd136a5a804d827a8b3))
+
 ## [1.27.82](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.81...1.27.82) (2026-12-31)
 
 
