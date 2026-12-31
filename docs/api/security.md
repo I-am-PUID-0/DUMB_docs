@@ -207,9 +207,11 @@ Send three fields to `PUT /security/settings`: copy `installation_id` into `expe
 
 Do not reuse these initial values for an existing installation. Use an explicit `profile` for every update. For a preset, the profile alone selects its defaults **inside** `settings`. For other collection or retention changes, copy the full current policy into `settings`, set its `profile` to `custom` and edit the intended keys. This is not a partial update.
 
-On supporting controllers, set `max_mb` alongside an enabled preset to change only its [storage budget](../features/security.md#set-a-storage-budget). For example, `{"profile":"enhanced","max_mb":2048}` selects Enhanced with a 2 GiB target. Omitting `max_mb` on an enabled preset selects that preset's default. Disabled preserves the previous limits.
+On supporting controllers, set `max_mb` alongside an enabled preset to change only its [storage budget](../features/security.md#set-a-storage-budget). For example, `{"profile":"enhanced","max_mb":2048}` selects Enhanced with a 2 GiB target. Omitting `max_mb` on an enabled preset selects that preset's default. To retain an edited or Custom budget when changing presets, include the value explicitly. Disabled preserves the previous limits.
 
 Use a positive whole number of MiB that your client can transmit exactly. Storage is not preallocated. Large reductions can take multiple cleanup passes. If `health.storage.minimum_budget_mb` is absent, support is unknown: older controllers can require Custom and restrict values to 10–1,024 MiB.
+
+Supporting controllers persist the exact accepted `max_mb`. On downgrade, a controller limited to 10–1,024 MiB reads `10` below the minimum or `1024` above the maximum. This fallback can immediately expire records even when monitoring is disabled. [Preserve history before downgrading](../features/security.md#before-downgrading-dumb). On re-upgrade the original value returns unless the older controller saved a new Security policy. Re-read the effective settings after changing versions.
 
 Check for a boolean `settings.provider_dns` before offering [provider hostname checks](../features/security.md#compare-provider-hostnames-with-dns). Omit the field on older controllers. On supporting controllers, omission defaults to false. To opt in, send `"provider_dns": true` alongside `"profile": "standard"` or `"profile": "enhanced"`, or in a Custom policy with `network_sec` greater than zero. True is invalid for Minimal or Disabled. Consent is tied to the saved revision; include the reviewed choice on each update.
 

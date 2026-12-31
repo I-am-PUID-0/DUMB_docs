@@ -90,7 +90,11 @@ More frequent scans reduce the time between observations but can still miss brie
 
 ### Set a storage budget
 
-In **Security → Settings**, choose an active profile and enter a positive whole number in **Storage budget (MiB)**. For example, enter `2048` for 2 GiB. Select **Save settings**. Changing just the budget does not switch the profile to Custom. When switching profiles, check the value or choose **Use profile default** to use the size in the table.
+In **Security → Settings**, choose an active profile and enter a positive whole number in **Storage budget (MiB)**. For example, enter `2048` for 2 GiB. Select **Save settings**. Changing just the budget does not switch the profile to Custom.
+
+When you switch presets, an unchanged default follows the new preset. For example, switching from Standard to Enhanced changes the default from 150 to 500 MiB. The dashboard keeps a value you edited, a saved nondefault budget or a Custom budget. Choose **Use profile default** to return to the selected preset’s size and follow preset defaults again.
+
+If a saved budget is too large for the browser to represent exactly, the dashboard leaves the field blank and warns you instead of rounding it. Check the original value with an [API client](../api/security.md#read-and-change-settings) that supports large integers before choosing a replacement.
 
 The budget is a cleanup target, not reserved disk space or a hard limit. Reducing it can delete older records in batches. Usage can stay above target while cleanup catches up or if the remaining data cannot fit. Check free space on the volume and compare [estimated history and time to budget](#how-much-activity-history-will-fit).
 
@@ -339,7 +343,13 @@ If you need a separate copy, stop DUMB first and protect the entire directory as
 
 ## Before downgrading DUMB
 
-If the target controller supports Security but limits storage to 10–1,024 MiB, save a budget within that range **before** switching versions. Otherwise it may not load the saved policy. Preserve any history you need before shrinking the budget. Disabling monitoring alone keeps the saved limits.
+!!! warning "A downgrade can remove history immediately"
+
+    [Preserve any history you need](#backups-and-restores) before starting an older controller. Even with monitoring disabled, it can immediately remove records to meet a smaller budget.
+
+A controller that supports Security but only accepts 10–1,024 MiB reads 10 MiB for a smaller saved budget and 1,024 MiB for a larger one. Values within that range stay unchanged.
+
+If you upgrade again without saving Security settings on the older controller, the original budget returns. Saving Security settings there replaces the previous choice. Restoring a budget does not restore deleted records.
 
 !!! danger "Disabling monitoring does not protect saved data on an older version"
 
