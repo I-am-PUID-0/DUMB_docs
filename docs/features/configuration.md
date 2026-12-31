@@ -72,7 +72,12 @@ Changing only the file may not last. An application can create a replacement wit
 
 On supporting builds, DUMB can remove access for other accounts from selected, verified, service-owned settings directories before launching an app. It preserves owner and group permissions. If a simple default ACL grants other accounts read or write access, DUMB can restrict that entry only when the parent has the same simple default ACL. It does not create an ACL, rewrite named entries or recursively change the mount.
 
-Shared locations such as the SABnzbd installation root are not automatically tightened. Review custom paths, separate mounts and complex ACLs on the host. If DUMB cannot verify a change, check its warning and inspect the directory again. A stricter directory mode can remain in place even if the ACL change failed. This launch-time protection is separate from read-only Security monitoring.
+At launch, supporting builds also check the managed SABnzbd, pgAdmin and PostgreSQL data directories. DUMB must verify the alias and an existing settings file owned by the service.
+
+- **SABnzbd:** DUMB can remove write access for other accounts on the directory containing `sabnzbd.ini`. It keeps existing read and traversal permissions so clients can still reach downloads. It does not change files in the download folders.
+- **pgAdmin and PostgreSQL:** this check only narrows inheritance if the directory already denies access to other accounts. It does not change the directory mode.
+
+A change to the default ACL affects new entries in that directory, not just replacement settings. Review custom paths, separate mounts and complex ACLs on the host. If DUMB cannot verify a change, check its warning and inspect the directory again. A stricter directory mode can remain in place even if the ACL change failed. This launch-time protection is separate from read-only Security monitoring.
 
 <details class="geek-details" markdown="1">
 <summary>Which files and permissions does DUMB manage?</summary>

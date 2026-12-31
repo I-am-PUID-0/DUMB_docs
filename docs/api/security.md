@@ -31,6 +31,17 @@ curl --fail -H "Authorization: Bearer $DUMB_ACCESS_TOKEN" \
 
 Check for `security_monitoring=true` and numeric `security_monitoring_protocol=1` in [process capabilities](process.md). On `/security/status`, check `version`, `available`, `enabled` and `reason` before requesting detail. Treat an unsupported version or missing route as unavailable, not as a healthy system with no findings. The dashboard refreshes snapshots over HTTP; security monitoring is separate from the Metrics WebSocket.
 
+## Distinguish review totals from current evidence
+
+`GET /security/overview` reports `counts` by severity across **all** retained open and acknowledged findings. The `findings` preview contains only the latest 50. Neither is a count of currently observed conditions.
+
+On supporting controllers, `evidence_counts` reports:
+
+- `total`: all unresolved findings. `assessed` is the number classified, up to the latest 1,000. When `truncated` is true, older records are excluded from the classification.
+- `current`, `historical`, `event` and `unknown`: counts by [evidence state](#interpret-a-finding) within that assessed set. Their sum equals `assessed`.
+
+`current_findings` contains up to 50 current records from that set, highest severity first and most recent first within each severity. It can overlap `findings`. Use the individual record IDs for actions. If these fields are missing or the snapshot is stale, do not infer a live total from the preview.
+
 ## Check native guest scope
 
 On a compatible native controller, `GET /security/overview` reports `lxc_guest_available` (current eligibility) separately from `settings.lxc_guest` (saved consent). Check both and inspect `coverage` for actual results. If the availability field is missing, omit the scope field when saving: older protocol 1 controllers do not support it.
@@ -78,6 +89,10 @@ On supporting controllers, `inventory.posture` reports separate file and parent 
 
 With expanded targets, a separate application settings check can report `inheritance`. A parent-directory check may also carry this field. `permissive` means a simple POSIX default ACL allows read or write for other accounts and can produce a medium-severity `permissive-settings-inheritance` finding. `restricted` means those bits are clear, `none` means no default ACL was detected and `unknown` means the check was inconclusive. Missing data is not a pass. These values describe inheritance, not current file access.
 
+### Read collection timing
+
+When reported, `health.collection_ms` and `health.storage_ms` measure collection and storage work for the latest scheduled scan. `health.network_gap_seconds` measures elapsed time between consecutive committed scheduled network samples. It needs two samples. These fields can be `null`. A larger `health.interval_multiplier` indicates backoff; it is not a measurement of elapsed time.
+
 ### Read the retention estimate
 
 The optional `health.storage` object describes one local security database:
@@ -85,12 +100,14 @@ The optional `health.storage` object describes one local security database:
 | Field | Meaning |
 | --- | --- |
 | `used_bytes`, `budget_bytes` | Active SQLite pages and configured budget, in bytes. File length can differ. |
+| `minimum_budget_mb` | Minimum budget in MiB. A value of `1` indicates support for independent budgets on enabled presets. |
+| `compaction_lag_seconds` | How far the oldest pending socket record is behind the grouping cutoff. Zero means caught up, not that every row was grouped. `null` if unavailable. |
 | `history_days` | Requested activity retention, not guaranteed coverage. |
 | `oldest_activity` | Oldest retained activity `last_seen` in Unix seconds, or `null` if there is none. |
 | `growth_bytes_per_day` | Net growth of the whole database expressed as bytes per day, not a per-service write rate. `null` outside `estimating`. |
 | `measured_seconds` | Duration of the growth measurement, not the age of retained activity. |
 | `estimated_days` | Estimated effective activity retention, capped at `history_days`. `null` outside `estimating`. |
-| `seconds_to_budget` | Estimated time to consume the remaining budget at the measured growth rate. An integer in seconds, or `null` outside `estimating`. |
+| `seconds_to_budget` | Estimated time to consume the remaining budget at the measured growth rate. An integer in seconds, or `null` outside `estimating` or if the projection exceeds the safe integer range for JavaScript. |
 | `last_pressure` | Latest budget-driven cleanup: `at` (Unix seconds), `before_bytes`, `after_bytes` and `evicted` (records removed in that pass). Otherwise `null`. Ordinary age expiry does not create this report. |
 | `state` | `off` when history is disabled, `limited` after recent age or size pruning or at budget, `measuring` for insufficient or stale samples, `stable` for insufficient positive growth, or `estimating` when a projection is available. |
 
@@ -107,7 +124,9 @@ Check `operational.churn_available` separately. When false, fewer than three con
 | `close_wait` | `count` sockets observed in `CLOSE_WAIT` for at least 600 seconds. `seconds` is the longest observed wait. |
 | `connection_churn` | At least 50 TCP socket additions and 50 removals within 60 seconds, with additions across at least three intervals. `count` is the smaller total; `seconds` is the sampled window. |
 
-Only complete scheduled samples contribute. With activity history enabled, up to 20 newly detected signals per sample can produce informational network records with `rule: "socket-health"`. These records retain the process identity. Read `socket_count` for the signal magnitude; history reserves `count` for observations. This is not a security finding or a stream of updates. [Check socket health](../features/security.md#check-socket-health).
+Turnover requires complete scheduled samples. For `CLOSE_WAIT`, a row with `verified_socket: true` can contribute positive evidence even if the overall scan is incomplete. A brief scheduler delay can preserve accrued wait time without counting the late interval. A missing socket, changed identity or longer interruption breaks continuity. When `operational.partial` is true, only individually verified waits are reported; do not infer coverage of other sockets.
+
+With activity history enabled, up to 20 newly detected signals per sample can produce informational network records with `rule: "socket-health"`. These records retain the process identity. Read `socket_count` for the signal magnitude; history reserves `count` for observations. This is not a security finding or a stream of updates. [Check socket health](../features/security.md#check-socket-health).
 
 ## Search history
 
@@ -158,18 +177,19 @@ The dashboard can group repeats on the visible preview or search page. The API s
 
 A retained `unknown-process`, `unexpected-listener` or `unknown-public-peer` finding can gain `registration_service`, `registration_ownership` (`managed`, `child` or `helper`) and `registration_at` (Unix seconds of the later match). The original `service`, severity, timestamps, count and review status remain intact. Search the later name with `q`; the service filter still uses the original label.
 
-This is a bounded comparison of scheduled samples during service startup. It requires matching process generation, executable path identity, account and ancestry, plus a live managed registration. A reused process ID, incomplete evidence or a similar name is not sufficient. A match does not verify the safety of earlier traffic or suppress separate warnings. Missing fields do not prove a process was unrelated.
+This is a bounded comparison of scheduled samples during service startup. It requires matching process generation, executable path identity, account and ancestry, plus a live managed registration. For an exact TCP match, `registration_evidence: "same_socket"` can link a warning across adjacent startup samples with partial coverage. The same socket, endpoints and process identity must be verified in both samples. A reused process ID or matching port alone is insufficient. A match does not verify the safety of earlier traffic or suppress separate warnings. Missing fields do not prove a process was unrelated.
 
 ### Interpret network context
 
 An observation can include a `context` string explaining the classification. A network row with `infinidysk_native: true` identifies the verified InfiniDysk 2 owner; it does **not** establish that every peer or listener is expected.
 
 - A verified InfiniDysk loopback listener can report `ffprobe_match: "same_sample"` when a direct FFprobe child connected to it. An `unexpected-listener` finding can instead gain `previous_sample` or `next_sample` with `ffprobe_at` (Unix seconds). This requires the same listener socket and process generation in adjacent complete scheduled samples no more than 12 seconds apart. The original warning and review status remain intact.
+- For an unexpected native loopback listener, `listener_context` can indicate a nearby probe (`probe_active`), no verified peer (`unpaired`) or incomplete evidence (`partial`). None of these means `ffprobe_match`.
 - Silo compatibility ports and Traefik's separate API port are checked against the owning service's configuration. An expected port does not remove an administrative exposure warning.
 
 A fully matched **numeric** provider pool can produce an informational `provider-pool` event in network history instead of a generic finding. [InfiniDysk 2](../features/security.md#investigate-an-infinidysk-connection-burst) compares live counts and capacity. [SABnzbd](../features/security.md#investigate-a-sabnzbd-connection-burst) compares trusted settings and configured TLS server limits, not live counters. Like `infinidysk_native`, `sabnzbd_native: true` identifies the managed owner, not the provider.
 
-With `provider_dns` enabled, only eligible scheduled bursts can trigger bounded forward lookups of configured provider names through the system resolver. No reverse lookups of observed peers or lookups during `scan_network`. Even a DNS match adds only `context`: it neither verifies TLS nor changes a `connection-burst` into an exemption. The finding policy still applies.
+With `provider_dns` enabled, only eligible scheduled bursts can trigger bounded forward lookups of configured provider names through the system resolver. No reverse lookups of observed peers or lookups during `scan_network`. Even a DNS match adds only `context`: it neither verifies TLS nor changes a `connection-burst` into an exemption. The finding policy still applies. A diagnostic can describe an incomplete sample, unsettled pool, unsuitable settings permissions, timeout or lookup failure. Display `context` as an explanation, not a stable error code.
 
 ## Read and change settings
 
@@ -185,7 +205,13 @@ Send three fields to `PUT /security/settings`: copy `installation_id` into `expe
 }
 ```
 
-Do not reuse these initial values for an existing installation. Use an explicit `profile` for every update. For a preset, the profile alone is sufficient **inside** `settings`. For individual changes, copy the full current policy into `settings`, set its `profile` to `custom` and edit the intended keys. This is not a partial update.
+Do not reuse these initial values for an existing installation. Use an explicit `profile` for every update. For a preset, the profile alone selects its defaults **inside** `settings`. For other collection or retention changes, copy the full current policy into `settings`, set its `profile` to `custom` and edit the intended keys. This is not a partial update.
+
+On supporting controllers, set `max_mb` alongside an enabled preset to change only its [storage budget](../features/security.md#set-a-storage-budget). For example, `{"profile":"enhanced","max_mb":2048}` selects Enhanced with a 2 GiB target. Omitting `max_mb` on an enabled preset selects that preset's default. To retain an edited or Custom budget when changing presets, include the value explicitly. Disabled preserves the previous limits.
+
+Use a positive whole number of MiB that your client can transmit exactly. Storage is not preallocated. Large reductions can take multiple cleanup passes. If `health.storage.minimum_budget_mb` is absent, support is unknown: older controllers can require Custom and restrict values to 10–1,024 MiB.
+
+Supporting controllers persist the exact accepted `max_mb`. On downgrade, a controller limited to 10–1,024 MiB reads `10` below the minimum or `1024` above the maximum. This fallback can immediately expire records even when monitoring is disabled. [Preserve history before downgrading](../features/security.md#before-downgrading-dumb). On re-upgrade the original value returns unless the older controller saved a new Security policy. Re-read the effective settings after changing versions.
 
 Check for a boolean `settings.provider_dns` before offering [provider hostname checks](../features/security.md#compare-provider-hostnames-with-dns). Omit the field on older controllers. On supporting controllers, omission defaults to false. To opt in, send `"provider_dns": true` alongside `"profile": "standard"` or `"profile": "enhanced"`, or in a Custom policy with `network_sec` greater than zero. True is invalid for Minimal or Disabled. Consent is tied to the saved revision; include the reviewed choice on each update.
 
@@ -201,7 +227,7 @@ The response is the effective policy. Re-read the overview for the current insta
 | `sensitivity` | `balanced`, `strict` or `high_only`. |
 | `notify`, `cooldown_min` | `off`, `medium`, `high` or `critical`; 1–1440 minutes. |
 | `history_days`, `audit_days`, `findings_days` | 1–365 days. Activity history also accepts 0. |
-| `max_mb` | 10–1024 MiB. |
+| `max_mb` | Positive whole MiB; not a hard disk quota. |
 
 All collection intervals use whole seconds up to 604800. In Custom, `network_sec` controls scheduled listener and connection scans together. Minimal is a special case: listeners are checked with the process inventory without retaining connection history. Set `settings` to `{"profile":"disabled"}` to stop monitoring, not a Custom configuration with zero intervals.
 
