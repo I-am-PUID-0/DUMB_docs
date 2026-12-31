@@ -112,9 +112,15 @@ Here only `2.39.0` is eligible. Once it's installed, Audiobookshelf can report
 `status: "blocked"` and `reason: "major_update_requires_selection"` until the
 operator selects a 3.x release.
 
-Older backends can omit the flag. In that case, use their normal update
-status without inferring a major upgrade. A **true** flag without a usable
-target is different. For example, this incomplete status still needs review:
+Older backends can omit `major_update_available`. If both versions are known,
+display the reported update status. A missing flag proves neither compatibility
+nor consent. If `current_version` is missing, unknown or unparseable, show
+**Installed version unknown** rather than assuming a safe upgrade. Check the
+installed version and review the release notes before including the service
+in an automatic or bulk install.
+
+A **true** flag without a usable target is different. For example, this
+incomplete status still needs review:
 
 ```json
 {

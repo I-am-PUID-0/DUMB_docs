@@ -190,6 +190,8 @@ in the release settings below. An exact release pin disables automatic updates.
 **Major update available** can show 3.x even when your 2.x installation is
 up to date. DUMB hasn't pinned a release or changed your settings. Neither a
 scheduled check nor a bulk install moves you to 3.x.
+
+If prompted during the upgrade, confirm only the exact 3.x version you reviewed.
 <!-- dev:end -->
 
 ### Upgrade from 2.x to 3.x
@@ -213,8 +215,7 @@ scheduled check nor a bulk install moves you to 3.x.
    `branch_enabled`, set `release_version_enabled` to `true` and enter a
    published 3.x tag such as `v3.0.1` in `release_version`. Select **Save to File**.
 4. Select **Check for updates**, confirm the target and select **Install
-   configured release**. If prompted, confirm the exact 3.x version you
-   reviewed. For an exact source build, you can instead use a
+   configured release**. For an exact source build, you can instead use a
    [full commit pin](#branches-and-source-commits). A moving branch is not
    approval to change major versions.
 5. Sign in with your existing account and check the library, listening progress
