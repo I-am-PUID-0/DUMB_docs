@@ -316,6 +316,28 @@ class AutomaticReleaseTests(unittest.TestCase):
                 self.assertEqual(self.run_release()["result"], "noop")
                 self.assertEqual(self.api.merges, [])
 
+    def test_newer_non_pr_jobs_cannot_hide_or_replace_the_pr_suite(self):
+        for name in ("Analyze (python)", "Validate release and development docs"):
+            for event in ("push", "schedule", "workflow_dispatch"):
+                with self.subTest(name=name, event=event):
+                    self.api = FakeGitHub()
+                    check = next(c for c in self.api.checks if c["name"] == name)
+                    workflow = next(
+                        w for w in self.api.workflows
+                        if w["check_suite_id"] == check["check_suite"]["id"]
+                    )
+                    self.api.workflows.append(
+                        {**workflow, "event": event, "id": 900, "check_suite_id": 800}
+                    )
+                    self.api.checks.append(
+                        {**check, "id": 901, "check_suite": {"id": 800}}
+                    )
+                    self.assertTrue(release.checks_ready(self.api, HEAD))
+                    check["conclusion"] = "failure"
+                    self.assertFalse(release.checks_ready(self.api, HEAD))
+                    self.api.checks.remove(check)
+                    self.assertFalse(release.checks_ready(self.api, HEAD))
+
     def test_stale_language_check_cannot_complete_a_new_codeql_run_on_same_head(self):
         js = next(
             c for c in self.api.checks if c["name"] == "Analyze (javascript-typescript)"

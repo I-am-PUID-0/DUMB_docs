@@ -38,6 +38,7 @@ AUTHOR = "I-am-PUID-0"
 SEMVER = r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
 TITLE = re.compile(rf"chore\(master\): release ({SEMVER})\Z")
 FILES = {".github/.release-please-manifest.json", "CHANGELOG.md", "pyproject.toml"}
+DOCS_WORKFLOW = (".github/workflows/deploy.yml", "pull_request")
 CODEQL_WORKFLOW = (".github/workflows/codeql.yml", "pull_request")
 CODEQL_JOBS = {
     ("Analyze (python)", "github-actions"),
@@ -49,10 +50,8 @@ CHECKS = {
     *CODEQL_JOBS,
     ("CodeQL", "github-advanced-security"),
 }
-WORKFLOWS = {
-    (".github/workflows/deploy.yml", "pull_request"),
-    CODEQL_WORKFLOW,
-}
+WORKFLOWS = {DOCS_WORKFLOW, CODEQL_WORKFLOW}
+CheckKey = tuple[str, str, int | None]
 BODY_START = ":robot: I have created a release *beep* *boop*\n---"
 BODY_END = (
     "This PR was generated with [Release Please]"
@@ -178,7 +177,7 @@ def validate_changes(api: GitHub, number: int, candidate: dict) -> None:
 
 
 def workflows_ready(
-    api: GitHub, head: str, checks: dict[tuple[str, str], dict]
+    api: GitHub, head: str, checks: dict[CheckKey, dict]
 ) -> bool:
     """A queued rerun blocks release before it creates replacement job checks."""
     latest: dict[tuple[str, str], dict] = {}
@@ -223,17 +222,26 @@ def workflows_ready(
         for key in WORKFLOWS
     ):
         return False
-    # A previous scan of the same SHA (including default setup) can leave
-    # identically named checks. The security app reports in its own suite.
-    suite = latest[CODEQL_WORKFLOW].get("check_suite_id")
-    return type(suite) is int and suite > 0 and all(
-        (checks[key].get("check_suite") or {}).get("id") == suite
-        for key in CODEQL_JOBS
-    )
+    # Pushes, schedules and manual runs can reuse a job name on the same
+    # SHA. Only jobs in the latest required PR suites count. The aggregate
+    # CodeQL report comes from the separate security app, not Actions.
+    for name, app in CHECKS:
+        suite = None
+        if app == "github-actions":
+            workflow = (
+                CODEQL_WORKFLOW if (name, app) in CODEQL_JOBS else DOCS_WORKFLOW
+            )
+            suite = latest[workflow].get("check_suite_id")
+            if type(suite) is not int or suite <= 0:
+                return False
+        check = checks.get((name, app, suite), {})
+        if check.get("status") != "completed" or check.get("conclusion") != "success":
+            return False
+    return True
 
 
 def checks_ready(api: GitHub, head: str) -> bool:
-    latest: dict[tuple[str, str], dict] = {}
+    latest: dict[CheckKey, dict] = {}
     for page in range(1, 11):
         response = api.request(
             f"/repos/{DOCS}/commits/{head}/check-runs?filter=all&per_page=100&page={page}"
@@ -244,25 +252,26 @@ def checks_ready(api: GitHub, head: str) -> bool:
         ):
             raise SyncError("The current-head check results are incomplete.")
         for run in runs:
-            key = (run.get("name"), run.get("app", {}).get("slug"))
-            if key not in CHECKS:
+            name, app = run.get("name"), (run.get("app") or {}).get("slug")
+            if (name, app) not in CHECKS:
                 continue
             if run.get("head_sha") != head or not isinstance(run.get("id"), int):
                 raise SyncError(
                     "A required check result does not belong to this PR head."
                 )
+            suite = None
+            if app == "github-actions":
+                suite = (run.get("check_suite") or {}).get("id")
+                if type(suite) is not int or suite <= 0:
+                    continue
+            key = (name, app, suite)
             if key not in latest or run["id"] > latest[key]["id"]:
                 latest[key] = run
         if page * 100 >= response["total_count"]:
             break
     else:
         raise SyncError("Too many check results to verify this release automatically.")
-    return all(
-        key in latest
-        and latest[key].get("status") == "completed"
-        and latest[key].get("conclusion") == "success"
-        for key in CHECKS
-    ) and workflows_ready(api, head, latest)
+    return workflows_ready(api, head, latest)
 
 
 def automate(
