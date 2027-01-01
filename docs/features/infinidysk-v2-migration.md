@@ -35,8 +35,13 @@ controls.
 The wizard requires DUMB API **2.24.0 or newer**, explicit InfiniDysk 2 capabilities
 and migration protocol **1**. An older, unknown or temporarily unavailable
 backend cannot start a migration. Previously discovered job identities and
-recovery information remain visible. Migration of existing 1.x data uses the
-verified **`v2.0.0-beta.6`** importer. An eligible fresh installation uses the
+recovery information remain visible. For a 1.x migration, review the **importer
+version on the preview**. DUMB uses the verified **v2.4.0** importer for a
+compatible source with history links. Older layouts without that column and
+retained jobs prepared with **v2.0.0-beta.6** keep the earlier converter.
+DUMB does not switch converters to retry a failed import.
+
+An eligible fresh installation uses the
 saved official **2.x** release selection, which defaults to **latest**.
 Review the exact selected tag: a selected prerelease is still a prerelease,
 even though stable 2.x releases are available. The pinned importer is not a
@@ -423,7 +428,10 @@ source locations and available space, and resolve the blocker before retrying.
    Review the detected fresh/migration mode, any source, target directories,
    database and exact mount path.
 2. Keep **historical rclone over WebDAV**, or explicitly choose **native FUSE**.
-   The backend must verify ownership, prerequisites and consumer visibility.
+   For a fresh rclone installation, first enable one managed InfiniDysk
+   rclone mount at the exact library path. The wizard does not create an owner
+   or take over a different mount. If you do not have one, choose native FUSE
+   after checking the requirements below. Review the path in every consumer.
 3. Generate a preview. Review its checks, blockers, warnings and recorded scope,
    including the queued-download policy and any observed count.
    Existing migrations preserve the exact mount path; they do not rename the
@@ -433,9 +441,9 @@ source locations and available space, and resolve the blocker before retrying.
    paths, then type the displayed confirmation. Existing-data migration also
    requires the independent source backup; fresh mode has no v1 source to restore.
    Review the selected 2.x release and its differences from v1; this is not a
-   blanket acknowledgement that stable 2.x is beta. **Existing-source migration
-   still uses the beta.6-pinned importer** and retains its importer-specific risk
-   warning. Fresh mode does not use that importer.
+   blanket acknowledgement that stable 2.x is beta. Review the exact importer
+   in the preview, especially if an older source needs the beta converter.
+   Fresh mode does not run an importer.
    The downstream review confirms existing Arr/media mount paths, remote path
    mappings, symlinks and STRM origins, and that external writers/scanners are
    stopped. It is an operator review, not an automatic audit of external players.
@@ -511,7 +519,7 @@ waiting for activation, which has its own restart-safe verification record.
 ### Fresh preparation reports a changed runtime
 
 An eligible empty installation uses the selected official 2.x release; the
-fixed `v2.0.0-beta.6` importer is for converting existing 1.x data. Supporting
+pinned importer is only for converting existing 1.x data. Supporting
 builds verify a fresh candidate against its selected runtime and retain the
 exact prepared runtime and database fingerprints for activation.
 
@@ -904,7 +912,7 @@ must still identify the same media.
 
 | Mount | Consequences |
 |-------|--------------|
-| rclone over WebDAV | Native FUSE stays off. DUMB uses the generation 2 HTTP endpoint and Basic login, keeps `--links`, and uses a shorter directory-cache policy because 1.x RC refresh notifications are absent. Rclone settings remain rclone-owned. |
+| rclone over WebDAV | Native FUSE stays off. DUMB uses the generation 2 HTTP endpoint and Basic login, keeps `--links`, and keeps a 20-second directory cache even with optional refresh notifications. The first start uses the new endpoint without rewriting the saved command or credentials needed for rollback. |
 | Native FUSE | Requires working FUSE access, permissions and mount visibility in every consumer namespace. The old associated rclone owner must stop and detach before the native mount takes its exact path. Rclone flags and optimizer recommendations do not apply. |
 
 A foreign, ambiguous, busy or stale mount blocks a transition. DUMB does not
@@ -960,11 +968,14 @@ not DUMB's generation 1 SQLite-to-PostgreSQL adapter.
    one. External destinations use **Check destination and review**.
 3. Confirm backups and the destination reset acknowledgement, type the exact
    confirmation, then start native copying and synchronization.
-4. Wait for **Ready to switch — awaiting your approval**. SQLite continues
-   serving your library until you review the backup and destination
-   acknowledgements, type the exact switch confirmation and confirm the switch
-   to PostgreSQL. DUMB never switches automatically. The native restart may
-   retain its process ID; wait for confirmed provider state and service health.
+4. When you see **Ready to switch — awaiting your approval**, the initial
+   copy is complete. The job can stay in `syncing` indefinitely: SQLite still
+   serves your library and PostgreSQL receives new changes. Closing the panel
+   does not interrupt synchronization or approve the switch.
+5. In **DUMB**, review both acknowledgements, type `SWITCH TO POSTGRESQL` and
+   select **Switch to PostgreSQL**. Do not switch in InfiniDysk's own UI.
+   DUMB never switches automatically. The native restart may retain its process
+   ID; wait for DUMB to verify the provider and service health.
 
 The ready notice requires a current, confirmed status check permitting the
 switch for this job. If a check fails or a blocker appears, refresh status and
@@ -998,6 +1009,42 @@ also works while a request is pending and reports whether the latest check
 succeeded. An uncertain Start is retained without its token or credentials;
 DUMB does not automatically send another Start. Keep checking status instead
 of starting a second copy. Cutover still requires its separate confirmation.
+
+### Library protection deferred the switch
+
+If you see **Library protection deferred PostgreSQL cutover** (HTTP 409),
+DUMB has not asked InfiniDysk to switch. Waiting for `syncing` to finish
+will not resolve it.
+
+Keep the current job. Do not reboot, cancel the copy, drop the destination or
+try to stop services individually. DUMB can block normal service controls
+while the conversion is active.
+
+The interruption review requires **both** the backend changes in
+[DUMB #613](https://github.com/I-am-PUID-0/DUMB/pull/613) and the dashboard
+changes in [dmbdb #351](https://github.com/I-am-PUID-0/dmbdb/pull/351), or
+equivalent revisions. Check the installed builds, not just the image tag.
+An older backend or dashboard cannot offer this choice. Wait for idle servers,
+check their API access and retry the normal switch in DUMB. Do not bypass
+protection in InfiniDysk.
+
+With both changes, review each affected server in the conversion panel:
+
+- **Busy:** let playback, recordings or scans finish. Retry **Switch to
+  PostgreSQL** for a fresh activity check.
+- **Activity unknown:** no visible streams does not prove the server is idle. Check
+  connectivity and the server's **Tools → Library Protection** setup. Silo
+  needs a native application API key, not a compatibility key. See
+  [media-server setup](media-library-protection.md#media-server-setup).
+- **Could not stop:** review the DUMB logs for the named server and resolve the
+  failed stop before retrying. Do not force the switch.
+
+If a busy or unknown server blocks the switch, the panel may offer a separate
+checkbox. Select it **only if you can interrupt all listed servers**. The button
+then changes to **Stop servers and switch to PostgreSQL**. This can interrupt
+playback, scans and recordings. The normal switch remains the safe choice.
+If the review expires or the list changes, retry the normal switch to check
+activity again.
 
 ### Prepare a PostgreSQL destination
 
@@ -1144,13 +1191,84 @@ destination or changing capture state. The private bundle also contains
 connection credentials. If the native
 warning calls for a restart, use a normal managed restart after reviewing it;
 do not delete tables or provider files to clear the notice. A nonempty destination
-still fails a later preview.
+still fails a later preview. If the job is confirmed cancelled and SQLite
+is still active, prepare a **new, empty database** for a new attempt. Keep the
+previous database intact.
 
 Rollback can restore the retained SQLite source while PostgreSQL is unreachable.
 DUMB records the restored file identity before restarting it. If mount recovery
 is delayed, retrying verifies that same SQLite file and its health without
 restoring over writes accepted since the first restart. A missing or replaced
 file remains blocked for investigation.
+
+#### InfiniDysk already shows PostgreSQL
+
+If you switched in InfiniDysk's own UI, **do not switch again in DUMB**.
+Keep DUMB running while you check the result. Do not start another copy,
+cancel or roll back. Preserve PostgreSQL, both SQLite copies, the DUMB
+job record, InfiniDysk's provider settings and independent backups.
+
+DUMB can recognize the completed switch only if **DUMB started the transfer
+and confirmed that InfiniDysk accepted it**. A migration started entirely in
+InfiniDysk, an unconfirmed start or a **Native transfer disappeared** warning
+is not proof of a successful switch.
+
+- [DUMB #613](https://github.com/I-am-PUID-0/DUMB/pull/613) covers a job that
+  DUMB last saw synchronizing (`syncing`).
+- [DUMB #638](https://github.com/I-am-PUID-0/DUMB/pull/638) covers an
+  earlier record: InfiniDysk may have finished and switched while DUMB
+  still showed `copying` or `verifying`. Only startup on a build that
+  **includes this change** can verify that record. The stages alone
+  never authorize a switch.
+- On an older or unknown build, **Refresh status** cannot add recovery
+  support. Verify the replacement build, independent backups and the original
+  configuration, data and database mounts before a planned update or container
+  recreation. If you cannot confirm them, seek help before making changes.
+
+**After a power loss:** Let the next startup on a compatible build check
+whether the switch finished before power was lost. If InfiniDysk is still
+copying or synchronizing, that is not a completed switch. DUMB does not
+replay the switch or roll back to SQLite. It checks the saved provider
+and the original PostgreSQL destination, verifies the SQLite snapshot taken
+before copying and the original SQLite file retained at the switch, and
+checks InfiniDysk health and the selected delivery mount. It can start the
+recorded database and delivery services as needed. Normal service startup
+continues only after verification. A running database or a working library
+alone is not enough.
+
+**If startup pauses for verification**, check the original database, data
+mounts and service availability. **Refresh status** in the conversion panel
+can verify a switch after a confirmed `syncing` stage. It cannot verify an
+earlier copy record or start missing services.
+
+For an earlier `copying` or `verifying` record, first identify and correct
+the failed prerequisite. For example, restore access to the original mount
+and verify that it contains the expected data. Only then restart DUMB once
+to retry the startup checks. This retry does not require a verified message
+in the panel. Do not repeat the copy or switch. If the cause is unclear or
+verification still fails, stop and seek help rather than restarting again.
+
+The [updated dashboard](https://github.com/I-am-PUID-0/dmbdb/pull/351)
+shows the result:
+
+- **PostgreSQL switch verified:** keep both SQLite copies and verify an
+  independent PostgreSQL backup. If verification succeeded during startup,
+  no extra restart is needed. If the switch was verified later in recovery
+  mode and normal services are still paused, restart DUMB once. Check
+  library access, imports and playback. DUMB does not offer rollback for a
+  switch made outside DUMB.
+- **PostgreSQL needs verification:** keep both databases and all recovery
+  files. Follow the checks above. Do not edit provider files or treat this
+  warning as permission to switch again.
+
+If normal startup is paused and the dashboard is unavailable, use an
+authenticated [status request](../api/infinidysk-v2.md#native-generation-2-postgresql)
+(`GET /process/infinidysk-v2/postgres/status`) if the API is available.
+Otherwise, preserve the installation and seek help. Share only redacted
+status and relevant errors, never connection details, credentials or private
+recovery files.
+
+#### After a switch through DUMB
 
 After confirmed PostgreSQL cutover, `infinidysk.sqlite.pre-postgres` is the
 SQLite rollback copy. Keep it until you have a verified PostgreSQL backup and
@@ -1287,7 +1405,36 @@ while compatibility forwarding is enabled, including after native UI/API changes
 To use native authentication policy without this relay, configure matching
 backend and frontend ports. Review and update existing client and stream origins
 before removing the old port. Authentication requirements on the native listener
-then follow its own configuration.
+then follow its own configuration. Setup and restart preserve an explicit
+shared port for generation 2. If another service owns the port, both values
+move together. Check any host mapping after a change. Generation 1 still
+requires two separate ports.
+
+## Check the active installation
+
+After activation or a service update, open **Tools → InfiniDysk 2 migration**
+and select **Check setup**. This checks the running service, not a release
+preference. It does not install an update, restart a service or change settings.
+If the control is missing, check that both DUMB and the dashboard support it
+and finish any pending recovery first.
+
+- **Arr categories:** InfiniDysk advertises the manual category as well as
+  the saved list. A wildcard does not stand in for a named Arr category.
+  For a missing category, check the linked Arr client and native SAB settings.
+  If the list is locked, change it at its source. Older releases may require
+  a service update or a manual addition before you retry setup.
+- **FUSE tuning:** Support means the running release provides the required
+  settings. It does not prove that the kernel accepted them. Check the
+  [tuning result](../services/core/infinidysk-troubleshooting.md#native-infinidysk-2-reports-fuse-tuning-warnings)
+  and read a file from the consuming application.
+- **rclone refresh:** If offered, select **Enable rclone refresh** to notify
+  the local managed mount when directories change. Restart InfiniDysk when
+  idle, then check again. DUMB preserves custom endpoints, credentials and
+  locked settings. If the RC port changes, review the old address in
+  InfiniDysk before using it again. The short directory cache remains in place.
+
+If a check requires a newer runtime, finish recovery before using the
+service's normal update controls. Do not repeat the migration.
 
 ## Validate and recover
 
@@ -1361,7 +1508,7 @@ commit selection.
 
 Existing `v2_release_version` settings are converted automatically when DUMB
 loads the configuration; do not rename or delete the field yourself. Conversion
-preserves the selected version. A completed migration's initial beta.6 pin is
+preserves the selected version. A completed migration's internal pin is
 released once, while a later deliberate pin is preserved.
 
 Historical rollback actions created with the older release-setting format are
@@ -1380,6 +1527,9 @@ invalidate this record or select another release. Use **Updates** to install a
 different release; a fresh installation or a requested update resolves latest.
 Active preparation, migration, provider conversion, required restarts and
 unresolved service recovery block runtime updates.
+
+If GitHub limits release checks during startup or an update, follow the
+[GitHub rate limit recovery steps](../services/core/infinidysk-troubleshooting.md#github-rate-limit-blocks-infinidysk-2-startup-or-updates).
 
 Early 2.x installations may not have saved this record. At normal startup,
 DUMB restores their missing program files using the existing configured release

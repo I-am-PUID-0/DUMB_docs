@@ -105,6 +105,10 @@ services:
 Do not keep `ports:` alongside `network_mode: host`. Port publishing is not
 used in host mode, and current Docker Compose versions reject that combination.
 
+<!-- dev:start -->
+[Security monitoring](../features/security.md#understand-network-scope) shows listeners and connections attributed to DUMB. Host interface counters can include unrelated traffic, and loopback does not necessarily mean another DUMB service.
+<!-- dev:end -->
+
 This mode:
 
 - Makes direct access to many DUMB-managed service ports more convenient

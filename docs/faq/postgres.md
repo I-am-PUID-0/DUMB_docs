@@ -65,7 +65,7 @@ advertises `infinidysk` in `postgres_migration_service_keys`. Upstream
 InfiniDysk itself still documents PostgreSQL as new-install-only and tracks
 native migration tooling separately in
 [issue #1012](https://github.com/infinidysk/infinidysk/issues/1012). See the
-[official InfiniDysk PostgreSQL guide](https://github.com/infinidysk/infinidysk/blob/main/docs/operations/postgresql.md).
+[official InfiniDysk PostgreSQL guide](https://www.infinidysk.com/v1/operations/postgresql/).
 
 DUMB requires a successful rehearsal before cutover, migrates and validates
 only `db.sqlite`, preserves the SQLite/configuration rollback data, and leaves

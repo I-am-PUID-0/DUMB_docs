@@ -25,6 +25,78 @@ Use the dashboard to change DUMB settings and the settings of individual applica
 
 <!-- docs:visual scenario=configuration type=video -->
 
+<!-- dev:start -->
+## Verify access to managed settings
+
+The [managed settings protections in DUMB #567](https://github.com/I-am-PUID-0/DUMB/issues/567) limit permissions when DUMB saves supported files. On older controllers, verify access directly rather than assuming these protections are present.
+
+When DUMB saves supported settings, it restricts file access independently of [Security monitoring](security.md#what-file-checks-cover). Security reports what it can observe; it does not change permissions. DUMB does not continuously enforce permissions on files written by applications, host tools or other users.
+
+1. After a save, reopen the setting in the dashboard. Check the application's status and logs after it reloads the settings.
+2. If access fails, check the exact file and its parent directories as the account that needs them. A successful read as root does not prove the service can read the file. Compare the owner and group with the configured service account and check the host's access control lists (ACLs).
+3. Verify the mount and its write policy before changing anything. Correct only the affected file or grant on the host. Do not recursively change ownership or make the configuration tree public. If a file or link is unexpected, keep a private recovery copy and verify its target before retrying.
+
+### Keep controller settings separate
+
+On builds with controller storage isolation, the controller owns the top of `/config`. The configured service group can traverse it to reach application subdirectories. DUMB removes group and other write permissions from this top-level directory. Keep a distinct, non-root service account and preserve each application's access to its own subdirectories.
+
+At startup, DUMB checks `dumb_config.json`, its `.bak` copy, the optional `.env` and the default `users.json` in that directory. These files belong to the controller and allow at most owner read/write access. If ownership cannot be reconciled, check the exact mount and its host permissions. An individually mounted file may need its owner corrected on the host. Do not recursively change the configuration tree.
+
+If you set `DUMB_AUTH_CONFIG_PATH`, use a distinct absolute file path in a dedicated controller-owned directory. The controller must own the file too. Keep it private and avoid symlinks, shared application folders and ancestors writable by other accounts. Before switching paths, back up and preserve the existing authentication database. Verify sign-in after restarting DUMB.
+
+!!! warning "Mount the directory for editable authentication settings"
+
+    DUMB must replace the authentication database atomically. If `users.json` is bind-mounted as a single file, DUMB refuses the change and leaves the original intact. Mount its private containing directory instead. With these protections, an unreadable or malformed authentication database causes a storage error rather than silently disabling sign-in. Verify access before sharing the dashboard, especially on older versions.
+
+### If you changed ownership or permissions on a bind mount
+
+A host-side `chown` or `chmod` affects what DUMB sees inside the container. On builds with controller storage isolation, the outcome depends on the path and what the filesystem permits.
+
+| What changed | What to expect |
+| --- | --- |
+| A supported controller file is still readable by its owner, but now grants wider access | DUMB can tighten its permissions at startup. Opening the authentication store can also tighten an ordinary controller-owned file. Do not rely on continuous repair. |
+| A direct controller file now belongs to the configured service user and group | Startup can restore controller ownership on a verified ordinary file. This includes the selected authentication file directly inside `/config` on builds with direct override repair. |
+| A different account owns the file, owner read access is missing, or the mount refuses a required repair | Startup or recovery can stop. A running API can return a storage error rather than treating unreadable authentication data as disabled sign-in. Correct the specific owner or access rule on the host. |
+| A custom authentication path is nested or outside the managed directory, or the file is an individual bind mount | DUMB does not take over an arbitrary directory or repair a separately mounted authentication file. Check the complete path on the host. Even a readable single-file bind cannot support atomic authentication updates. |
+| An application or media directory changed | Service-specific setup may repair managed paths, but an app can lose access to its settings, downloads or library. Check the affected service account, not just the controller. |
+
+!!! warning "An empty mount is not a permission error"
+
+    If the authentication file is missing at the selected location, DUMB can initialize a new store with sign-in disabled. A wrong or empty mount can look like a new installation. Keep the dashboard private and verify the mount before proceeding. Do not delete the original database or repeat first-time setup to work around an access error.
+
+To recover, stop DUMB before changing files. Preserve a private copy of the original settings and authentication data, including ownership and ACLs. Compare the Compose bind source and destination with the actual mount and any authentication path override. Restore the intended mount and correct only the affected entries. Restart DUMB, verify the existing account can sign in and confirm that protected pages require sign-in in a separate session. Then check the affected services and the next **Security → Posture** scan.
+
+### Check the settings directory
+
+Changing only the file may not last. An application can create a replacement with different permissions inherited from its directory. Check both the current directory permissions and the default ACL for new entries. Review higher-level writable directories too.
+
+On supporting builds, DUMB can remove access for other accounts from selected, verified, service-owned settings directories before launching an app. It preserves owner and group permissions. If a simple default ACL grants other accounts read or write access, DUMB can restrict that entry only when the parent has the same simple default ACL. It does not create an ACL, rewrite named entries or recursively change the mount.
+
+At launch, supporting builds also check the managed SABnzbd, pgAdmin and PostgreSQL data directories. DUMB must verify the alias and an existing settings file owned by the service.
+
+- **SABnzbd:** DUMB can remove write access for other accounts on the directory containing `sabnzbd.ini`. It keeps existing read and traversal permissions so clients can still reach downloads. It does not change files in the download folders.
+- **pgAdmin and PostgreSQL:** this check only narrows inheritance if the directory already denies access to other accounts. It does not change the directory mode.
+
+A change to the default ACL affects new entries in that directory, not just replacement settings. Review custom paths, separate mounts and complex ACLs on the host. If DUMB cannot verify a change, check its warning and inspect the directory again. A stricter directory mode can remain in place even if the ACL change failed. This launch-time protection is separate from read-only Security monitoring.
+
+<details class="geek-details" markdown="1">
+<summary>Which files and permissions does DUMB manage?</summary>
+
+New files created by these writers use `0600` (owner read/write). For an existing ordinary file, DUMB keeps at most the existing owner and group read/write bits. For example, `0644` becomes `0640`, while `0600` and `0400` stay as restrictive. The authentication database, controller migration backup and private AltMount credential writes allow at most `0600`.
+
+These general write limits apply to controller settings, generated Traefik configuration, supported Arr setup and database edits, Bazarr port synchronization, AltMount database changes, SABnzbd listener settings, existing Seerr settings during managed setup and supported **Service Config** saves. They do not apply to every file in an application's directory, downloads or untouched legacy files. The separate startup checks above cover the controller's optional `.env` on supported builds. An application can replace its own files later.
+
+Inspect metadata without printing settings. For example, inside DUMB:
+
+```bash
+stat -c 'mode=%a owner=%u group=%g' /config/dumb_config.json
+```
+
+Substitute the affected file. Unix mode bits alone do not establish effective access on every NAS or mounted filesystem. DUMB checks for ordinary files without extra hard links and rejects unsafe paths or unexpected symlinks. Ordinary replacements use a private temporary file in the same directory. For a supported single-file bind mount, DUMB keeps the mounted file's identity and attempts recovery on write errors. An in-place write is not crash-atomic. Keep an independent, protected backup.
+
+</details>
+<!-- dev:end -->
+
 ## Add an integration token
 
 1. Open **Settings → Tokens**.
@@ -146,6 +218,10 @@ This is a partial example. Use the existing instance's complete configuration or
 | `"infinidysk"` | InfiniDysk |
 | `"altmount"` | AltMount |
 | `["decypharr", "infinidysk", "altmount"]` | Combined workflows |
+
+<!-- dev:start -->
+[Chaptarr](../services/optional/chaptarr.md#first-setup) accepts only one core service. Leave `chaptarr.core_service` empty for manual setup; a list or comma-separated combination is not supported.
+<!-- dev:end -->
 
 For example, set `"core_service": "infinidysk"` on an InfiniDysk-backed Radarr instance. Connections still require the chosen workflow's prerequisites and setup steps. See [Core service routing](../reference/core-service.md) for matching rules and migration considerations.
 

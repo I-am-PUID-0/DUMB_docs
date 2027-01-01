@@ -27,6 +27,40 @@ flowchart LR
 
 The frontend can reconnect while its own update runs. Wait for the final result after reconnection before retrying an install.
 
+<!-- dev:start -->
+## Review a major update
+
+**Major update available** means the first number in a service's semantic
+version increases, for example from `1.8.4` to `2.0.0`. The new release may
+change settings, integrations, or stored data. DUMB reports it even with
+**Install automatically** enabled, but won't install it on a schedule or
+through **Install selected**.
+
+1. Open the service's **Tools → Updates** and select **Check for updates**.
+2. Read the release notes and check whether connected apps support the new
+   version. Verify that you can restore the service's configuration and data.
+   An older executable alone can't undo a database migration.
+3. If the new major is the install target, choose **Review major update**
+   or the matching **Install configured release** action for a saved tag.
+   Confirm only the version you reviewed, then handle any separate playback
+   or library protection prompt. If the target changes or is missing, check again.
+4. Verify the running version and test the service and its integrations.
+
+If **Override + latest** discovers a major release, the first attempt can
+stop for review. Read the new version and warning before choosing
+**Override + latest** again. This confirms one install, not a change to
+your saved source.
+
+Some services offer a compatible update alongside the major release. For
+example, on [Audiobookshelf 2.x](../services/optional/audiobookshelf.md#upgrade-from-2x-to-3x),
+`latest` stays on 2.x. Installing a 2.x update doesn't start the 3.x migration.
+Follow the service guide to select an exact 3.x release first.
+
+DUMB compares semantic versions, not release notes. It doesn't infer a
+major change from a branch, commit, date, four-part build number, or unknown
+version. Check compatibility even if you don't see a warning.
+<!-- dev:end -->
+
 ## Set an update policy
 
 <!-- dev:start -->
@@ -101,7 +135,8 @@ flowchart TD
     E -- Yes --> F
     F -- Check only --> L
     L ==> J
-    F -- Install automatically --> M
+    F -- Eligible for automatic install --> M
+    F -- Needs manual review --> L
     M ==> N
     N ==> G
     G ==> H
@@ -119,8 +154,8 @@ flowchart TD
 
 1. **Initial check** - When a service starts, DUMB checks for available updates
 2. **Version comparison** - Current version is compared with the latest available
-3. **Act** - In `check_only` mode, DUMB leaves the service untouched and records the pending update; in `install` mode, it downloads and applies the update
-4. **Dashboard** - Pending check-only results appear in the dashboard **Updates** badge, service card, and Updates panel
+3. **Act** - In `check_only` mode, DUMB leaves the service untouched and records the pending update; in `install` mode, it applies only updates eligible for automatic installation
+4. **Dashboard** - Pending updates appear in the dashboard **Updates** badge, service card, and Updates panel
 5. **Notify** - Configured DUMB notifications can emit the `update.available` event, while project update notices cover DUMB backend/frontend updates
 6. **Schedule** - Future update checks are scheduled based on the configured interval
 
@@ -213,7 +248,7 @@ Auto-update settings are configured per-service in `dumb_config.json`:
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | `auto_update` | boolean | `false` | Enable scheduled update checks for this service |
-| `auto_update_mode` | string | `"install"` | `check_only` reports pending updates; `install` applies them automatically |
+| `auto_update_mode` | string | `"install"` | `check_only` reports pending updates; `install` applies eligible updates automatically |
 | `auto_update_start_time` | string | `"04:00"` | 24-hour schedule anchor time (`HH:MM`) |
 | `auto_update_interval` | number | `24` | Hours between update checks |
 | `release_version_enabled` | boolean | `false` | Use release version strategy |
@@ -429,6 +464,13 @@ an install queue, and its enabled state and source selection are checked again
 before it runs. DUMB API release checks and scheduled symlink backups use
 separate bounded workers so a slow service update does not occupy the
 scheduler loop.
+
+With [pressure-aware auto-restart](auto-restart.md#when-a-restart-is-deferred)
+enabled, DUMB can also defer a due service update check during sustained
+contention. The check stays due and is reconsidered on a later scheduler
+tick. DUMB does not cancel an update in progress, pause backups or block
+manual checks. Set `dumb.auto_restart.pressure.defer_updates` to `false` to
+keep scheduled checks independent of pressure.
 
 The dashboard Updates panel shows recorded update messages. The
 [update-status API](../api/process.md#get-processupdate-status) also reports

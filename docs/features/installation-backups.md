@@ -34,6 +34,10 @@ flowchart LR
 
 ## What an installation backup contains
 
+Even a complete installation archive **excludes** the controller's private `/config/.dumb-security` directory. It does not back up [security monitoring](security.md#backups-and-restores) settings, the monitoring installation ID or history. Protect older archives and host snapshots that may contain this data.
+
+The dedicated [external connections](external-connections.md#prepare-private-storage) directory is outside installation archives. A fresh restore does not recover its access policy, saved connections or keys. You can [export connection definitions separately](external-connections.md#back-up-or-adopt-connection-definitions), then reconnect with fresh credentials. Host or guest backups may still contain plaintext keys.
+
 The preview inventories DUMB configuration, authentication and signing state,
 managed application configuration and persistent data, managed databases, and
 configured symlink state. Existing data belonging to disabled services is
@@ -417,6 +421,10 @@ other tools' backups are retained separately.
 
 ## Restore an existing or fresh installation
 
+Restoring with a Security-aware DUMB version keeps the destination's private monitoring state in place, even when restoring an older archive. A fresh destination does not import the source's monitoring history or settings. After restart, verify authentication and monitoring on the destination.
+
+Restoring data is different from downgrading DUMB. Before starting a version without Security, [move private monitoring data out of the configuration tree](security.md#before-downgrading-dumb). Disabling monitoring alone is not enough.
+
 A preview verifies the archive before you confirm downtime and replacement:
 
 ```mermaid
@@ -440,6 +448,17 @@ A restore replaces managed state and requires downtime. Keep a separate backup
 of the current installation and keep external writers stopped throughout the
 operation, including any other DUMB container using the same mounted state.
 Restore only archives whose origin you trust.
+
+!!! note "Complete restores on Docker"
+
+    A verified archive is not proof that you can restore it. Rehearse with the **exact DUMB controller build** that created it, using isolated storage at the original container paths.
+
+    On builds with managed link and overlay checks:
+
+    - DUMB leaves standard top-level links such as `/sonarr` in place. The archived and installed links must both point to the directory DUMB expects. That directory must exist and be included separately in the archive. Do not edit links to get past a failed preview.
+    - Docker's writable overlay can prevent DUMB from replacing the image directories `/cli_debrid` and `/zilean`. DUMB keeps them in place only if contents, link targets, ownership, permissions and modification times match the archive. When startup creates `/zilean/app/data` pointing exactly to `/data/zilean` and the archive includes that directory separately, only the modification times of the link and its parent `/zilean/app` may differ. Both times must stay unchanged after preview.
+
+    A mismatch during preview or staging blocks the restore before downtime. If DUMB detects a change after services stop, it may keep them stopped for recovery. Preserve the archive and recovery files, leave links in place and follow the job's recovery instructions. Backup profiles and archive formats are unchanged.
 
 1. Provision the required container image and original container-visible mounts.
    For a fresh installation, open the backup/restore entry before rerunning
@@ -471,6 +490,8 @@ take several minutes; the interface reports verification in progress and does
 not automatically submit another request. This read-only phase does not stop
 applications. Restore staging is also verified before managed writers are stopped
 and live state is replaced.
+
+On builds with [controller storage isolation](configuration.md#keep-controller-settings-separate), DUMB checks controller settings in staging before replacing live data. An older archive or a custom authentication path may need an ownership review even after preview succeeds. Keep the original archive intact and verify the destination mounts and account mappings before retrying.
 
 Archives are checked before extraction into private local staging. Paths,
 checksums and file types are validated; archive links cannot direct extraction

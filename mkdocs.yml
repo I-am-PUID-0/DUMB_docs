@@ -30,17 +30,21 @@ nav:
   - Service pages: frontend/service-pages.md
   - Settings: frontend/settings.md
   - Metrics: frontend/metrics.md
+  - Security: features/security.md
   - Tasks:
     - Overview: features/index.md
     - Configuration: features/configuration.md
     - Backup Storage: features/backup-storage.md
     - Installation Backup & Restore: features/installation-backups.md
     - Usage: features/usage.md
+    - Remote Agents: features/remote-agents.md
     - Service Reset & Removal: features/service-reset.md
     - Authentication: features/authentication.md
     - Auto-restart: features/auto-restart.md
     - Startup lifecycle: features/startup-lifecycle.md
     - Setup Checklist & Automation: features/setup-checklist.md
+    - External Connections: features/external-connections.md
+    - External Connection Administration: features/external-administration.md
     - Auto-update: features/auto-update.md
     - Install Cache & Safe Updates: features/install-cache.md
     - Media Library Protection: features/media-library-protection.md
@@ -144,6 +148,7 @@ nav:
     - Authentication: api/auth.md
     - Health: api/health.md
     - Process Management: api/process.md
+    - Remote Agents: api/remote-agents.md
     - Workflows:
       - Setup automation: api/setup.md
       - Updates: api/updates.md
@@ -157,6 +162,7 @@ nav:
     - Configuration: api/config.md
     - Logs: api/logs.md
     - Metrics: api/metrics.md
+    - Security monitoring: api/security.md
     - Media Library Protection: api/media-library-protection.md
     - Notifications: api/notifications.md
     - AI Assistant: api/ai.md

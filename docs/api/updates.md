@@ -83,14 +83,81 @@ Runs a manual update check without installing it.
 }
 ```
 
+<!-- dev:start -->
+On backends advertising `major_update_confirmation` in
+[`GET /process/capabilities`](process.md#get-processcapabilities), a check
+result, cached `update_status`, or an available update notice can include
+these fields:
+
+| Field | Meaning |
+| --- | --- |
+| `major_update_available` | `true` signals a potentially breaking upgrade that requires individual review. |
+| `major_update_version` | Version to show and review. It may differ from `available_version`, the target for the selected source. |
+
+Show the installed version, the eligible target and the major warning
+separately. An advisory alone is **not** an installable update. For example,
+Audiobookshelf on `latest` can return this `update_status`:
+
+```json
+{
+  "status": "update_available",
+  "current_version": "2.38.0",
+  "available_version": "2.39.0",
+  "major_update_available": true,
+  "major_update_version": "v3.0.1"
+}
+```
+
+Here only `2.39.0` is eligible. Once it's installed, Audiobookshelf can report
+`status: "blocked"` and `reason: "major_update_requires_selection"` until the
+operator selects a 3.x release.
+
+Older backends can omit `major_update_available`. Display the reported status;
+a missing flag proves neither compatibility nor consent. For example:
+
+```json
+{
+  "status": "update_available",
+  "current_version": "4.1.2.3456",
+  "available_version": "5.0.0.1234"
+}
+```
+
+Keep the reported label (`4.1.2.3456`) visible for diagnosis. Four-part builds
+and calendar versions can be valid service versions even though DUMB can't
+compare them as SemVer. If `current_version` is absent, unknown, the `0.0.0`
+placeholder or otherwise not comparable, show **Installed SemVer unknown**
+alongside any raw label. Have the operator check the installed build and
+release notes for compatibility before automatic or bulk installation.
+This is client guidance, not a blanket restriction on non-SemVer services.
+
+A **true** flag without a usable target is different. For example, this
+incomplete status still needs review:
+
+```json
+{
+  "status": "update_available",
+  "current_version": "1.8.4",
+  "available_version": "2.0.0",
+  "major_update_available": true
+}
+```
+
+If any of the three versions is missing, invalid or inconsistent, keep the
+warning visible and mark the upgrade as unverified. Don't guess the major
+target from `available_version`. Block individual and bulk installs for that
+service, check again and review the configured source. A separate eligible
+update on the installed major, as in the Audiobookshelf example, isn't a
+conflict.
+<!-- dev:end -->
+
 ### `POST /process/update-install`
 
-Installs an available update. `allow_override: true` temporarily ignores the
-saved release, branch, commit, or pinned-version selection and installs the
-latest stable release; DUMB restores the saved configuration afterward.
-`target` optionally supplies a supported release selector; `target:
-"configured"` applies the currently configured pinned commit/release/branch
-without clearing or bypassing it.
+Set `allow_override: true` without `target` to request the newest eligible
+stable release for one install. DUMB restores the saved selection afterward.
+`target` accepts supported selectors, not arbitrary release tags.
+For an exact tag, save it in the service configuration and use
+`target: "configured"` to apply that selection without overriding it.
 
 Configured-target update-check responses include
 `configured_target_kind` (`release`, `branch`, or `commit`) and
@@ -104,6 +171,68 @@ matching configured-target installation action only when it is needed.
   "target": "configured"
 }
 ```
+
+<!-- dev:start -->
+A source override doesn't bypass major upgrade rules. For example,
+Audiobookshelf 2.x still needs an explicit 3.x selection.
+
+**An install request is not a dry run.** If the installed version is missing,
+unknown or not comparable as SemVer, DUMB may install without returning
+HTTP 409. Don't send an install or override request to discover the target.
+First verify the installed build, intended release and compatibility manually.
+If you can't verify them, stop.
+
+`POST /process/update-check` checks the saved source without installing.
+It accepts `process_name` and optional `force`, not `target` or
+`allow_override`. It cannot preview **Override + latest**.
+
+- **Need an exact release?** Don't override. Review the release notes and,
+  if supported, save the exact tag in the service configuration. That
+  changes the saved source. Run a fresh check and use `target: "configured"`
+  only if the reported target matches the reviewed tag. If you can't select
+  and verify the tag, stop.
+- **Want the latest eligible release instead?** Use an override only if
+  the operator accepts a moving target. Never confirm it from a saved-source
+  check. If the install returns a major upgrade HTTP 409, use the `detail`
+  object from that response for that action only.
+
+Send `confirm_major_version` only when all of the following are true:
+
+- The controller advertises `major_update_confirmation: true`.
+- That check or 409 `detail` reports `major_update_available: true`.
+- `current_version`, `available_version` and `major_update_version` are all
+  comparable SemVer releases, not placeholders, dates or four-part builds.
+- `major_update_version` has a strictly higher major than `current_version`
+  and matches `available_version` exactly, ignoring only a leading `v` or `V`.
+- The operator has reviewed and approved that exact version for this service.
+
+Copy the returned `major_update_version` unchanged. For example, if the
+configured release was checked and approved as `2.0.0`:
+
+```json
+{
+  "process_name": "Example Service",
+  "target": "configured",
+  "confirm_major_version": "2.0.0"
+}
+```
+
+Never infer approval from version numbers, dates, four-part builds, branches,
+commits, or unknown versions. If a flagged target is missing or invalid, stop
+for manual review and check again. For an advisory with a different eligible
+version, follow the service's upgrade procedure and check the new selection
+first. Confirmation neither changes the source nor overrides playback
+protection. Never send it from a bulk or scheduled job.
+
+When DUMB detects a major upgrade or a changed confirmation target, it
+can stop the install with HTTP 409. Inspect `detail.reason`:
+`major_update_confirmation_required` means the major needs explicit approval;
+`major_update_target_changed` means the reviewed version no longer matches.
+Discard the previous confirmation. Apply the checks above to `detail`.
+After fresh approval, repeat the same action (including `allow_override` or
+`target`) with that exact version. If the response lacks a valid major
+target, run a new check. Never retry automatically.
+<!-- dev:end -->
 
 A completed install response can include backend-measured timing fields when
 `update_timing_metrics` is advertised:

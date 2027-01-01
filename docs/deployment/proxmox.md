@@ -27,6 +27,16 @@ required.
 
 The native helper keeps DUMB and its managed applications in one LXC. Applications in another LXC need an explicit storage-sharing plan.
 
+<!-- dev:start -->
+[Security monitoring](#security-in-a-native-lxc) covers the controller's process tree by default. Monitoring the rest of a dedicated guest requires a separate opt-in.
+
+[Auto-restart](../features/auto-restart.md#when-a-restart-is-deferred) uses
+Linux pressure readings when the LXC can read them. Host readings may include
+work outside the guest. If readings are unavailable, ordinary restart checks
+still work. Do not make the LXC privileged or expose host filesystems for
+this feature.
+<!-- dev:end -->
+
 ```mermaid
 flowchart TD
     Host["Proxmox host: run the reviewed helper"] --> LXC["Dedicated DUMB LXC"]
@@ -111,6 +121,23 @@ journalctl -u dumb -f
 ```
 
 Then continue with [Getting Started](../getting-started/index.md).
+
+<!-- dev:start -->
+## Security in a native LXC
+
+A new installation with the updated controller defaults selects a dashboard that supports Security. An existing installation keeps its saved dashboard choice. If **Workspace → Security** or its scope control is missing, [check the frontend selection](../services/dumb/dumb-frontend.md#choose-a-dashboard-with-security) as well as the controller version. Updating just one of them may not provide both controls.
+
+[Turn on monitoring](../features/security.md#turn-on-monitoring) after signing in. DUMB starts with its own process tree, not every process in the guest. To [include the dedicated LXC](../features/security.md#monitor-a-dedicated-lxc), use an unprivileged guest installed with the native helper and reserved for DUMB. This does not extend monitoring to the Proxmox host or other LXCs.
+
+<details class="geek-details" markdown="1">
+<summary>Why the guest-wide option may not be available</summary>
+
+DUMB checks the native controller under `/opt/dumb`, its `dumb.service` systemd context and the helper's `/etc/dumb/controller-source` record. It also checks guest process and mount isolation, including the guest's own systemd and process view. Linux account files must belong to the guest, not be mounted in from elsewhere.
+
+A generic LXC, a Docker deployment inside an LXC or an unverified process boundary does not qualify just because it runs on Proxmox. Do not create marker files, expose host account files or make the guest privileged to enable this option. Use the narrower scope if the checks cannot establish isolation.
+
+</details>
+<!-- dev:end -->
 
 ## Native runtime updates
 
@@ -216,6 +243,12 @@ managed-service UID. This is required for PostgreSQL POSIX shared memory after
 temporary setup sessions end. Package-provided PostgreSQL, Plex, and Jellyfin
 systemd units are kept inactive because DUMB, not the distribution unit, supervises
 those processes inside this dedicated LXC.
+
+<!-- dev:start -->
+On controllers with [storage isolation](../features/configuration.md#keep-controller-settings-separate), check ownership inside the LXC after installation or update. The controller owns the top of `/config`; application accounts still need access to their own subdirectories.
+
+For a settings access error, [check the file inside the guest](../features/configuration.md#verify-access-to-managed-settings) as the account that uses it. For a host bind mount, also check the unprivileged guest's user and group mappings and the host ACLs. Do not change the whole data tree to fix one file.
+<!-- dev:end -->
 
 ## GPU passthrough and Jellyfin
 
@@ -341,8 +374,13 @@ DUMB_CONTROLLER_BRANCH=dev update
 ```
 
 The branch choice is saved only after the candidate starts and passes the API
-health check, so later `update` runs continue following it. Return to the stable
-release channel with:
+health check, so later `update` runs continue following it.
+
+<!-- dev:start -->
+**Before switching to a controller that predates Security**, stop DUMB and [move its private monitoring directory out of the configuration tree](../features/security.md#before-downgrading-dumb). Disabling monitoring does not prevent older controllers from changing ownership at startup.
+<!-- dev:end -->
+
+Return to the stable release channel with:
 
 ```bash
 DUMB_CONTROLLER_BRANCH=latest update
@@ -373,6 +411,14 @@ Back up at least `/config` and `/data`, plus any application-native backups
 required by the services you enabled. `/mnt/debrid` normally contains live or
 re-creatable mount views and should not be treated as the only copy of data.
 
+<!-- dev:start -->
+A [DUMB installation archive](../features/security.md#backups-and-restores)
+excludes local monitoring state. A full stopped-mode Proxmox backup can include
+it when the configuration directory is on a backed-up volume. Protect that
+backup as sensitive data. After restoring a guest, verify its monitoring
+identity, settings and history as well as its sign-in and service status.
+<!-- dev:end -->
+
 !!! warning "Proxmox snapshot backups and FUSE"
 
     Proxmox [strongly advises against FUSE mounts inside an LXC](https://pve.proxmox.com/pve-docs/pct.1.html)
@@ -381,6 +427,12 @@ re-creatable mount views and should not be treated as the only copy of data.
     the exact backup mode and mount stack before relying on it.
 
 ## Existing Plex or Arr applications in other LXCs
+
+<!-- dev:start -->
+To [save a connection to an existing service](../features/external-connections.md) without moving it into DUMB, [provision the private directories and policy](../features/external-connections.md#prepare-private-storage) at `/var/lib/dumb-external-connections` inside the **DUMB LXC**. Neither a fresh helper install nor a controller update provisions this optional store. The helper runs `dumb.service` as root; verify the effective account if you customized the unit. Keep this directory outside `/opt/dumb` and the managed application paths. A full guest backup can include its plaintext keys.
+
+Saving a connection does not share files between guests.
+<!-- dev:end -->
 
 An external Plex or Arr LXC cannot see `/mnt/debrid` merely because it uses the
 same path name. It needs a separately designed storage boundary that exposes

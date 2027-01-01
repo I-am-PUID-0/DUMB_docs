@@ -113,10 +113,14 @@ Existing external Radarr, Sonarr, Lidarr and Whisparr servers can be registered 
 
 Lists such as external servers and indexers have individual entries with guided fields. Choosing an installed indexer definition refreshes its advertised settings, including masked credential inputs. Entries omitted from a later draft do not authorize deleting native settings.
 
-If you deselect an external Arr connection, its registration and native settings
-remain intact, but the checklist recalculates required connection tasks from the
-current arrangement. A previously selected external service does not remain a
-blocking requirement just because its registration is retained.
+<!-- dev:start -->
+If you deselect an external Arr connection and recheck the saved arrangement,
+its connection tasks are no longer required or shown as pending work. DUMB
+retains earlier verification evidence as history, not as a current check.
+Selecting that connection again requires fresh verification. A failure on a
+connection that is still selected remains visible. Deselecting does not instruct
+DUMB to delete the external registration or change the server's native settings.
+<!-- dev:end -->
 
 Choices refresh as you select targets. Some profiles, roots or generated keys are
 discoverable only after first start or initial account setup. An unavailable menu
@@ -334,6 +338,8 @@ provider/account, Arr connection and import-strategy tasks remain manual where
 no audited adapter exists. DUMB does not run generation 1 settings automation
 against the native runtime or count those tasks as verified.
 
+[Chaptarr book setup](../services/optional/chaptarr.md#connect-one-download-service) can use an already configured InfiniDysk 2 SAB endpoint after DUMB verifies its active key and checks that no recovery is pending. This does not configure your Usenet provider accounts or change the mount or import strategy.
+
 Keep existing media paths, symlinks and STRM origins under review. The mount
 choice alone does not rewrite them or prove external playback. See the
 [InfiniDysk 2 guide](infinidysk-v2-migration.md).
@@ -360,8 +366,9 @@ The actual checklist depends on selections and supported application interfaces:
 | Services | DUMB can handle or guide | Decisions or checks that remain yours |
 |---|---|---|
 | Decypharr, InfiniDysk 1, AltMount | Provider inputs/references, selected Arr clients, categories, roots and managed mounts; supported guarded AltMount account/WebDAV setup | Account limits, indexer accounts, administrator/import decisions, credential-rotation/restart consent, external mounts and real imports |
-| InfiniDysk 2 | Guarded native installation/migration handoff, detected runtime/mount topology and path prerequisites | Native provider/account, Arr-link and import-strategy configuration until an audited generation 2 adapter is advertised; external playback and real imports |
+| InfiniDysk 2 | Guarded native installation/migration handoff, detected runtime/mount topology and path prerequisites; selected Chaptarr SAB connection and book categories | Native provider accounts, other unsupported Arr links, import strategy, external playback and real imports |
 | Radarr, Sonarr, Lidarr, Whisparr | Selected workflow links and discovered connection choices; supported Lidarr existing-root quality/metadata defaults | Content and quality/language/upgrade policy; a tier in a name does not configure it |
+| [Chaptarr](../services/optional/chaptarr.md#first-setup) | One explicitly selected download service, audiobook and ebook categories, shared or separate roots, optional Prowlarr assignment and Audiobookshelf import notification | Leave the core blank for manual setup. Review native authentication, profiles, indexers, monitoring, library mappings and a real book import |
 | Prowlarr and supported native Arr indexers | Explicit Arr assignments, schema-backed private/Usenet indexer inputs, preserved native definitions, connection tests and reviewed adoption | Indexer accounts, selected definitions, categories/tags and deliberate enablement/synchronization policy |
 | Cleanuparr | Selected supported Arr/download-client connections, explicit NeutArr transition and retained verification tasks | Search and cleanup policy, activation, unmatched migration settings and real import checks |
 | NeutArr | Selected owned Arr connections and opt-out reconciliation | Search schedules, limits and upgrade policy; intentional user disables remain preserved |

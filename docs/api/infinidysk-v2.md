@@ -85,8 +85,11 @@ Normal post-activation runtime updates require
 `infinidysk_v2_runtime_updates: true` and
 `infinidysk_v2_runtime_updates_protocol: 1`. They use the existing
 `POST /process/update-check` and `POST /process/update-install` routes.
-Existing-source migration preparation and recovery remain fixed to the verified
-`v2.0.0-beta.6` importer. Fresh installation uses the saved official v2 release
+Existing-source migration preparation and recovery use the importer bound to
+the reviewed plan. Status advertises `importer_version`; the preview target
+and retained job identify the selected version. The v2.4.0 converter requires
+a source with history links. Earlier layouts and jobs prepared with the older
+pin retain v2.0.0-beta.6. Fresh previews have no importer. Fresh installation uses the saved official v2 release
 selection, defaulting to latest. Completed migration activation releases its
 internal pin once required recovery and restart work are finished. The active
 service uses standard `release_version` and
@@ -128,6 +131,24 @@ uses `reason: "native_runtime_recovery"`; `can_retry_update: true` authorizes
 an explicit retry through the existing install route for the same retained
 replacement. Interrupted prelaunch work or changed evidence remains blocked.
 
+### Active installation checks
+
+Require the normal migration capabilities plus `infinidysk_v2_setup_checks: true`
+and `infinidysk_v2_setup_checks_protocol: 1`. These requests require a running
+generation 2 service. Neither endpoint installs an update or restarts a service.
+
+- `GET /process/infinidysk-v2/setup-checks` reports `category_status`,
+  `missing_categories`, `fuse_tuning`, `rclone_refresh` and `restart_required`.
+  Only an `available` refresh result includes a non-null `review` value.
+- `POST /process/infinidysk-v2/rclone-refresh` requires `enable: true` and
+  the last `review` value, with no other fields. The endpoint comes from
+  the verified, running managed rclone mount, never from the caller.
+  The response uses the same checks and reports whether a restart is pending.
+
+A stale review, unavailable service or conflicting operation returns 409.
+After a conflict or lost response, check again instead of replaying the write.
+See [Check the active installation](../features/infinidysk-v2-migration.md#check-the-active-installation).
+
 ### Major installation and upgrade
 
 | Method | Route | Purpose |
@@ -166,7 +187,7 @@ Preview body:
 `mount_backend` is `rclone` or explicit `fuse`. The initial major workflow accepts
 only `import_strategy: "preserve"`; it does not regenerate existing outputs.
 The exact consumer-visible mount path is retained. Generation 2 uses separate
-runtime/data directories. `mode: "migrate"` uses the fixed verified beta.6
+runtime/data directories. `mode: "migrate"` uses the reviewed, source-compatible
 importer; `mode: "fresh"` uses the saved `release_version` and
 `release_version_enabled` controls. These release controls belong to the service
 configuration, not the preview body. Disabled selection, or enabled blank or
@@ -1098,6 +1119,57 @@ text from `status.confirmation_texts[action]` and both acknowledgements. They
 do not reuse an expired initial preview token after a long synchronization.
 Only strict `status.actions[action] == true` admits an action; the backend
 rechecks native state, source/target identities and recovery evidence.
+
+A safe `POST /process/infinidysk-v2/postgres/cutover` can still return `409`
+when library protection defers the switch. The following review and recovery
+fields require [DUMB #613](https://github.com/I-am-PUID-0/DUMB/pull/613)
+or an equivalent backend revision. The dashboard interruption controls also
+require [dmbdb #351](https://github.com/I-am-PUID-0/dmbdb/pull/351) or equivalent.
+A `409` alone never authorizes an override.
+
+Refresh `GET /process/infinidysk-v2/postgres/status` and check the optional
+`protection` object. Protocol `1` identifies the current `job_id`, `blocked: true`,
+`allow_stop_now`, a nullable `review_id` and `media_servers`. Each entry has
+a `key` (`plex`, `jellyfin`, `emby` or `silo`) and a `state` (`idle`, `busy`,
+`unknown` or `stop_failed`). Unknown activity is not idle.
+
+Omit override fields for the normal safe attempt. Only for the same confirmed
+`syncing` job, with `allow_stop_now: true` and fresh explicit consent to
+interrupt every listed server, send `protection_override: "stop_now"` and
+`protection_review_id` matching the current review in addition to the usual
+cutover fields. A review is single-use and held in memory for at most five
+minutes. If the server list or activity changes, repeat the safe check and
+obtain fresh consent. Never persist consent, automatically replay an override
+or send `keep_running`. A failed stop blocks cutover.
+
+If a switch completed in InfiniDysk's own UI, DUMB can verify it at startup
+after power loss or during a status read. Neither path sends another cutover
+request or automatically rolls back. DUMB must have started the transfer
+and recorded that InfiniDysk accepted it. An active native transfer is not
+a completed switch. An unconfirmed start or a migration started outside
+DUMB does not qualify.
+
+- [DUMB #613](https://github.com/I-am-PUID-0/DUMB/pull/613) requires a
+  confirmed `syncing` stage. This remains the rule for live status reads.
+- [DUMB #638](https://github.com/I-am-PUID-0/DUMB/pull/638) extends
+  **cold startup only**. On builds containing this change, DUMB can also
+  check a job with `status: "copying"` and `stage: "copying"` or
+  `stage: "verifying"`. An older `recovery_required` record at one of
+  these stages qualifies only for the specific disappeared-transfer
+  warning with a recorded PostgreSQL selection. Other recovery errors
+  do not qualify.
+
+A status read cannot clear an earlier copy record. After correcting and
+checking the failed prerequisite, restart DUMB once to retry startup
+verification, not the copy or switch.
+
+Completion requires a settled PostgreSQL selection, the exact physical
+destination, both retained SQLite copies, a healthy InfiniDysk instance
+and the selected delivery mount. A verified switch reports
+`job.status: "completed"`, `job.external_cutover: true` and
+`job.can_rollback: false`. An unverified provider selection does not
+authorize cancellation or rollback. See
+[recovery after a switch outside DUMB](../features/infinidysk-v2-migration.md#infinidysk-already-shows-postgresql).
 
 Cancel can truncate the dedicated destination's migration tables. Rollback
 does not merge later PostgreSQL writes into SQLite. Environment-managed

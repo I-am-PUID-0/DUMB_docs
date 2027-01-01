@@ -18,6 +18,10 @@ Choose a task to find its controls, configuration, and recovery steps. For a lis
 | Require login or connect an identity provider | [Authentication](authentication.md) |
 | Mirror requests to another media stack | [Seerr Sync](seerr-sync.md) |
 
+<!-- dev:start -->
+[Remote agents](remote-agents.md) let you check a paired host or review specific Docker actions without installing the remote application inside DUMB.
+<!-- dev:end -->
+
 ## Keep the stack running
 
 <figure class="docs-visual" markdown="1">
@@ -56,7 +60,10 @@ Choose a task to find its controls, configuration, and recovery steps. For a lis
 <!-- dev:start -->
 ## Development additions
 
+- [Security monitoring](security.md) shows live connections, reviews unexpected activity and keeps local history.
 - [Setup checklist and automation](setup-checklist.md) retains missing inputs, verified connections, and manual work.
+- [Save an external connection](external-connections.md) to Radarr or Sonarr without installing another instance.
+- [Administer external connections](external-administration.md) to review grants, declare storage and run controller-only diagnostics.
 - [Backup storage](backup-storage.md) registers mounted archive destinations.
 - [Installation backup and restore](installation-backups.md) protects managed installation state.
 - [InfiniDysk 2 installation and upgrade](infinidysk-v2-migration.md) handles the native generation separately from 1.x.

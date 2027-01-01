@@ -95,6 +95,32 @@ Test and save the connection. Keep the key private; do not reuse an InfiniDysk, 
 
 Do not add SABnzbd indiscriminately to your streaming Arr instances. If you want separate local and streaming libraries, use separate Arr instances or an explicitly reviewed client/tag policy, independent local roots, and distinct media-server libraries. A second downloader alone does not create selective retention or guarantee which client an Arr chooses.
 
+## Temporary download limit
+
+DUMB leaves download speeds alone by default. If downloads compete with
+other services for storage, you can opt into a temporary cap during
+[sustained resource pressure](../../features/auto-restart.md#when-a-restart-is-deferred).
+This does not identify the cause of a slowdown or limit repair and extraction.
+
+With auto-restart and pressure monitoring enabled, set
+`dumb.auto_restart.pressure.sabnzbd_limit_kib` in
+[DUMB configuration](../../features/configuration.md) to a positive number
+of KiB/s. For example, `10240` caps downloads at 10 MiB/s. Check the actual
+limit in SABnzbd. A different positive setting takes effect on the next
+incident. Set it to `0` to disable the cap.
+
+DUMB uses the managed local SABnzbd API. It does not raise a lower limit,
+pause or resume the queue, or manage remote downloaders. When pressure
+clears or the cap is disabled, DUMB restores the previous rate only if the
+same process still has the limit DUMB applied. A different limit set in
+SABnzbd takes precedence. Avoid changing the limit at the same instant as
+DUMB: the native API cannot make that check and write one atomic operation.
+
+DUMB keeps a private record of the original limit to check after a controller
+restart. If the limit looks wrong, check that the local API is reachable and
+that DUMB can read the managed API key. DUMB retries when the API is available.
+Never share the key in logs or support requests.
+
 ## Updates and troubleshooting
 
 DUMB controls application installation and updates; keep your selected version and auto-update policy deliberate. Native configuration and operator-selected download files must survive an application update. Stop active downloads before an intentional service interruption, and verify queue/history and folder settings after the update.

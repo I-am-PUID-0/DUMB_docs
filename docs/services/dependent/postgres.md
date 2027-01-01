@@ -211,7 +211,7 @@ Upstream PostgreSQL setup and migration references:
 - [Bazarr PostgreSQL database](https://wiki.bazarr.media/Additional-Configuration/PostgreSQL-Database/)
 - [Pulsarr PostgreSQL migration](https://jamcalli.github.io/Pulsarr/docs/installation/postgres-migration)
 - [Seerr database configuration](https://docs.seerr.dev/extending-seerr/database-config/)
-- [InfiniDysk PostgreSQL guide](https://github.com/infinidysk/infinidysk/blob/main/docs/operations/postgresql.md)
+- [InfiniDysk PostgreSQL guide](https://www.infinidysk.com/v1/operations/postgresql/)
 - [InfiniDysk native migration tracking issue #1012](https://github.com/infinidysk/infinidysk/issues/1012)
 
 !!! note " Override any of the above using `POSTGRES_USER`, `POSTGRES_PASSWORD`, or `POSTGRES_DB` environment variables."

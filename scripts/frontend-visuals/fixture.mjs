@@ -128,6 +128,36 @@ export function servicePolicyExampleSnapshot(plan = {}) {
   return { protocol: 1, context_id: context, defaults, services }
 }
 
+// Common read-only Security v1 projection. Never inspect real accounts,
+// processes or sockets, or advertise optional guest-wide monitoring.
+function securityOverview(timestamp) {
+  const listener = { key: 'example-listener', service: 'PostgreSQL', pid: 302, protocol: 'TCP',
+    local_address: '0.0.0.0', local_port: 5432, endpoint: '0.0.0.0', port: 5432,
+    state: 'LISTEN', direction: 'listener', scope: 'unknown', confidence: 'observed',
+    summary: 'TCP LISTEN 0.0.0.0 port 5432', severity: 'high', rule: 'administrative-bind' }
+  return {
+    installation_id: '00000000-0000-4000-8000-000000000000', revision: '00000000-0000-4000-8000-000000000001',
+    settings: { profile: 'standard', processes_sec: 5, network_sec: 10 }, presets: {},
+    health: { state: 'monitoring', last_scan: timestamp - 3, dropped: 0, skipped: 0, errors: 0 },
+    coverage: { network: 'Partial: sampled owned sockets only', processes: 'Available' },
+    counts: { critical: 0, high: 1, medium: 0, low: 0, info: 0 },
+    findings: [{ ...listener, id: 1, section: 'findings', status: 'open', count: 3,
+      first_seen: timestamp - 23, last_seen: timestamp - 3,
+      remediation: 'Review interface binding and firewall rules. This does not prove Internet exposure.' }],
+    inventory: {
+      processes: [
+        { service: 'DUMB', pid: 2, ownership: 'controller' },
+        { service: 'DUMB Frontend', pid: 203, ownership: 'managed' },
+        { service: 'PostgreSQL', pid: 302, ownership: 'managed' },
+        { service: 'Sonarr', pid: 451, ownership: 'managed' },
+      ],
+      network: [listener, { key: 'example-peer', service: 'DUMB Frontend', pid: 203, protocol: 'TCP',
+        local_address: '192.0.2.10', local_port: 3005, endpoint: '192.0.2.30', port: 51234,
+        state: 'ESTABLISHED', direction: 'inbound', scope: 'private', confidence: 'inferred' }],
+    },
+  }
+}
+
 // Every response is example data. Nothing is read from a DUMB installation.
 export async function createFixture({ WebSocketServer, WebSocket, plan, metricsTrace, sonarrOrigin }) {
   const frontend = plan?.frontend || FRONTEND
@@ -423,11 +453,17 @@ export async function createFixture({ WebSocketServer, WebSocket, plan, metricsT
       if (get && path === '/api/process/symlink-backup-manifests') return send({ process_name: url.searchParams.get('process_name') || 'InfiniDysk', manifests: [] })
       if (get && path === '/api/process/runtime-log-level') return send({ configured_level: 'INFO', configured_uvicorn_level: 'INFO', effective_level: 'INFO', debug_enabled: false, override_active: false, temporary: false, resets_on_restart: true })
       if (get && path === '/api/health') return send({ status: 'healthy' })
-      if (get && path === '/api/auth/status') return send({ enabled: ['login', 'authenticated'].includes(profile), has_users: profile !== 'account-setup', mode: 'local', setup_skipped: false })
-      if (method === 'POST' && path === '/api/auth/verify' && profile === 'authenticated') return send({ valid: true, username: 'example' })
+      if (get && path === '/api/auth/status') return send({ enabled: ['login', 'authenticated', 'security'].includes(profile), has_users: profile !== 'account-setup', mode: 'local', setup_skipped: false })
+      if (method === 'POST' && path === '/api/auth/verify' && ['authenticated', 'security'].includes(profile)) return send({ valid: true, username: 'example' })
       if (get && path === '/api/auth/users') return send({ users: [{ username: 'example', disabled: false }] })
       if (get && path === '/api/auth/provider') return send({ mode: 'local', oidc: { enabled: false } })
       if (get && path === '/api/process/capabilities') return send(capabilities)
+      if (get && profile === 'security' && capabilities.security_monitoring === true
+        && capabilities.security_monitoring_protocol === 1 && request.headers.authorization === 'Bearer example-capture-token'
+        && !url.search && !request.headers.cookie && !request.headers['x-dumb-ui-service']) {
+        if (path === '/security/status') return send({ version: 1, available: true, enabled: true, reason: '' })
+        if (path === '/security/overview') return send(securityOverview(timestamp))
+      }
       if (get && path === '/api/config/service-policies' && capabilities.service_policies === true
         && capabilities.service_policies_protocol === 1) return send(servicePolicyExampleSnapshot(plan))
       // Uninitialized, caller-scoped preference snapshots are read-only GETs.
@@ -441,7 +477,7 @@ export async function createFixture({ WebSocketServer, WebSocket, plan, metricsT
         || (path === '/api/preferences/cleanuparr-native-signin' && capabilities.cleanuparr_native_signin_preferences === true
           && capabilities.cleanuparr_native_signin_preferences_protocol === 1)
       if (get && preferenceRead) return send({ schema_version: 1,
-        installation_id: null, principal_scope: profile === 'authenticated' ? 'account' : 'shared',
+        installation_id: null, principal_scope: ['authenticated', 'security'].includes(profile) ? 'account' : 'shared',
         principal_id: '0'.repeat(64), server_time: Math.floor(Date.parse(FIXED_TIME) / 1000), revision: 0, records: [] })
       // Source-shaped idle poll responses. No migration, backup or repair job
       // has run in this example; unknown routes and every operational write

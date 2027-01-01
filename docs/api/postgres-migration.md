@@ -42,7 +42,9 @@ For InfiniDysk, this is a DUMB-managed migration adapter; upstream still
 supports PostgreSQL selection only for fresh installs. The adapter accepts an
 official stable v1.2.0-or-newer runtime only when the source SQLite database and
 migration-only staged PostgreSQL database exactly match DUMB's supported
-contract. The newest audited database contract is InfiniDysk v1.2.5. Missing,
+contract. InfiniDysk v1.7.3 adds a 24-table contract alongside the 23-table
+v1.2.0, v1.2.3 and v1.2.5 contracts. The staged target must match the source
+contract before DUMB clears any application table. Missing,
 extra, or changed schema objects or migration-history entries
 make `ready` false until DUMB is updated. It migrates only the main `db.sqlite`;
 `metrics.sqlite`, `warden.db`, and

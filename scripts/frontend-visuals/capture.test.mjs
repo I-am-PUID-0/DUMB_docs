@@ -892,3 +892,45 @@ test('the tour uses real clips in both themes and alternates only for absent fea
     older.filter(row => row.id !== 'dependencies'),
   ]) assert.throws(() => resolveScenes(showcase.scenes, invalid), /showcase/i)
 })
+
+test('Security requires its own route, advertised capability and numeric protocol', () => {
+  const scenario = scenarioById.get('security')
+  assert.equal(scenario.route, '/dumb-security')
+  assert.deepEqual(scenario.required_frontend_files, ['pages/dumb-security.vue'])
+  assert.deepEqual(scenario.kinds, ['image'])
+  const capabilities = { security_monitoring: true, security_monitoring_protocol: 1 }
+  assert.equal(unavailableReason(scenario, planFor({ capabilities })), null)
+  for (const unsupported of [{}, { security_monitoring: true }, { security_monitoring_protocol: 1 },
+    { ...capabilities, security_monitoring: false }, { ...capabilities, security_monitoring_protocol: '1' },
+    { ...capabilities, security_monitoring_protocol: true }, { ...capabilities, security_monitoring_protocol: 2 }]) {
+    assert.ok(unavailableReason(scenario, planFor({ capabilities: unsupported })))
+  }
+})
+
+test('Security examples are authenticated, scenario-scoped and read-only', async t => {
+  const capabilities = { security_monitoring: true, security_monitoring_protocol: 1 }
+  const fixture = await open(t, { plan: planFor({ capabilities }) })
+  const headers = { authorization: 'Bearer example-capture-token' }
+  const read = async (path, options = {}) => fetch(fixture.origin + path, { headers, ...options })
+  assert.equal((await read('/security/status')).status, 405)
+  fixture.resetScenario('security')
+  assert.equal((await read('/auth/status')).status, 200)
+  assert.deepEqual(await (await read('/security/status')).json(), { version: 1, available: true, enabled: true, reason: '' })
+  const overview = await (await read('/security/overview')).json()
+  assert.equal(overview.settings.profile, 'standard')
+  assert.equal(overview.findings[0].rule, 'administrative-bind')
+  assert.equal(overview.findings.length, overview.counts.high)
+  assert.equal(overview.inventory.network[0].pid, overview.findings[0].pid)
+  assert.equal(overview.lxc_guest_available, undefined)
+  assert.equal((await read('/security/overview', { headers: {} })).status, 405)
+  assert.equal((await read('/security/overview', { headers: { ...headers, cookie: 'example=1' } })).status, 405)
+  assert.equal((await read('/security/overview?unexpected=yes')).status, 405)
+  for (const [method, path] of [['POST', 'action'], ['POST', 'history'], ['POST', 'sensor'], ['PUT', 'settings']]) {
+    assert.equal((await read('/security/' + path, { method, body: '{}' })).status, 405)
+  }
+  const unavailable = await open(t)
+  unavailable.resetScenario('security')
+  assert.equal((await fetch(unavailable.origin + '/security/overview', { headers })).status, 405)
+  assert.equal(unavailable.state.unexpected.length, 1)
+  assert.equal(fixture.state.unexpected.length, 8)
+})
