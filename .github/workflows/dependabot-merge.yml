@@ -41,7 +41,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: I-am-PUID-0/DUMB
-          ref: fd6edd53e616997efba63a5390d866fee4ce057d # reviewed Dependabot policy
+          ref: 328d2f5e97e95dd869d7d856d9b79dff8567a6fe # reviewed Dependabot policy
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: /scripts/dependabot_policy/
@@ -68,7 +68,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: I-am-PUID-0/DUMB
-          ref: fd6edd53e616997efba63a5390d866fee4ce057d # reviewed Dependabot policy
+          ref: 328d2f5e97e95dd869d7d856d9b79dff8567a6fe # reviewed Dependabot policy
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: /scripts/dependabot_policy/

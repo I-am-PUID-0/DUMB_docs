@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.92](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.91...1.27.92) (2027-01-01)
+
+
+### 🚀 CI/CD Pipeline
+
+* require current CodeQL scans for docs pull requests ([#536](https://github.com/I-am-PUID-0/DUMB_docs/issues/536)) ([4c22ae6](https://github.com/I-am-PUID-0/DUMB_docs/commit/4c22ae69fb4005da7c0dd5ad384cd73474da0b4a))
+
 ## [1.27.91](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.90...1.27.91) (2027-01-01)
 
 
