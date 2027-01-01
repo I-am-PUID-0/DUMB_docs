@@ -200,6 +200,10 @@ Updates are validated against DUMB's schema. Service updates can be kept in memo
 When native application settings are regenerated during service setup, DUMB-owned fields may be reconciled again. Use the application's own UI for fields its service guide leaves operator-managed.
 
 <!-- dev:start -->
+Persisting supported settings uses the same [file access checks](../features/configuration.md#verify-access-to-managed-settings) as dashboard saves. If a write fails, check the target's identity, mount and service-account access before retrying. Do not upload secret file contents to diagnose an access error.
+<!-- dev:end -->
+
+<!-- dev:start -->
 ## Service policy API
 
 Supporting backends advertise `service_policies: true` and

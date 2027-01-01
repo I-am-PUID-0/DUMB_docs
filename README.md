@@ -3,6 +3,8 @@
 Source for [dumbarr.com](https://dumbarr.com), covering the DUMB backend and
 dmbdb dashboard. The documentation uses [Zensical](https://zensical.org/).
 
+Before starting, follow the [coordination and handoff guide](docs/contributing.md#coordinate-before-coding). Open documentation PRs against `master`.
+
 ## Preview and verify
 
 Use the repository's development container, or Python 3.11 or newer with Poetry:
@@ -44,6 +46,9 @@ directly from Git, without switching branches or changing the index.
 Navigation, theme configuration, templates, styles, and scripts stay shared and
 current. Navigation is filtered to pages available in each channel, so a menu
 improvement reaches stable readers without advertising unshipped features.
+Both channels also use this documentation checkout's [contributor guide](docs/contributing.md)
+where the page already exists, even over older release overrides. The review
+process applies to today's contributions regardless of the installed app version.
 
 - Set `development_only: true` in front matter for a guide whose feature has not
   shipped. The release build substitutes a short availability page and omits it

@@ -296,6 +296,27 @@ class MediaRendererTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "reader-facing.*future-tool"):
             renderer.render("<!-- docs:visual-gallery -->", Path("frontend/index.md"))
 
+    def test_security_availability_does_not_link_to_absent_release_guide(self):
+        self.catalog = json.loads(
+            (ROOT / "scripts/frontend-visuals/capture-catalog.json").read_text()
+        )["scenarios"]
+        package = self.media("release")
+        for row in package["package"]["coverage"]:
+            if row["id"] == "security":
+                row.update(status="skipped", reason="No matching page", artifacts=[])
+        renderer = self.renderer("release", package)
+        renderer.catalog["scenarios"] = self.catalog
+        renderer.guide_root = self.root / "snapshot"
+        marker = "<!-- docs:visual-gallery -->"
+        target = Path("frontend/index.md")
+        gallery = renderer.render(marker, target)
+        self.assertIn("Security monitoring", gallery)
+        self.assertNotIn("features/security/", gallery)
+        guide = renderer.guide_root / "features/security.md"
+        guide.parent.mkdir(parents=True)
+        guide.write_text("# Security monitoring")
+        self.assertIn('href="../features/security/"', renderer.render(marker, target))
+
     def test_stable_backend_source_and_version_must_match_prose(self):
         for field, value in (("source", "c" * 40), ("version", "2.24.0")):
             with self.subTest(field=field):
@@ -422,6 +443,15 @@ class MediaRendererTests(unittest.TestCase):
             if "video" in entry["kinds"]:
                 self.assertIn(f'href="#ui-{entry["id"]}"', gallery)
                 self.assertEqual(gallery.count(f'id="ui-{entry["id"]}"'), 1)
+        self.assertEqual(gallery.count('id="ui-security"'), 1)
+        self.assertIn('href="../features/security/"', gallery)
+        guide_path = Path("features/security.md")
+        guide = filter_content((ROOT / "docs" / guide_path).read_text(), True)
+        self.assertIn("<!-- docs:visual scenario=security type=image -->", guide)
+        panel = renderer.render(guide, guide_path)
+        self.assertIn('id="ui-security"', panel)
+        self.assertIn("/dark/security.webp", panel)
+        self.assertIn("/light/security.webp", panel)
         for guide, scenario, dev_only in (
             ("dashboard", "live-service-map", True),
             ("dashboard", "dashboard-expanded", True),

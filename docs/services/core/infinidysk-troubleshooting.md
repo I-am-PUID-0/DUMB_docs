@@ -37,6 +37,22 @@ If the state never advances, inspect InfiniDysk logs and available storage befor
 deciding whether recovery is required.
 
 <!-- dev:start -->
+## GitHub rate limit blocks InfiniDysk 2 startup or updates
+
+After a container rebuild, DUMB may need to download the exact InfiniDysk 2
+release you had installed. If GitHub limits release checks, InfiniDysk and apps
+waiting for its mount can stay stopped. Keep the installed-release record and
+database. Do not downgrade or repeat the migration.
+
+1. If the error reports a **GitHub API rate limit**, wait before retrying.
+   Follow the reset time (UTC) or retry interval if GitHub supplies one.
+2. For a higher limit, you can [add a GitHub token](../../features/configuration.md#add-an-integration-token)
+   in **Settings → Tokens**. Select **Save** and wait for **Saved**.
+   DUMB uses this token for native release checks at `api.github.com`, not for
+   archive downloads. Older builds may check anonymously even with a saved token.
+3. Retry the update or start InfiniDysk again. Check that its mount is available
+   before starting any apps that depend on it.
+
 ## Native InfiniDysk 2 reports a dead mount
 
 A crashed native process can leave a FUSE mount reporting `Transport endpoint

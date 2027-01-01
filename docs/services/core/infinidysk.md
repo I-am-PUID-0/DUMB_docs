@@ -193,7 +193,7 @@ InfiniDysk also exposes a **Usenet download client** path in Arr by emulating a 
 
     Generation 2 is an explicit opt-in through the separate wizard and requires
     DUMB API 2.24.0 or newer plus the advertised protocol 1 capabilities.
-    Existing 1.x data uses the verified `v2.0.0-beta.6` importer. An eligible
+    Existing 1.x data uses the pinned importer shown in the migration preview. An eligible
     fresh v2 installation uses the saved official 2.x release selection,
     defaulting to latest, without a 1.x prerequisite. Stable 2.x is not full v1
     parity; an explicitly selected prerelease remains a prerelease. Neither path falls back
@@ -554,9 +554,9 @@ also retained when they remain valid.
 <!-- dev:start -->
 For generation 2, the WebDAV transport uses its consolidated HTTP listener and
 native Basic login. Its mount can remain rclone or explicitly use native FUSE.
-Generation 2 does not send the 1.x rclone RC directory-refresh notifications, so
-its rclone setup uses a shorter directory-cache policy and retains `--links` for
-`.rclonelink` handling. Native FUSE does not use rclone flags or the optimizer.
+DUMB keeps a 20-second directory cache and `--links` for `.rclonelink`
+handling. On supported releases, [check the active installation](../../features/infinidysk-v2-migration.md#check-the-active-installation)
+to enable immediate directory refresh for a verified managed rclone mount. Native FUSE does not use rclone flags or the optimizer.
 The optimizer described below currently supports generation 1; generation 2
 needs a separately advertised and validated native adapter, even when it keeps rclone.
 <!-- dev:end -->

@@ -194,6 +194,28 @@
       "title": "Container metrics"
     },
     {
+      "id": "security",
+      "route": "/dumb-security",
+      "profile": "security",
+      "features": [
+        "features/security"
+      ],
+      "required_capabilities": [
+        "security_monitoring"
+      ],
+      "required_protocols": {
+        "security_monitoring_protocol": 1
+      },
+      "required_frontend_files": [
+        "pages/dumb-security.vue"
+      ],
+      "kinds": [
+        "image"
+      ],
+      "description": "Inspect example findings and coverage in the authenticated Security workspace.",
+      "title": "Security monitoring"
+    },
+    {
       "id": "settings-overview",
       "route": "/settings",
       "profile": "standard",

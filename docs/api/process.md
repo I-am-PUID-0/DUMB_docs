@@ -27,10 +27,94 @@ Concurrent start, stop, restart, update, reset or removal requests for the same 
 | Benchmark an InfiniDysk-backed rclone mount | [Rclone optimizer](rclone-optimizer.md) |
 | Rename a legacy NzbDAV installation to InfiniDysk | [Namespace migration](infinidysk-migration.md) |
 <!-- dev:start -->
+| Map dependencies across services | [Aggregate dependency graph](#get-processdependency-graphaggregate) |
 | Plan and complete a service arrangement | [Setup](setup.md) |
 | Back up or restore a managed installation | [Installation backups](installation-backups.md) |
 | Register an archive destination | [Backup storage](backup-storage.md) |
 | Install or migrate to native InfiniDysk 2 | [InfiniDysk 2](infinidysk-v2.md) |
+<!-- dev:end -->
+
+<!-- dev:start -->
+## External connections
+
+These endpoints manage saved connections, **not** local processes. Check `external_connections: true` and `external_connections_protocol: 1` in [backend capabilities](#capabilities). Support does not imply permission or a configured store. Enable [authentication](../features/authentication.md) and [provision the access policy](../features/external-connections.md#prepare-private-storage). Supply the DUMB bearer access token on every request.
+
+Use `/process/external-connections` as the base path:
+
+| Request | Result |
+| --- | --- |
+| `GET` on the base path | `200` with `can_manage` and a `services` list. Each row has `id`, `revision`, `service_key` and `label`. Requires inspection or management access. |
+| `POST /preview` | Read-only application check. Returns `service_key`, `version`, `root_count` and a single-use `confirmation`. |
+| `POST /confirm` | Rechecks the reviewed connection. Returns `201` with `id`, `revision` and `service_key` after registration. |
+| `DELETE /{id}` | Retires the active key and removes local metadata only. Returns `204` with **no body**. |
+
+Both POSTs and DELETE require management access. For preview, send JSON containing an advertised `service_key`, `label`, `url`, `api_key`, and optionally `allow_private` (default `false`) and `verify_tls` (default `true`). To confirm, send the same inputs plus `confirmation` as the same principal within five minutes. Test again after changes, expiration or a controller restart. Keep request bodies and confirmation values out of logs.
+
+For DELETE send `If-Match: "revision"` with the current revision **inside quotes**, and `X-DUMB-Confirm: disconnect`. A missing `If-Match` returns `428`; a malformed or stale revision returns `412`. A missing connection returns `404`. Refresh and review the exact ID before confirming again.
+
+A missing or invalid session returns `401`; disabled authentication or insufficient permission returns `403`. On `422` correct invalid fields. On `409` check the current connections and any conflicting operation. On `502` test the connection again. On `503` check local storage and [reconcile the result](../features/external-connections.md#if-a-connection-fails) before another write. Treat responses as private and do not cache them.
+
+### Application families and inventory versions
+
+When `external_connection_families_protocol: 1` is present, use the advertised `external_connection_families` list. Supported keys are `radarr`, `sonarr`, `lidarr`, `whisparr`, `prowlarr`, `plex`, `jellyfin`, `emby`, `sabnzbd`, `qbittorrent` and `seerr`. For the extended list send `X-DUMB-Inventory: 2` on the base GET. Without that header the list remains limited to Radarr and Sonarr. Only those two families support activity and download mappings.
+
+For qBittorrent, pass a JSON **string** encoding a username and password object in `api_key` (for example, the result of `JSON.stringify({username, password})`), not an object or a browser cookie. Plex uses a token; otherwise use the application's API key. The preview's `root_count` may be `null`; for Plex it counts sections.
+
+### Recheck or edit one connection
+
+Requires management access, `external_connection_edit: true` and `external_connection_edit_protocol: 1`. Use `/process/external-connections/{id}` as the base and send `If-Match: "revision"` using the current quoted revision on each POST.
+
+1. `POST /test` with an empty JSON object checks the saved credential and returns `service_key`, `version` and `root_count`.
+2. `POST /edit/preview` with `label` and optionally a fresh `api_key`. When recovering a missing credential or supplying any of `url`, `allow_private` or `verify_tls`, include all three and a fresh credential. The result adds a single-use `confirmation` to the test fields.
+3. `POST /edit/confirm` within five minutes as the same account with the same inputs plus `confirmation` and `consent: true`. Success returns `200` with `id`, `revision` and `service_key`. Remove storage references before editing; use the new revision for subsequent operations.
+
+### Transfer definitions
+
+Requires management access, `external_connection_transfer: true` and `external_connection_transfer_protocol: 1`. Use `/process/external-connections/transfer` as the base. These operations handle private addresses. Never log the request, archive, passphrase or returned definitions.
+
+- `POST /export` with `passphrase` (12–256 characters) returns `archive`, an authenticated encrypted text value of at most 256 KiB. Save it intact. If a credential is missing, retired or present in the metadata, export can return `409` without an archive.
+- `POST /restore` with `archive` and `passphrase`, or `POST /setup` with the exact saved `plan_id`, returns `connections`. Each item has only `service_key`, `label`, `url`, `allow_private` and `verify_tls`.
+
+A successful `POST /setup` also returns `unavailable`, the number of entries omitted because the controller could not offer them for enrollment. Show this count separately from the eligible `connections`, which can be empty. A missing retained plan returns `404`. A busy setup returns `409`. An unverified credential history or mismatched plan can reject the entire preview with `422`. Entries with the same normalized destination are all omitted and counted as unavailable. Archive restore instead rejects duplicates as a group.
+
+An archive can hold up to 32 definitions. Restore validates the complete archive and returns no partial list if validation fails. Keep the encrypted text unchanged. The transfer request limit is 264 KiB, including the JSON envelope; the archive itself is still limited to 256 KiB. A changed policy or registry can invalidate a review (`409`); if recovery is busy (`429`), wait for the active operation and request a fresh preview.
+
+These routes do not register a connection. [Review one definition](../features/external-connections.md#back-up-or-adopt-connection-definitions) and obtain a fresh credential before starting ordinary preview and confirmation.
+
+### External connection activity
+
+Check `external_connection_activity: true` and `external_connection_activity_protocol: 1` in [backend capabilities](#capabilities). The connection list reports `can_view_activity`. Treat a missing flag as unavailable. The caller needs [both management and activity permission](../features/external-connections.md#allow-activity-views).
+
+For a user-requested snapshot, send `GET /process/external-connections/{id}/activity` with the current quoted `If-Match: "revision"` from the list and the DUMB bearer token. Refresh the list if the reference is stale. The response contains only:
+
+- `service_key`: `radarr` or `sonarr`.
+- `queue`: `total`, `sampled`, and counts for `downloading`, `paused`, `queued` and `other` within the first page of up to 50 records.
+- `library`: `roots` and `accessible`. The latter is a count, or `null` if the app does not report accessibility for every root.
+
+The backend selects fixed read-only API calls for the saved destination. It does not forward browser credentials or cookies to the app, send its API key to the browser, proxy arbitrary paths or publish remote HTML. The view is not a status feed.
+
+### External download mappings
+
+Check `external_connection_mappings: true` and `external_connection_mappings_protocol: 1` in [backend capabilities](#capabilities) and `can_map: true` on the connection list. Use the DUMB bearer token and a quoted `If-Match: "revision"` header from that list on **every** mapping request. The caller needs [management and mapping permission plus a declared downloads location](../features/external-connections.md#declare-a-download-location-for-mappings).
+
+Use `/process/external-connections/{id}/mappings` as the base. Replace `{id}` with the full saved connection ID. Do not send paths, a service address or a remote API key.
+
+1. `GET` on the base returns `options`. Each entry has `storage_id`, `label`, `producer_family` and `producer_key`. An empty list means no eligible declaration for this connection.
+2. `POST /preview` with JSON containing `storage_id`, `producer_family`, `producer_key` and `client_id` (the positive integer ID of the native download client). This reads the current configuration and returns `remote_path`, `local_path`, `action` (`create` or `already_present`) and a single-use `confirmation`.
+3. After reviewing the client and paths, `POST /apply` as the same account within five minutes. Repeat the selection exactly and add `confirmation` and `consent: true`. The result includes `outcome` (`created` or `already_present`), the numeric `mapping_id`, `storage_verified: false` and `import_verified: false`.
+
+Missing or stale revisions require a fresh selection. For a conflict, check declarations and native settings before previewing again. If apply times out or returns an uncertain result, inspect the remote app first. **Never automatically retry a write.** Keep paths and confirmation values out of logs.
+
+### External connection administration
+
+Requires `external_connection_admin: true`, `external_connection_admin_protocol: 1`, management permission and [explicit host approval](../features/external-administration.md). Use `/process/external-connections/admin` as the base with a DUMB bearer token.
+
+- `GET` returns `revision`, `access`, `storage`, `roots`, `protected_principals`, `allow_probes` and `allow_write_probes`. The two editable documents use the version 1 policy and storage formats. The response is not a copy of the host administrator file.
+- `POST /{kind}/preview` accepts a JSON object containing `document` for `access` or `storage`. It returns the normalized `document` and a single-use `confirmation`. Review this full replacement before saving.
+- `POST /{kind}` accepts the reviewed `document`, `confirmation` and `consent: true`. A successful replacement returns the updated administration view. The same account must confirm within five minutes.
+- `POST /diagnostics` accepts `source` and `destination` **location IDs**, `consent: true` and a boolean `allow_write`. It never takes a path or user ID. Results include `scope: controller_namespace`, source and destination directory, write and readback observations, same-device and same-mount indicators, link checks and `cleanup_complete`. [Interpret the results](../features/external-administration.md#check-two-storage-locations) before repeating a test.
+
+Send the current quoted `If-Match: "revision"` header with every POST. The storage document is limited to 256 KiB and the access document to 16 KiB. The full request can use up to 262,656 bytes, including the confirmation envelope. Missing or stale revisions return `428` or `412`. On `409`, reload and review the latest state. On `503`, check private storage, prior copies or probe cleanup before retrying. Do not log submitted documents, paths or confirmations.
 <!-- dev:end -->
 
 ## Service endpoints
@@ -143,6 +227,41 @@ If the process manager refuses the stop step, DUMB returns HTTP 409 without laun
 ```
 
 <!-- dev:start -->
+### `GET /process/dependency-graph/aggregate`
+
+Use one read to build a map across services instead of fetching a graph for each process. Check [capabilities](#capabilities) for both `dependency_graph_aggregate: true` and `dependency_graph_aggregate_protocol: 1`. Use the same authentication as for the [single-process graph](#get-processdependency-graph): supply an access token when authentication is enabled. Read [startup readiness](#get-processstartup-status) separately.
+
+```http
+GET /process/dependency-graph/aggregate?scope=all&include_disabled=false HTTP/1.1
+```
+
+Omit `scope` or use `runtime` for required links only. Use `all` to include optional and documented links. With `include_disabled=false` (the default), only enabled processes are queried. A disabled neighbor can still appear in a link. Set `include_disabled=true` to query disabled processes too. Only `true` and `false` are accepted, regardless of case.
+
+A `200` response contains the requested `scope`, a UTC `updated_at` timestamp and three lists:
+
+| List | How to interpret it |
+|---|---|
+| `results` | One `process_name` and `status` per queried process. An `ok` result with no links is valid. A `failed` result marks an incomplete map, not a stopped service. No error detail is returned for that process. Keep the successful results and offer a retry. |
+| `nodes` | Match instances by `process_name` (also `id`), not by service `key` or display `label`. Use `state` only when live status is unavailable. |
+| `edges` | Each `source` → `target` pair points from provider to consumer. Each edge has sorted, unique `signals` codes. For multiple reasons, `strength` takes the strongest value: `hard_runtime`, then `hard_configured`, then `soft_linkage`. The corresponding `classification` is `hard` for required links and `linkage` for optional ones. |
+
+The graph omits raw configuration, paths, connection details, credentials and exception messages. Treat service names and relationships as private.
+
+| Error | What to check |
+|---|---|
+| `400` or `422` | Correct the scope (`400`) or the boolean value for `include_disabled` (`422`). |
+| `409` | Check every `process_name`, including disabled processes, for duplicates or invalid characters. See the rules below. |
+| `413` | The inventory exceeds 128 processes (including disabled ones), the graph exceeds 4,096 directed edges or the response exceeds 2 MiB. The request fails rather than returning a truncated map. |
+| `500` | DUMB could not build the shared graph. The response does not expose the underlying exception. |
+
+**Process names:** The route validates the whole inventory before filtering disabled processes.
+
+- Names must be unique, with case preserved: `Example` and `example` are distinct. Use 1–256 characters with at least one letter or number and no leading or trailing whitespace.
+- Use letters, numbers, ordinary spaces, underscores, or the punctuation `.`, `(`, `)`, `+`, `,`, `'`, `&`, `[`, `]` and `-`. A slash is allowed only in the literal sequence ` w/ ` (with a space on each side), as in `rclone w/ RealDebrid`. For example, `Worker #2` fails but `Worker (2)` is valid.
+- Avoid paths, URLs and address-like names. A dot directly between a word character and an ASCII letter is rejected, so `App.Test` fails but `App 2.0` is valid. The route also rejects IPv4-style dotted numbers.
+
+Fall back to per-process reads only if the capability is unsupported or the route is absent. Do not retry each service separately on access denial, timeouts, capacity limits, server errors, or incomplete or malformed responses.
+
 ### POST `/process/kometa/instances` { #kometa-create }
 
 Use this endpoint when `kometa_instances=true` and you want to **save a disabled instance** without installing or starting it. To plan and start several instances together, use [setup plans](setup.md#kometa-plans) instead.
@@ -213,6 +332,17 @@ The `health_status` value is `healthy`, `degraded`, `starting`, or `unhealthy`.
 `healthy` remains for backward compatibility; use `health_status` when the
 difference between an application starting, degraded, and restart-worthy
 unhealthy state matters.
+
+<!-- dev:start -->
+On supporting controllers, read these optional fields separately from
+`health_status`:
+
+- `restart.pressure`: `source` (`cgroup`, `host` or `unavailable`), `active`, sample age in `age_seconds`, and `io`, `memory` and `cpu` stall percentages. Do not display missing values as zero.
+- `restart.recovery`: the decision for this service, or `null`. The `state` can be `starting`, `deferred`, `waiting`, `blocked`, `escalated` or `recovered`. Use `reason` for context. Where present, `next_check_at` and `deadline_at` are Unix timestamps in seconds.
+
+See [Auto-restart](../features/auto-restart.md#when-a-restart-is-deferred)
+for the difference between waiting and a restart attempt.
+<!-- dev:end -->
 
 #### Example Response:
 
@@ -509,6 +639,10 @@ Common capability groups:
 | `rclone_optimizer_infinidysk` | InfiniDysk generation 1 rclone optimizer |
 | `mediastorm_initial_admin_password` | No-store bootstrap credential readback |
 <!-- dev:start -->
+| `major_update_confirmation` | [Major release warnings and exact-version confirmation](updates.md#post-processupdate-install) |
+<!-- dev:end -->
+<!-- dev:start -->
+| `dependency_graph_aggregate`, `dependency_graph_aggregate_protocol` | [Dependency map for multiple processes](#get-processdependency-graphaggregate); protocol `1` |
 | `setup_arrangements` | Retained service setup plans and action runs |
 | `kometa_instances` | Create one disabled Kometa instance |
 | `kometa_onboarding_instances` | Include named Kometa instances and daily times in setup |

@@ -69,6 +69,10 @@ At startup DUMB checks and repairs ownership of managed paths, including entries
 - If the log reports a scan limit, check the unexamined paths separately. The configuration scan stops at 100,000 entries and skips branches deeper than 64 levels. A warning means some ownership was left unchanged.
 <!-- dev:end -->
 
+<!-- dev:start -->
+If an individual settings save fails, [verify access to that file](../features/configuration.md#verify-access-to-managed-settings) on the mapped host storage. Check the service's numeric user and group, directory access, read-only mounts and inherited ACLs. With the managed settings protections in DUMB #567, supported single-file bind mounts keep their host file identity, but writes are not crash-atomic. For editable authentication settings, mount the private containing directory, not `users.json` alone: the authentication database requires atomic replacement.
+<!-- dev:end -->
+
 ## 3. Download and edit the Compose file
 
 ```bash
@@ -129,6 +133,15 @@ Open `http://<host>:3005`, then complete [onboarding](../frontend/onboarding.md)
 <!-- dev:start -->
 ### Keep or replace the configured frontend source
 
+**First start:** [Docker Image CI](../services/dumb/dumb-frontend.md#build-a-development-image-with-a-chosen-frontend) chooses which dashboard to bundle. The configuration chooses which dashboard to run. With the standard configuration and no overrides:
+
+- **Latest release** (the workflow default) and **Exact commit** leave the controller's default dashboard pin unchanged. A fresh installation can therefore install a different commit from the one bundled in the image.
+- **dmbdb dev** on a DUMB `dev` build sets the default pin to the exact dashboard commit verified in that image. It does not follow later branch changes.
+
+A fresh native Proxmox installation uses the controller's default pin, not the Docker build selection.
+
+**Existing installation:** Pulling `:dev` alone does not replace a saved selection or override your environment settings. If the dashboard differs from the image, [check the selected and installed sources](../services/dumb/dumb-frontend.md#frontend-pin) before changing either. Updating the dashboard does not enable live monitoring of external Radarr or Sonarr instances. [View activity](../features/external-connections.md#view-queue-and-library-activity) runs a one-time check.
+
 Leave `DUMB_FRONTEND_SYNC_SOURCE` unset for normal upgrades if you want to keep your selected frontend repository, branch, release or commit. Set it to `1` only if you want the image to control the frontend source. For an enabled frontend using the image-managed runtime and valid image metadata, synchronization saves the bundled repository and commit to your configuration. Removing the setting later stops future synchronization; it does not restore the previous values. Record your selections before opting in.
 <!-- dev:end -->
 
@@ -171,6 +184,20 @@ Keep working host-bundle mounts and FFmpeg/driver overrides while validating a r
 <!-- dev:end -->
 
 <!-- dev:start -->
+## Optional external connections
+
+To save [external service connections](../features/external-connections.md), first [prepare private storage and access](../features/external-connections.md#prepare-private-storage) on the host. The controller needs read/write access. Add this **one entry** to the existing `DUMB` service's `volumes` list in `docker-compose.yml`; keep its other mounts:
+
+```yaml
+- type: bind
+  source: /var/lib/dumb-external-connections
+  target: /var/lib/dumb-external-connections
+  bind:
+    create_host_path: false
+```
+
+Run `sudo docker compose config --quiet`, then `sudo docker compose up -d` to apply the mount. Recreating the container interrupts its services. Verify the saved list through **Settings → Onboarding → Connect an existing service**. Do not save keys in the container's writable layer or expose a Docker socket.
+
 ## Optional SABnzbd storage
 
 The normal `/data` mount preserves SABnzbd's configuration in `/data/sabnzbd`, exposed inside DUMB as `/sabnzbd`. Add explicit persistent download storage, then configure incomplete/completed folders and categories in SABnzbd itself. Keep local library roots separate from streaming mounts. DUMB does not configure Usenet credentials or Arr clients for this optional service. See [SABnzbd](../services/optional/sabnzbd.md).
@@ -187,6 +214,10 @@ Bundling the tools does not enable conversion profiles or change existing librar
 <!-- dev:end -->
 
 ## Update or stop
+
+<!-- dev:start -->
+**Before switching to an image that predates Security**, stop DUMB and [move its private monitoring directory out of the configuration tree](../features/security.md#before-downgrading-dumb). Disabling monitoring does not prevent older images from changing ownership at startup.
+<!-- dev:end -->
 
 To adopt a new DUMB image while preserving bind-mounted data:
 

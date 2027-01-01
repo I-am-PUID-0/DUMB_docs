@@ -93,11 +93,6 @@ process tiles show running processes while this phase also checks their configur
 endpoints. The startup banner exposes pending readiness checks and their reasons
 so a launch delay, an unopened port and the stabilization window can be distinguished.
 
-If an application health probe is already in progress, concurrent readiness
-checks wait for its result. A waiter that reaches its bounded wait first remains
-**Starting**; it is neither marked ready nor counted as an unhealthy probe until
-the original check settles.
-
 <!-- dev:end -->
 
 If the deadline expires, DUMB enters `degraded` instead of shutting down the
@@ -137,6 +132,13 @@ the background and reports the result without blocking the dashboard. This
 does **not** start, restart or install services, rerun startup, or erase the
 original boot failures. Correct a service's reported problem separately before
 rechecking it.
+
+A recheck that reaches its wait budget while one or more service probes are
+still pending is incomplete, not proof that the stack is ready or that a
+service has failed. A previous service result may remain visible for the same
+current process and configuration, but the aggregate stays unconfirmed until
+a complete fresh scan finishes. Recheck again or wait for the next current
+result; do not dismiss a recovered notice based on incomplete evidence.
 
 Docker container health reflects the current readiness checks, not just the
 retained boot outcome. Docker updates its displayed health on the next scheduled

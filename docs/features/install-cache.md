@@ -46,9 +46,11 @@ already in the cache. An existing installation may first need an exact-source
 build or package download before that reusable payload is available.
 An older service-owned installation is not silently promoted into trusted cache
 authority. It can continue using its existing program. If that program is already
-missing and no trusted accepted target exists, the configured first-install pin
-or moving selector still applies; DUMB cannot recover an unknown version from
-application data. A controlled install records the target for later recreation.
+missing and no trusted accepted target exists, DUMB normally uses the
+configured first-install pin or moving selector. A service may require an
+exact version instead when a new major release could migrate existing data.
+See [Audiobookshelf release selection](../services/optional/audiobookshelf.md#published-releases).
+A controlled install records the target for later recreation.
 
 Services whose program already lives in a persistent directory keep that layout;
 they do not need another program-volume migration. The executable-only adapters

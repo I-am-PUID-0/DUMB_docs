@@ -58,6 +58,8 @@ Select your workflow applications and supporting services, or use **Guided setup
 A tier name such as `1080p` is an instance label, not proof that the application has the intended quality profile.
 
 <!-- dev:start -->
+Already running a supported service elsewhere? Choose [**Connect an existing service**](../features/external-connections.md) here or in **Settings → Onboarding**. Saving a connection is separate from selecting an app to install or configuring its integrations.
+
 The manual catalog groups services by role, with alphabetical expandable categories and service descriptions. **Expand all** and **Collapse all** change only the layout. Selected categories open initially; summaries retain selection counts when closed.
 
 Review **Chosen by you**, **Required dependency**, and **Optional companion** separately. The historical Core/Optional catalog names do not make every core service mandatory.
@@ -92,6 +94,7 @@ Select optional tools that fit the chosen workflow. Required dependencies can be
 
 <!-- dev:start -->
 - **Media libraries and playback:** [Navidrome](../services/optional/navidrome.md) streams music. [Kavita](../services/optional/kavita.md) serves books and comics. Check the mounted library paths and ports, then finish account and library setup in the installed app.
+- **Books:** Choose [Chaptarr](../services/optional/chaptarr.md#first-setup) for acquisition and [Audiobookshelf](../services/optional/audiobookshelf.md) for playback. Leave Chaptarr's core service blank for manual setup, or select one download service and review its book categories and folders. Optional Prowlarr and Audiobookshelf connections need separate choices.
 - **Library automation:** [Kometa](../services/optional/kometa.md) updates Plex metadata. Choose **Start Default** or add named instances with daily schedules. Clear **Start Default** to start only named instances. An enabled Default does not prevent adding more. Configure Plex before the first scheduled run.
 
 To add another instance later, use [Tools → Add instance](service-pages.md#add-instance) instead of starting full onboarding again.

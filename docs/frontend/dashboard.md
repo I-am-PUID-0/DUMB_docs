@@ -93,6 +93,14 @@ If auto-restart is enabled for a service:
 - Shows restart count (e.g., "Restarts: 2")
 - Indicates the auto-restart feature is active
 
+<!-- dev:start -->
+A recovery badge such as **Restart deferred** describes what DUMB is doing,
+not whether the application is usable. Open the service to see the reason,
+next check, deadline and available pressure readings. See
+[When a restart is deferred](../features/auto-restart.md#when-a-restart-is-deferred).
+Older controllers do not supply these details.
+<!-- dev:end -->
+
 ### Expanded card policies
 
 <!-- dev:start -->
@@ -156,6 +164,7 @@ Choose **Updates** on the dashboard or under **Workspace** in the sidebar to ope
 ![Dashboard Updates dialog with service rows and update controls](../assets/images/instance-setup/updates.png)
 <!-- dev:end -->
 
+<!-- release:start -->
 ```mermaid
 flowchart TD
     accTitle: Review and install selected dashboard updates
@@ -170,6 +179,22 @@ flowchart TD
     Select --> Confirm["Install selected and confirm restarts"]
     Confirm --> Verify["Review results, health and logs"]
 ```
+<!-- release:end -->
+<!-- dev:start -->
+```mermaid
+flowchart TD
+    accTitle: Review each dashboard update target
+    accDescr: Review saved sources and major upgrades individually. The same service can also offer a compatible update. Only selectable compatible updates go into Install selected.
+    Check["Check all"] --> Row["Review each target on the service row"]
+    Row -->|Review source| Source["Inspect the saved source on the service page"]
+    Row -->|Major update available| Major["Choose Review service for the major upgrade"]
+    Row --> Bulk{"Is a compatible update selectable?"}
+    Bulk -->|No| Skip["Skip this service in bulk"]
+    Bulk -->|Yes| Select["Select only the compatible update"]
+    Select --> Confirm["Install selected and confirm restarts"]
+    Confirm --> Verify["Review results, health and logs"]
+```
+<!-- dev:end -->
 
 Use **Updates** in the dashboard header to review every enabled service that
 supports DUMB-managed updates.
@@ -208,10 +233,19 @@ they measure the managed service interruption rather than browser request time.
 The display is gated by the `update_timing_metrics` backend capability; older
 backends continue to show normal update results without the timing row.
 
-Only rows in the normal **Update available** state can be bulk-selected. A row
-marked **Review source** has a saved release, branch, commit, or version choice;
+Only eligible updates can be bulk-selected. A row marked **Review source**
+has a saved release, branch, commit, or version choice;
 open that service page to decide whether to install its configured target or use
 the explicit **Override + latest** action. The bulk workflow never overrides it.
+
+<!-- dev:start -->
+**Major update available** counts once for that service, even when a compatible
+update is available too. **Select available** and **Install selected** never
+include the major upgrade. If the same row also shows a compatible update,
+its checkbox selects only that update. Choose **Review service** to
+[review the major update](../features/auto-update.md#review-a-major-update)
+on the service page.
+<!-- dev:end -->
 
 <!-- dev:start -->
 ### Review protection before a dashboard update

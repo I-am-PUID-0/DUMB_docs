@@ -207,6 +207,36 @@ class ReleaseOverrideTests(unittest.TestCase):
     def apply(self, channel="release", version="2.23.0"):
         return builder.apply_release_overrides(channel, version, self.docs, self.root)
 
+    def test_current_contribution_guide_wins_on_both_frozen_channels(self):
+        current = self.root / "docs"
+        (current / "guides").mkdir(parents=True)
+        (current / "guides/page.md").write_text("Unreleased product instructions")
+        (current / "contributing.md").write_text("Claim: scope\nTested SHA: revision")
+        (self.root / "release-overrides/2.23.0/contributing.md").write_text(
+            "Historical contribution policy"
+        )
+        guide = self.docs / "contributing.md"
+        with patch.object(builder, "ROOT", self.root):
+            for channel, expected in (
+                ("release", "Corrected stable prose"),
+                ("dev", "Frozen stable prose"),
+            ):
+                with self.subTest(channel=channel):
+                    guide.write_text("Old contribution policy")
+                    self.page.write_text("Frozen stable prose")
+                    builder.apply_guide_updates(channel, "2.23.0", self.docs)
+                    self.assertEqual(guide.read_text(), (current / guide.name).read_text())
+                    self.assertEqual(self.page.read_text(), expected)
+
+    def test_current_contribution_guide_does_not_add_a_route(self):
+        (self.root / "docs").mkdir()
+        (self.root / "docs/contributing.md").write_text("Current guide")
+        with patch.object(builder, "ROOT", self.root):
+            for channel in ("release", "dev"):
+                with self.subTest(channel=channel):
+                    builder.apply_guide_updates(channel, "2.23.0", self.docs)
+                    self.assertFalse((self.docs / "contributing.md").exists())
+
     def test_exact_version_replaces_only_existing_release_prose(self):
         self.assertEqual(self.apply(), ["guides/page.md"])
         self.assertEqual(self.page.read_text(), "Corrected stable prose")

@@ -107,6 +107,8 @@ Choose **Launch Onboarding** and confirm to review services again. If onboarding
 Existing application data is retained, but the wizard can apply new settings over the current configuration. Already enabled non-instance services are not offered as new selections; use their service pages for ordinary configuration changes.
 
 <!-- dev:start -->
+Choose [**Connect an existing service**](../features/external-connections.md) to test, save or disconnect a supported external service without relaunching the wizard. This requires DUMB authentication and separate access grants.
+
 Choose **Open setup checklist** to return to saved tasks without restarting
 onboarding. If you dismissed the current setup's automatic panels, **Show
 checklist on dashboard again** restores them on the dashboard and matching
@@ -234,6 +236,8 @@ Saving applies only the edited policy fields. It does not install an update,
 enable a service, start or stop a process, change a source pin, or save unrelated
 temporary configuration edits. Logging changes may need a separate normal
 service restart. Pins and source-specific update restrictions remain in force.
+**Install updates** does not approve a
+[major update](../features/auto-update.md#review-a-major-update).
 
 **Global auto-restart defaults** has a separate **Save global restart defaults**
 button. Its master switch and defaults apply only to opted-in services, without
@@ -287,18 +291,26 @@ The [dependency-panel example](service-pages.md#dependency-graph-view) shows its
 
 ### Authentication provider
 
-Choose **Local**, **Hybrid**, or **OIDC only** when supported by the connected API. Hybrid retains local login for recovery. OIDC-only requires an explicit lockout-risk confirmation.
+<!-- release:start -->Choose **Local**, **Hybrid**, or **OIDC only** when supported by the connected API. Hybrid retains local login for recovery. OIDC-only requires an explicit lockout-risk confirmation.<!-- release:end --><!-- dev:start -->Under **Authentication mode**, choose **Local accounts only**, **SSO + local fallback (recommended)** when available, or **SSO only**. Local fallback lets you sign in if your provider is unavailable. Switching to **SSO only** requires explicit confirmation that you understand the lockout risk.<!-- dev:end -->
 
 The provider editor supports managed/external Authelia and provider presets including Google, Authentik, Keycloak, Entra ID, Auth0, Okta, ZITADEL, Dex, and generic OIDC. Each external provider needs a web application, client ID/secret, and the exact browser-facing HTTPS callback:
 
 ```text
 https://dumb.example.com/api/auth/oidc/callback
 ```
-
+<!-- dev:start -->
+For external providers, register the exact callback at the provider. If Settings opened through a local address or IP, enter the browser-facing HTTPS address first. Select **Check discovery**, resolve any errors and select **Save provider**. Keep local fallback enabled while you test sign-in in a separate private browser window.
+<!-- dev:end --><!-- release:start -->
 Opening Settings through localhost or an IP address leaves the callback blank. Enter the real HTTPS FQDN and register the exact value at the provider. Select **Check discovery**, correct any reported error, then select **Save provider**. Keep Hybrid mode while testing provider sign-in in a separate private browser window.
 
 For bootstrapped DUMB-managed Authelia, **Link managed Authelia** creates/reuses a dedicated client and transfers its secret without displaying it. Use the [Authelia wizard](../services/optional/authelia.md) for bootstrap and route setup.
+<!-- release:end --><!-- dev:start -->
+For bootstrapped DUMB-managed Authelia, linking creates or reuses a dedicated client and transfers its secret without displaying it. Use the [Authelia wizard](../services/optional/authelia.md) for bootstrap and route setup.
 
+For the managed preset, choose **Route handling**, then **Review managed link**.
+Settings can configure the Authelia portal route, not the DUMB frontend route.
+See [Review managed Authelia linking](../features/authentication.md#review-managed-authelia-linking) for confirmation and recovery.
+<!-- dev:end -->
 Provider TLS verification stays enabled by default. **Allow private endpoint IPs** and **Allow HTTP** are explicit outbound connection exceptions for a trusted provider; changing presets resets them. The full [authentication guide](../features/authentication.md#configure-an-oidc-provider) covers claim mapping and provider restrictions.
 
 <!-- docs:visual scenario=settings-auth-provider type=image -->

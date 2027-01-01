@@ -138,6 +138,12 @@ Use the [auto-restart controls walkthrough](../features/auto-restart.md#enable-i
 | Install configured release/branch/commit | Install the saved source target without overriding it |
 | Override + latest | Bypass saved source/version selectors for one install |
 
+<!-- dev:start -->
+For **Major update available**, compare the proposed major version with the
+version the install button will apply. [Review the upgrade and back up the
+service](../features/auto-update.md#review-a-major-update) before confirming.
+<!-- dev:end -->
+
 The automatic schedule has an enable switch, start time in `HH:MM`, interval in hours, and—on supported backends—**Show on dashboard** or **Install automatically**. Saving reschedules the updater; fixed source selections can disable scheduling.
 
 Checks and installs keep progress when you close their panel or navigate within the app. A background banner reopens the active result. DUMB Frontend updates build a candidate while the current frontend remains running, then briefly disconnect during activation. The page reconnects, reads the backend's retained result, and reloads after confirmed success. An unconfirmed reconnect asks you to review stored status.
