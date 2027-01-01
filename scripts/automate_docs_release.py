@@ -38,15 +38,20 @@ AUTHOR = "I-am-PUID-0"
 SEMVER = r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
 TITLE = re.compile(rf"chore\(master\): release ({SEMVER})\Z")
 FILES = {".github/.release-please-manifest.json", "CHANGELOG.md", "pyproject.toml"}
-CHECKS = {
-    ("Validate release and development docs", "github-actions"),
+CODEQL_WORKFLOW = (".github/workflows/codeql.yml", "pull_request")
+CODEQL_JOBS = {
     ("Analyze (python)", "github-actions"),
     ("Analyze (actions)", "github-actions"),
+    ("Analyze (javascript-typescript)", "github-actions"),
+}
+CHECKS = {
+    ("Validate release and development docs", "github-actions"),
+    *CODEQL_JOBS,
     ("CodeQL", "github-advanced-security"),
 }
 WORKFLOWS = {
     (".github/workflows/deploy.yml", "pull_request"),
-    ("dynamic/github-code-scanning/codeql", "dynamic"),
+    CODEQL_WORKFLOW,
 }
 BODY_START = ":robot: I have created a release *beep* *boop*\n---"
 BODY_END = (
@@ -172,7 +177,9 @@ def validate_changes(api: GitHub, number: int, candidate: dict) -> None:
         raise SyncError("The changelog must prepend exactly the new release section.")
 
 
-def workflows_ready(api: GitHub, head: str) -> bool:
+def workflows_ready(
+    api: GitHub, head: str, checks: dict[tuple[str, str], dict]
+) -> bool:
     """A queued rerun blocks release before it creates replacement job checks."""
     latest: dict[tuple[str, str], dict] = {}
     for page in range(1, 11):
@@ -209,11 +216,19 @@ def workflows_ready(api: GitHub, head: str) -> bool:
         raise SyncError(
             "Too many workflow results to verify this release automatically."
         )
-    return all(
+    if not all(
         key in latest
         and latest[key].get("status") == "completed"
         and latest[key].get("conclusion") == "success"
         for key in WORKFLOWS
+    ):
+        return False
+    # A previous scan of the same SHA (including default setup) can leave
+    # identically named checks. The security app reports in its own suite.
+    suite = latest[CODEQL_WORKFLOW].get("check_suite_id")
+    return type(suite) is int and suite > 0 and all(
+        (checks[key].get("check_suite") or {}).get("id") == suite
+        for key in CODEQL_JOBS
     )
 
 
@@ -247,7 +262,7 @@ def checks_ready(api: GitHub, head: str) -> bool:
         and latest[key].get("status") == "completed"
         and latest[key].get("conclusion") == "success"
         for key in CHECKS
-    ) and workflows_ready(api, head)
+    ) and workflows_ready(api, head, latest)
 
 
 def automate(

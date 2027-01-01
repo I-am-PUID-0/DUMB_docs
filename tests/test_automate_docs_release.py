@@ -77,6 +77,7 @@ class FakeGitHub:
                 "id": index,
                 "name": name,
                 "app": {"slug": app},
+                "check_suite": {"id": 701 if name.startswith("Analyze (") else 702},
                 "head_sha": HEAD,
                 "status": "completed",
                 "conclusion": "success",
@@ -88,6 +89,7 @@ class FakeGitHub:
                 "id": index,
                 "path": path,
                 "event": event,
+                "check_suite_id": 701 if path == ".github/workflows/codeql.yml" else 702,
                 "head_sha": HEAD,
                 "run_attempt": 1,
                 "status": "completed",
@@ -288,6 +290,48 @@ class AutomaticReleaseTests(unittest.TestCase):
         self.assertEqual(self.run_release()["result"], "noop")
         self.assertEqual(self.api.merges, [])
 
+    def test_all_three_advanced_codeql_jobs_are_required(self):
+        for language in ("actions", "javascript-typescript", "python"):
+            with self.subTest(language=language):
+                self.api = FakeGitHub()
+                name = f"Analyze ({language})"
+                self.api.checks = [c for c in self.api.checks if c["name"] != name]
+                self.assertEqual(self.run_release()["result"], "noop")
+                self.assertEqual(self.api.merges, [])
+
+    def test_default_setup_or_non_pr_scan_cannot_replace_advanced_codeql(self):
+        for path, event in (
+            ("dynamic/github-code-scanning/codeql", "dynamic"),
+            (".github/workflows/codeql.yml", "workflow_dispatch"),
+            (".github/workflows/codeql.yml", "push"),
+            (".github/workflows/codeql.yml", "schedule"),
+        ):
+            with self.subTest(path=path, event=event):
+                self.api = FakeGitHub()
+                scan = next(
+                    w for w in self.api.workflows
+                    if w["path"] == ".github/workflows/codeql.yml"
+                )
+                scan.update(path=path, event=event)
+                self.assertEqual(self.run_release()["result"], "noop")
+                self.assertEqual(self.api.merges, [])
+
+    def test_stale_language_check_cannot_complete_a_new_codeql_run_on_same_head(self):
+        js = next(
+            c for c in self.api.checks if c["name"] == "Analyze (javascript-typescript)"
+        )
+        js["check_suite"] = {"id": 700}
+        self.assertEqual(self.run_release()["result"], "noop")
+        self.assertEqual(self.api.merges, [])
+
+    def test_incomplete_codeql_suite_ids_cannot_match_each_other(self):
+        for w in self.api.workflows:
+            w.pop("check_suite_id")
+        for c in self.api.checks:
+            c.pop("check_suite")
+        self.assertEqual(self.run_release()["result"], "noop")
+        self.assertEqual(self.api.merges, [])
+
     def test_wrong_app_cannot_impersonate_the_security_gate(self):
         next(run for run in self.api.checks if run["name"] == "CodeQL")["app"][
             "slug"
@@ -376,7 +420,7 @@ class AutomaticReleaseTests(unittest.TestCase):
         response = {"total_count": 1001, "workflow_runs": []}
         with patch.object(self.api, "request", return_value=response):
             with self.assertRaisesRegex(release.SyncError, "Too many workflow"):
-                release.workflows_ready(self.api, HEAD)
+                release.workflows_ready(self.api, HEAD, {})
         self.assertEqual(self.api.merges, [])
 
     def test_workflow_rerun_queued_during_final_check_blocks_merge(self):
