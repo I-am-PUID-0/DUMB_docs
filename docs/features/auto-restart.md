@@ -47,13 +47,16 @@ before stopping it. A recovered service keeps running without using a restart
 attempt. A manual stop or a replacement process cancels the old action. A
 confirmed exit does not have to wait for pressure to clear.
 
-A shared health probe can still be in progress when the caller's wait budget
-expires. A pending observation is not a new confirmed failure: it does not
-advance the unhealthy threshold or prove recovery. Wait for a current result
-and check the service's reported reason rather than initiating another restart.
-A probe that actually finishes with a restart-relevant failure remains subject
-to the configured threshold and existing recovery policy. Late observations
-from a retired process do not count against its replacement.
+An ordinary health check can wait briefly for a shared probe of the same
+process and configuration. A forced check before a restart needs new evidence:
+it cannot use an already-running probe as its final verdict. If it can start a
+new probe, it can return a confirmed result; if a suitable new result is not
+available, the check may remain pending. A pending observation is not a new
+confirmed failure: it does not advance the unhealthy threshold or prove recovery.
+Wait for a current result and check the service's reported reason rather than
+initiating another restart. A probe that actually finishes with a restart-relevant
+failure remains subject to the configured threshold and existing recovery policy.
+Late observations from a retired process do not count against its replacement.
 
 When several services need recovery, DUMB handles automatic restarts one at
 a time and prioritizes a waiting dependency over its consumers. An individual

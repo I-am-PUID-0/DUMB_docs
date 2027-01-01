@@ -133,6 +133,12 @@ does **not** start, restart or install services, rerun startup, or erase the
 original boot failures. Correct a service's reported problem separately before
 rechecking it.
 
+Ordinary health callers may wait for a shared check of the same process and
+configuration. **Recheck readiness** requests new evidence: it invalidates
+previous probe results rather than accepting an older in-flight result as a
+new verdict. A forced recheck can finish with fresh evidence or remain
+incomplete, depending on the available time and current process state.
+
 A recheck that reaches its wait budget while one or more service probes are
 still pending is incomplete, not proof that the stack is ready or that a
 service has failed. A previous service result may remain visible for the same
