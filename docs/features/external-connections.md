@@ -50,6 +50,8 @@ Only Radarr and Sonarr offer the separate **View activity** and **Path mapping**
 
 Confirm within five minutes using the same account and inputs. If anything changes or the controller restarts, test again. If you lose the response while saving, **Reload connections** before trying again.
 
+On compatible controllers, DUMB may reject display names that look like addresses or credentials. If a saved name is unsafe, DUMB shows **External service** and the short ID without changing the stored name. Use **Edit connection** to replace it before exporting. Archive previews show a neutral name for each affected entry.
+
 ## Test or update a saved connection
 
 In **Saved connections**, select **Test saved connection** to check the current credential at its saved address. This is a one-time request, not monitoring. It does not show the credential.
