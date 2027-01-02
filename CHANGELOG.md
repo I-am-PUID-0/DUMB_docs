@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.94](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.93...1.27.94) (2027-01-02)
+
+
+### 📖 Documentation
+
+* clarify external service display name safeguards ([#535](https://github.com/I-am-PUID-0/DUMB_docs/issues/535)) ([bf28415](https://github.com/I-am-PUID-0/DUMB_docs/commit/bf28415331737e66a16a1c79bab4782e43b7c37f))
+
 ## [1.27.93](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.92...1.27.93) (2027-01-02)
 
 
