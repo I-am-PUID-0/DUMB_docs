@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.96](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.95...1.27.96) (2027-01-02)
+
+
+### 📖 Documentation
+
+* explain provider recovery after session renewal ([#378](https://github.com/I-am-PUID-0/DUMB_docs/issues/378)) ([fd12d5b](https://github.com/I-am-PUID-0/DUMB_docs/commit/fd12d5b669a0af5536041537f4fb5301c02f838b))
+
 ## [1.27.95](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.94...1.27.95) (2027-01-02)
 
 
