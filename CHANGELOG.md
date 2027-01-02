@@ -1,6 +1,13 @@
 # Changelog
 
 
+## [1.27.93](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.92...1.27.93) (2027-01-02)
+
+
+### 📖 Documentation
+
+* clarify health probes and startup rechecks ([#379](https://github.com/I-am-PUID-0/DUMB_docs/issues/379)) ([a36aed6](https://github.com/I-am-PUID-0/DUMB_docs/commit/a36aed681c806dda3827101d6d6a131e8d20078a))
+
 ## [1.27.92](https://github.com/I-am-PUID-0/DUMB_docs/compare/1.27.91...1.27.92) (2027-01-01)
 
 
