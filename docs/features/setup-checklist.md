@@ -113,6 +113,15 @@ Existing external Radarr, Sonarr, Lidarr and Whisparr servers can be registered 
 
 Lists such as external servers and indexers have individual entries with guided fields. Choosing an installed indexer definition refreshes its advertised settings, including masked credential inputs. Entries omitted from a later draft do not authorize deleting native settings.
 
+<!-- dev:start -->
+If you deselect an external Arr connection and recheck the saved arrangement,
+its connection tasks are no longer required or shown as pending work. DUMB
+retains earlier verification evidence as history, not as a current check.
+Selecting that connection again requires fresh verification. A failure on a
+connection that is still selected remains visible. Deselecting does not instruct
+DUMB to delete the external registration or change the server's native settings.
+<!-- dev:end -->
+
 Choices refresh as you select targets. Some profiles, roots or generated keys are
 discoverable only after first start or initial account setup. An unavailable menu
 explains what must be ready first. Use **Do this later** to retain the unfinished
