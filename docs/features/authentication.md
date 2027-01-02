@@ -415,6 +415,19 @@ are unconfirmed. A route may already exist even if sign-in was not linked.
 If linking succeeded but the status refresh failed, do not submit the link
 again. Use **Retry checks** to refresh the status. Verify the routes and
 sign-in before deciding whether another change is needed.
+
+If another tab renews the same **Remember Me** session and your browser can
+verify it over a secure connection, **Settings** keeps your unsaved provider
+edits. Signing in again, switching accounts or signing out clears those edits.
+So does a change your browser cannot verify, such as over insecure HTTP.
+An earlier confirmation never resumes.
+
+- **Before editing:** If renewal interrupts the first load and **Settings**
+  still cannot retrieve your saved values, it won’t offer defaults to edit.
+  Select **Retry loading provider settings** to load the saved values.
+- **After DUMB confirms the link:** If the status refresh fails, **Retry checks**
+  stays available after a verified renewal. Select it to check the result
+  without linking again.
 <!-- dev:end -->
 ## OIDC versus ForwardAuth
 
