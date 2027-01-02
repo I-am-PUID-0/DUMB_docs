@@ -2,7 +2,7 @@
   "channels": {
     "dev": {
       "backend": {
-        "commit": "4918c2986cf659d3cd1faa43a4d806763608b60a",
+        "commit": "a2238c5e8ecf0ff8f522be1c8c523500630bfc56",
         "ref": "dev",
         "repository": "https://github.com/I-am-PUID-0/DUMB",
         "tag": null,
@@ -11,16 +11,16 @@
       "catalog_sha256": "c61132760c56c789c8512c9c94d685096a000b4492829d188d6ae71713427eab",
       "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
       "frontend": {
-        "commit": "22dc2b6293662c8a1c50cc5cd487ba860affab89",
+        "commit": "f6b1041b140c5be44527c5096103110bf2a7ba0c",
         "ref": "dev",
         "repository": "https://github.com/I-am-PUID-0/dmbdb",
         "tag": null,
         "version": "1.94.0"
       },
-      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/4918c2986cf6-22dc2b629366-e2321c9b3595/manifest.json",
+      "package_manifest": "docs/assets/images/guides/frontend/channels/dev/a2238c5e8ecf-f6b1041b140c-4b624c33c44a/manifest.json",
       "plan": {
         "backend": {
-          "commit": "4918c2986cf659d3cd1faa43a4d806763608b60a",
+          "commit": "a2238c5e8ecf0ff8f522be1c8c523500630bfc56",
           "ref": "dev",
           "repository": "https://github.com/I-am-PUID-0/DUMB",
           "tag": null,
@@ -298,7 +298,7 @@
         "channel": "dev",
         "dataset_sha256": "7f52c30bd48e7c312401013a1c3d4a6388da3272df454f971c013aed7265010c",
         "frontend": {
-          "commit": "22dc2b6293662c8a1c50cc5cd487ba860affab89",
+          "commit": "f6b1041b140c5be44527c5096103110bf2a7ba0c",
           "ref": "dev",
           "repository": "https://github.com/I-am-PUID-0/dmbdb",
           "tag": null,
@@ -426,7 +426,7 @@
                 "settings-onboarding",
                 "settings-contributors"
               ],
-              "sha256": "81918b720763239558a0a65ce7f5896c59f1f85c32ff3b234c29e6ecf9451f3b"
+              "sha256": "d479a755849c217a35ab8fe00ddde19576c6d7e479342e9860fc91e089839ca0"
             },
             {
               "path": "pages/setup-connections.vue",
@@ -560,7 +560,7 @@
             "version": "4.0.20.3014"
           }
         },
-        "plan_sha256": "64714e9b8bf121db4d8a2c197712e7b07327a745d18269f6184ec782e3eb56ef",
+        "plan_sha256": "f335db154bc901ab5d5c8ad6d32cdc3a20847cb25ee2941c78c1e04c963c3673",
         "required_scenarios": [
           "dashboard",
           "dashboard-expanded",
@@ -689,8 +689,8 @@
           "installation_backup_zstd"
         ]
       },
-      "plan_sha256": "64714e9b8bf121db4d8a2c197712e7b07327a745d18269f6184ec782e3eb56ef",
-      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/4918c2986cf6-22dc2b629366-e2321c9b3595/manifest.json",
+      "plan_sha256": "f335db154bc901ab5d5c8ad6d32cdc3a20847cb25ee2941c78c1e04c963c3673",
+      "showcase_manifest": "docs/assets/images/guides/showcase/channels/dev/a2238c5e8ecf-f6b1041b140c-4b624c33c44a/manifest.json",
       "tooling_sha256": "2130d23c0fb607740d4d38f67814568609e09ad085b01d6d35c75ce4359e294b"
     },
     "release": {
